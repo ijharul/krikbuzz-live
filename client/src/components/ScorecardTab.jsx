@@ -45,36 +45,60 @@ function formatExtrasBreakdown(extrasObj, fallbackTotal = 0) {
   if (!extrasObj || typeof extrasObj !== 'object') {
     return { total: Number(fallbackTotal || 0), detail: '' };
   }
-  const parts = [];
-  if (extrasObj.wide > 0) parts.push(`wd ${extrasObj.wide}`);
-  if (extrasObj.noball > 0) parts.push(`nb ${extrasObj.noball}`);
-  if (extrasObj.bye > 0) parts.push(`b ${extrasObj.bye}`);
-  if (extrasObj.legbye > 0) parts.push(`lb ${extrasObj.legbye}`);
-  const total =
-    extrasObj.total ??
-    (Number(extrasObj.wide || 0) +
-      Number(extrasObj.noball || 0) +
-      Number(extrasObj.bye || 0) +
-      Number(extrasObj.legbye || 0));
-  return { total: Number(total || 0), detail: parts.join(', ') };
+  const wd = Number(extrasObj.wide || 0);
+  const nb = Number(extrasObj.noball || 0);
+  const b = Number(extrasObj.bye || 0);
+  const lb = Number(extrasObj.legbye || 0);
+  const total = Number(extrasObj.total ?? wd + nb + b + lb);
+  return {
+    total,
+    detail: `wd ${wd}, nb ${nb}, b ${b}, lb ${lb}`
+  };
+}
+
+function getSquadPlayersForTeam(match, battingTeam) {
+  if (!match || !battingTeam) return [];
+  const code = String(
+    typeof battingTeam === 'object' ? battingTeam.code || battingTeam.name : battingTeam
+  )
+    .trim()
+    .toUpperCase();
+  const teamA = match.teamA;
+  const teamB = match.teamB;
+
+  if (
+    teamA &&
+    (teamA.code?.toUpperCase() === code || teamA.name?.toUpperCase() === code) &&
+    Array.isArray(teamA.players)
+  ) {
+    return teamA.players;
+  }
+  if (
+    teamB &&
+    (teamB.code?.toUpperCase() === code || teamB.name?.toUpperCase() === code) &&
+    Array.isArray(teamB.players)
+  ) {
+    return teamB.players;
+  }
+  return [];
 }
 
 function ScorecardSkeleton() {
   return (
-    <div className="stadium-card rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="h-9 w-28 rounded-xl skeleton-shimmer" />
-        <div className="h-9 w-28 rounded-xl skeleton-shimmer" />
+    <div className="cb-card overflow-hidden" aria-hidden="true">
+      <div className="cb-section-bar px-4 py-3 flex items-center gap-4">
+        <div className="h-4 w-36 rounded skeleton-shimmer" />
+        <div className="h-4 w-36 rounded skeleton-shimmer" />
       </div>
-      <div className="space-y-2">
+      <div className="p-4 space-y-2.5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-9 w-full rounded-lg skeleton-shimmer" />
+          <div key={i} className="h-9 w-full rounded skeleton-shimmer" />
         ))}
-      </div>
-      <div className="space-y-2 pt-2">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-9 w-full rounded-lg skeleton-shimmer" />
-        ))}
+        <div className="pt-3 space-y-2.5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-8 w-full rounded skeleton-shimmer" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -98,7 +122,6 @@ export default function ScorecardTab({
     }
   }, [inningsList.length, selectedIdx]);
 
-  // Automatically focus 2nd innings once it starts if match is in 2nd innings and user hasn't picked
   const prevLenRef = useRef(inningsList.length);
   useEffect(() => {
     if (prevLenRef.current < 2 && inningsList.length >= 2) {
@@ -109,25 +132,16 @@ export default function ScorecardTab({
 
   const handleTabKeyDown = (e, idx) => {
     if (inningsList.length <= 1) return;
-    if (e.key === 'ArrowRight') {
+    let next = null;
+    if (e.key === 'ArrowRight') next = (idx + 1) % inningsList.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + inningsList.length) % inningsList.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = inningsList.length - 1;
+
+    if (next !== null) {
       e.preventDefault();
-      const next = (idx + 1) % inningsList.length;
       setSelectedIdx(next);
       tabRefs.current[next]?.focus();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const next = (idx - 1 + inningsList.length) % inningsList.length;
-      setSelectedIdx(next);
-      tabRefs.current[next]?.focus();
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      setSelectedIdx(0);
-      tabRefs.current[0]?.focus();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      const last = inningsList.length - 1;
-      setSelectedIdx(last);
-      tabRefs.current[last]?.focus();
     }
   };
 
@@ -137,12 +151,14 @@ export default function ScorecardTab({
 
   if (inningsList.length === 0) {
     return (
-      <section className="stadium-card rounded-2xl px-4 py-12 text-center">
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/60">
-          <ClipboardList className="h-5 w-5 text-slate-400" aria-hidden="true" />
+      <section className="cb-card px-4 py-12 text-center" aria-label="Scorecard">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#232830] text-gray-400 dark:text-gray-500">
+          <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-semibold text-white">Scorecard not available yet</h3>
-        <p className="mt-1 text-xs text-slate-400 max-w-xs mx-auto">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          Scorecard not available yet
+        </h3>
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
           Batting figures, bowling spells, and fall of wickets will appear once the innings starts.
         </p>
       </section>
@@ -159,22 +175,31 @@ export default function ScorecardTab({
   );
   const strikerName =
     typeof active?.striker === 'object' ? active.striker?.name : active?.striker;
-  const nonStrikerName =
-    typeof active?.nonStriker === 'object' ? active.nonStriker?.name : active?.nonStriker;
+
+  const battedNamesSet = new Set(
+    battingRows.map((row) => String(row?.name || '').trim().toLowerCase()).filter(Boolean)
+  );
+  const squadPlayers = getSquadPlayersForTeam(match, active?.battingTeam);
+  const yetToBat = squadPlayers.filter(
+    (player) => !battedNamesSet.has(String(player || '').trim().toLowerCase())
+  );
 
   const formattedSyncTime = lastSyncedAt
     ? new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : null;
 
+  const activeInnNum = Number(active?.innings || selectedIdx + 1);
+  const activeRunRate = Number(active?.runRate ?? 0).toFixed(2);
+
   return (
-    <section
-      aria-label="Full match scorecard"
-      className="stadium-card rounded-2xl overflow-hidden"
-    >
-      {/* Offline Notice Banner */}
+    <section aria-label="Full match scorecard" className="cb-card overflow-hidden">
+      {/* Offline Banner — only when offline */}
       {isOffline && (
-        <div className="flex items-center gap-2 border-b border-amber-500/35 bg-amber-950/60 px-4 py-2 text-xs text-amber-200">
-          <WifiOff className="h-3.5 w-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+        <div
+          role="status"
+          className="flex items-center gap-2 border-b border-amber-200 dark:border-[#5C461B] bg-amber-50 dark:bg-[#2B2212] px-4 py-2 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
           <span>
             Cached offline scorecard
             {formattedSyncTime ? ` · Last synced ${formattedSyncTime}` : ''}
@@ -182,12 +207,12 @@ export default function ScorecardTab({
         </div>
       )}
 
-      {/* Innings Switcher Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-4 py-3 border-b border-slate-800/80 bg-[#0B1220]/70">
+      {/* Underline Innings Tabs */}
+      <div className="border-b border-gray-200 dark:border-[#2D333B] px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white dark:bg-[#1B1F24]">
         <div
           role="tablist"
           aria-label="Select innings scorecard"
-          className="flex items-center gap-1.5"
+          className="flex items-center gap-4 overflow-x-auto no-scrollbar max-w-full"
         >
           {inningsList.map((inn, idx) => {
             const isSelected = idx === selectedIdx;
@@ -208,14 +233,17 @@ export default function ScorecardTab({
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelectedIdx(idx)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                className={`py-3 text-xs sm:text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   isSelected
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                    : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                    ? 'border-[#009270] text-[#007559] dark:text-[#4DD4AC]'
+                    : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
                 <span>{ordinal}</span>
-                <span className="font-mono tabular text-[11px] opacity-90">
+                <span className="mx-1.5 text-gray-300 dark:text-gray-600" aria-hidden="true">
+                  ·
+                </span>
+                <span className="tabular font-bold">
                   {teamCode} {inn?.runs ?? 0}/{inn?.wickets ?? 0}
                 </span>
               </button>
@@ -223,9 +251,10 @@ export default function ScorecardTab({
           })}
         </div>
 
-        <div className="text-xs font-mono tabular text-slate-400">
-          {getTeamFullName(active?.battingTeam, match?.shortTitle || 'Innings')} ·{' '}
-          <span className="text-slate-200 font-semibold">
+        <div className="py-2 text-xs text-gray-500 dark:text-gray-400 tabular whitespace-nowrap">
+          {getTeamFullName(active?.battingTeam, match?.shortTitle || 'Innings')}
+          {' · '}
+          <span className="font-semibold text-gray-800 dark:text-gray-200">
             {active?.overs || '0.0'} ov
           </span>
         </div>
@@ -234,220 +263,240 @@ export default function ScorecardTab({
       {/* Active Innings Panel */}
       <div
         role="tabpanel"
-        id={`scorecard-panel-${Number(active?.innings || selectedIdx + 1)}`}
-        aria-labelledby={`scorecard-tab-${Number(active?.innings || selectedIdx + 1)}`}
-        className="divide-y divide-slate-800/80"
+        id={`scorecard-panel-${activeInnNum}`}
+        aria-labelledby={`scorecard-tab-${activeInnNum}`}
       >
         {/* Batting Table */}
-        <div>
-          <div className="px-4 py-2.5 bg-slate-900/40 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Batting
-            </h3>
-            {active?.runRate !== undefined && (
-              <span className="font-mono tabular text-[11px] text-slate-400">
-                RR <strong className="text-emerald-300">{Number(active.runRate || 0).toFixed(2)}</strong>
-              </span>
-            )}
-          </div>
-          <div className="overflow-x-auto scrollbar-thin">
-            <table className="w-full min-w-[500px] text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800/80 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-2 pl-4 pr-2">Batter</th>
-                  <th className="py-2 px-2">Dismissal</th>
-                  <th className="py-2 px-2 text-right">R</th>
-                  <th className="py-2 px-2 text-right">B</th>
-                  <th className="py-2 px-2 text-right">4s</th>
-                  <th className="py-2 px-2 text-right">6s</th>
-                  <th className="py-2 pl-2 pr-4 text-right">SR</th>
+        <div className="overflow-x-auto scrollbar-thin">
+          <table className="w-full min-w-[440px] text-left border-collapse">
+            <thead>
+              <tr className="cb-section-bar text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <th scope="col" className="py-2.5 pl-4 pr-3">
+                  Batter
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  R
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  B
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  4s
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  6s
+                </th>
+                <th scope="col" className="py-2.5 pl-2 pr-4 text-right w-16">
+                  SR
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-[#262C34] text-[13px]">
+              {battingRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-6 px-4 text-center text-xs text-gray-500 dark:text-gray-400"
+                  >
+                    No batters have faced a delivery yet.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs sm:text-[13px]">
-                {battingRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-6 text-center text-xs text-slate-500">
-                      No batters have faced a delivery yet.
-                    </td>
-                  </tr>
-                ) : (
-                  battingRows.map((row, idx) => {
-                    const isNotOut = row?.isOut === false || row?.out === false || row?.notOut === true;
-                    const isStriker = Boolean(strikerName && row?.name === strikerName && isNotOut);
-                    const isAtCrease =
-                      isNotOut &&
-                      Boolean(
-                        (strikerName && row?.name === strikerName) ||
-                          (nonStrikerName && row?.name === nonStrikerName)
-                      );
-                    const dismissal =
-                      row?.dismissalText || (isNotOut ? 'not out' : 'out');
+              ) : (
+                battingRows.map((row, idx) => {
+                  const isNotOut =
+                    row?.isOut === false ||
+                    row?.out === false ||
+                    row?.notOut === true ||
+                    row?.status === 'batting';
+                  const isStriker = Boolean(strikerName && row?.name === strikerName && isNotOut);
+                  const dismissal = row?.dismissalText || (isNotOut ? 'not out' : 'out');
 
-                    return (
-                      <tr
-                        key={row?.name || idx}
-                        className={`transition-colors hover:bg-slate-800/25 ${
-                          isAtCrease ? 'bg-emerald-500/[0.04]' : ''
-                        }`}
-                      >
-                        <td className="py-2.5 pl-4 pr-2 font-semibold whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            {isNotOut && (
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                                  isStriker
-                                    ? 'bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.9)]'
-                                    : 'bg-emerald-500/60'
-                                }`}
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className={isNotOut ? 'text-white' : 'text-slate-200'}>
-                              {row?.name || 'Batter'}
-                              {isStriker ? (
-                                <span className="text-emerald-400 ml-0.5">*</span>
-                              ) : null}
+                  return (
+                    <tr
+                      key={row?.name || idx}
+                      className="hover:bg-gray-50 dark:hover:bg-[#232830]/55 transition-colors"
+                    >
+                      <td className="py-2.5 pl-4 pr-3 align-top">
+                        <div className="font-semibold text-gray-900 dark:text-gray-100 leading-tight">
+                          {row?.name || 'Batter'}
+                          {isStriker ? (
+                            <span className="ml-0.5 text-[#009270] dark:text-[#4DD4AC]" title="On strike">
+                              *
                             </span>
-                          </span>
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-xs ${
-                            isNotOut ? 'text-emerald-300/90 italic' : 'text-slate-400'
+                          ) : null}
+                        </div>
+                        <div
+                          className={`mt-0.5 text-[11px] leading-tight ${
+                            isNotOut
+                              ? 'text-[#007559] dark:text-[#4DD4AC] font-medium'
+                              : 'text-gray-500 dark:text-gray-400'
                           }`}
                         >
                           {dismissal}
-                        </td>
-                        <td className="py-2.5 px-2 text-right font-mono tabular font-bold text-white">
-                          {row?.runs ?? 0}
-                        </td>
-                        <td className="py-2.5 px-2 text-right font-mono tabular text-slate-300">
-                          {row?.balls ?? 0}
-                        </td>
-                        <td className="py-2.5 px-2 text-right font-mono tabular text-amber-300/90">
-                          {row?.fours ?? 0}
-                        </td>
-                        <td className="py-2.5 px-2 text-right font-mono tabular text-indigo-300/90">
-                          {row?.sixes ?? 0}
-                        </td>
-                        <td className="py-2.5 pl-2 pr-4 text-right font-mono tabular text-slate-300">
-                          {Number(row?.strikeRate ?? 0).toFixed(1)}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular font-bold text-gray-900 dark:text-gray-100 align-top">
+                        {row?.runs ?? 0}
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular text-gray-600 dark:text-gray-300 align-top">
+                        {row?.balls ?? 0}
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular text-gray-600 dark:text-gray-300 align-top">
+                        {row?.fours ?? 0}
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular text-gray-600 dark:text-gray-300 align-top">
+                        {row?.sixes ?? 0}
+                      </td>
+                      <td className="py-2.5 pl-2 pr-4 text-right tabular text-gray-600 dark:text-gray-300 align-top">
+                        {Number(row?.strikeRate ?? 0).toFixed(1)}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
 
-                {/* Extras Row */}
-                <tr className="bg-[#0B1220]/60 text-xs">
-                  <td className="py-2.5 pl-4 pr-2 font-semibold text-slate-300">Extras</td>
-                  <td className="py-2.5 px-2 text-slate-400 font-mono tabular">
-                    {extras.detail ? `(${extras.detail})` : '—'}
-                  </td>
-                  <td
-                    colSpan={5}
-                    className="py-2.5 pl-2 pr-4 text-right font-mono tabular font-bold text-slate-100"
-                  >
+              {/* Extras Row */}
+              <tr className="border-t border-gray-200 dark:border-[#2D333B] text-[13px]">
+                <td className="py-2.5 pl-4 pr-3 font-medium text-gray-700 dark:text-gray-300">
+                  Extras
+                </td>
+                <td colSpan={5} className="py-2.5 pl-2 pr-4 text-right tabular">
+                  <span className="font-bold text-gray-900 dark:text-gray-100">
                     {extras.total}
-                  </td>
-                </tr>
+                  </span>
+                  {extras.detail ? (
+                    <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">
+                      ({extras.detail})
+                    </span>
+                  ) : null}
+                </td>
+              </tr>
 
-                {/* Total Row */}
-                <tr className="bg-slate-900/75 text-sm font-bold">
-                  <td className="py-3 pl-4 pr-2 text-white">Total</td>
-                  <td className="py-3 px-2 text-xs font-mono tabular font-normal text-slate-300">
-                    ({active?.wickets ?? 0} wkts, {active?.overs || '0.0'} ov)
-                  </td>
-                  <td
-                    colSpan={5}
-                    className="py-3 pl-2 pr-4 text-right font-mono tabular text-emerald-300"
-                  >
+              {/* Total Row */}
+              <tr className="bg-[#F7F9FA] dark:bg-[#232830] border-y border-gray-200 dark:border-[#2D333B] text-[13px] sm:text-sm">
+                <td className="py-3 pl-4 pr-3 font-bold text-gray-900 dark:text-white">
+                  Total
+                </td>
+                <td colSpan={5} className="py-3 pl-2 pr-4 text-right tabular">
+                  <span className="font-extrabold text-gray-900 dark:text-white">
                     {active?.runs ?? 0}/{active?.wickets ?? 0}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </span>
+                  <span className="ml-2 text-xs font-medium text-gray-600 dark:text-gray-300">
+                    ({active?.overs || '0.0'} ov, RR {activeRunRate})
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+
+        {/* Yet to bat */}
+        {yetToBat.length > 0 && (
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2D333B] text-xs leading-relaxed">
+            <span className="font-semibold text-gray-900 dark:text-gray-100 mr-2">
+              Yet to bat
+            </span>
+            <span className="text-gray-600 dark:text-gray-400">
+              {yetToBat.join(', ')}
+            </span>
+          </div>
+        )}
 
         {/* Fall of Wickets */}
         {fallOfWickets.length > 0 && (
-          <div className="px-4 py-3 bg-[#0B1220]/45 space-y-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2D333B]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
               Fall of Wickets
-            </h4>
-            <div className="flex flex-wrap gap-1.5">
+            </h3>
+            <p className="text-xs leading-relaxed text-gray-700 dark:text-gray-300 tabular">
               {fallOfWickets.map((fow, idx) => (
-                <span
-                  key={`${fow?.wicketNumber || idx}-${fow?.player || ''}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/25 bg-red-500/[0.07] px-2.5 py-1 text-[11px] text-slate-200"
-                >
-                  <span className="font-mono tabular font-bold text-red-300">
-                    {fow?.runs ?? 0}/{fow?.wicketNumber ?? idx + 1}
+                <React.Fragment key={`${fow?.wicketNumber || idx}-${fow?.player || ''}`}>
+                  {idx > 0 ? <span className="text-gray-400 dark:text-gray-500">, </span> : null}
+                  <span className="font-bold text-gray-900 dark:text-gray-100">
+                    {fow?.runs ?? 0}-{fow?.wicketNumber ?? idx + 1}
+                  </span>{' '}
+                  <span className="text-gray-600 dark:text-gray-400">
+                    ({fow?.player || 'Batter'}, {fow?.overs || '0.0'} ov)
                   </span>
-                  <span className="font-medium truncate max-w-[130px]">{fow?.player || 'Batter'}</span>
-                  <span className="font-mono tabular text-slate-400">({fow?.overs || '0.0'})</span>
-                </span>
+                </React.Fragment>
               ))}
-            </div>
+            </p>
           </div>
         )}
 
         {/* Bowling Table */}
-        <div>
-          <div className="px-4 py-2.5 bg-slate-900/40">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Bowling
-            </h3>
-          </div>
-          <div className="overflow-x-auto scrollbar-thin">
-            <table className="w-full min-w-[420px] text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800/80 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-2 pl-4 pr-2">Bowler</th>
-                  <th className="py-2 px-2 text-right">O</th>
-                  <th className="py-2 px-2 text-right">M</th>
-                  <th className="py-2 px-2 text-right">R</th>
-                  <th className="py-2 px-2 text-right">W</th>
-                  <th className="py-2 pl-2 pr-4 text-right">Econ</th>
+        <div className="overflow-x-auto scrollbar-thin">
+          <table className="w-full min-w-[420px] text-left border-collapse">
+            <thead>
+              <tr className="cb-section-bar text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <th scope="col" className="py-2.5 pl-4 pr-3">
+                  Bowler
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  O
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  M
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  R
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right w-12">
+                  W
+                </th>
+                <th scope="col" className="py-2.5 pl-2 pr-4 text-right w-16">
+                  ECON
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-[#262C34] text-[13px]">
+              {bowlingRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-6 px-4 text-center text-xs text-gray-500 dark:text-gray-400"
+                  >
+                    No overs bowled yet.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs sm:text-[13px]">
-                {bowlingRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-6 text-center text-xs text-slate-500">
-                      No overs bowled yet.
-                    </td>
-                  </tr>
-                ) : (
-                  bowlingRows.map((row, idx) => (
+              ) : (
+                bowlingRows.map((row, idx) => {
+                  const wickets = Number(row?.wickets ?? 0);
+                  return (
                     <tr
                       key={row?.name || idx}
-                      className="transition-colors hover:bg-slate-800/25"
+                      className="hover:bg-gray-50 dark:hover:bg-[#232830]/55 transition-colors"
                     >
-                      <td className="py-2.5 pl-4 pr-2 font-semibold text-slate-100 whitespace-nowrap">
+                      <td className="py-2.5 pl-4 pr-3 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
                         {row?.name || 'Bowler'}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular text-slate-300">
+                      <td className="py-2.5 px-2 text-right tabular text-gray-600 dark:text-gray-300">
                         {row?.overs ?? '0.0'}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular text-slate-400">
+                      <td className="py-2.5 px-2 text-right tabular text-gray-500 dark:text-gray-400">
                         {row?.maidens ?? 0}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular text-slate-200">
+                      <td className="py-2.5 px-2 text-right tabular text-gray-700 dark:text-gray-200">
                         {row?.runsConceded ?? row?.runs ?? 0}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular font-bold text-red-300">
-                        {row?.wickets ?? 0}
+                      <td
+                        className={`py-2.5 px-2 text-right tabular ${
+                          wickets > 0
+                            ? 'font-bold text-[#DC2626] dark:text-[#F87171]'
+                            : 'text-gray-600 dark:text-gray-300'
+                        }`}
+                      >
+                        {wickets}
                       </td>
-                      <td className="py-2.5 pl-2 pr-4 text-right font-mono tabular text-emerald-300">
+                      <td className="py-2.5 pl-2 pr-4 text-right tabular text-gray-700 dark:text-gray-200">
                         {Number(row?.economy ?? 0).toFixed(2)}
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

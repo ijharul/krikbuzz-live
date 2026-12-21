@@ -1,27 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Sparkles,
   Send,
   Mic,
   MicOff,
   Volume2,
   VolumeX,
-  ShieldCheck,
-  ShieldAlert,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   AlertTriangle,
   RotateCcw,
-  Info,
-  Bot,
-  User
+  Info
 } from 'lucide-react';
 
 const SUGGESTIONS = [
-  'Who is the top scorer?',
-  'What is the current run rate?',
-  'Tell me about the latest wicket',
-  'Best bowling figures so far?'
+  'Top scorer?',
+  'Current run rate?',
+  'Best bowler?',
+  'Latest wicket?'
 ];
 
 function getSpeechRecognitionCtor() {
@@ -30,7 +26,11 @@ function getSpeechRecognitionCtor() {
 }
 
 function hasSpeechSynthesis() {
-  return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  return (
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    'SpeechSynthesisUtterance' in window
+  );
 }
 
 export default function AskMatch({ matchId, onAsk, matchStatus }) {
@@ -125,10 +125,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
       const userMsgId = `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const aiMsgId = `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
-      setItems((prev) => [
-        ...prev,
-        { id: userMsgId, role: 'user', text: cleaned }
-      ]);
+      setItems((prev) => [...prev, { id: userMsgId, role: 'user', text: cleaned }]);
       setLoading(true);
 
       try {
@@ -142,7 +139,6 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         const refused = Boolean(res?.refused);
         const grounded = res?.grounded !== false && !refused;
         const factsUsed = Array.isArray(res?.factsUsed) ? res.factsUsed : [];
-        const provider = res?.provider || null;
 
         setItems((prev) => [
           ...prev,
@@ -152,15 +148,14 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             text: answerText,
             grounded,
             refused,
-            factsUsed,
-            provider
+            factsUsed
           }
         ]);
       } catch (err) {
         if (!isMountedRef.current) return;
         setError({
           question: cleaned,
-          message: err?.message || 'Unable to reach match Q&A right now. Please try again.'
+          message: err?.message || 'Unable to check match stats right now. Please try again.'
         });
       } finally {
         if (isMountedRef.current) {
@@ -183,7 +178,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
     if (!SpeechRecognition) {
       setVoiceNotice({
         type: 'info',
-        text: "Voice input isn't supported in this browser. Try Chrome or Edge — or type your question below."
+        text: "Voice input isn't supported in this browser. Try Chrome or Edge, or type your question below."
       });
       return;
     }
@@ -233,17 +228,17 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           setVoiceNotice({
             type: 'warning',
-            text: 'Microphone access was blocked. Allow microphone permission in your browser to use voice Q&A.'
+            text: 'Microphone access was blocked. Allow microphone permission in your browser to use voice input.'
           });
         } else if (code === 'no-speech') {
           setVoiceNotice({
             type: 'info',
-            text: 'No speech detected. Tap the microphone and ask your match question clearly.'
+            text: 'No speech detected. Tap the mic and ask your question clearly.'
           });
         } else if (code !== 'aborted') {
           setVoiceNotice({
             type: 'warning',
-            text: 'Voice capture encountered an issue. You can try again or type below.'
+            text: 'Voice capture ran into an issue. Try again or type below.'
           });
         }
         stopListening();
@@ -316,53 +311,35 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
 
   return (
     <section
-      aria-label="Ask the Match grounded AI Q&A"
-      className="stadium-card flex flex-col min-h-[480px] max-h-[640px] rounded-2xl border border-slate-800/80 shadow-xl overflow-hidden"
+      aria-label="Ask the Match"
+      data-match-status={matchStatus || undefined}
+      className="cb-card flex flex-col min-h-[480px] max-h-[620px] overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5 border-b border-slate-800/80 bg-stadium-surface/85 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-100">
-                Ask the Match
-              </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-px text-[10px] font-semibold text-emerald-300">
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                Grounded AI
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Grounded in verified match data
-              <span className="hidden sm:inline">
-                {matchStatus === 'completed' ? ' · Final ledger' : ' · Live ledger'}
-              </span>
-            </p>
-          </div>
+      <div className="cb-section-bar flex items-center justify-between gap-2 px-4 py-2.5 shrink-0">
+        <div className="min-w-0">
+          <h2 className="text-[13px] font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            Ask the Match
+          </h2>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+            Stats from this match only
+          </p>
         </div>
 
-        <button
-          type="button"
-          aria-pressed={autoSendVoice}
-          onClick={() => setAutoSendVoice((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-            autoSendVoice
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-slate-700/80 bg-slate-900/70 text-slate-400 hover:text-slate-200'
-          }`}
-          title="Automatically send voice queries when you finish speaking"
+        <label
+          title="Automatically send voice questions when you finish speaking"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-700 select-none dark:border-[#2D333B] dark:bg-[#1B1F24] dark:text-gray-300"
         >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${autoSendVoice ? 'bg-emerald-400' : 'bg-slate-500'}`}
-            aria-hidden="true"
+          <input
+            type="checkbox"
+            checked={autoSendVoice}
+            onChange={(e) => setAutoSendVoice(e.target.checked)}
+            className="h-3 w-3 rounded border-gray-300 accent-[#009270]"
           />
-          Auto-send
-        </button>
+          <span>Auto-send</span>
+        </label>
       </div>
 
-      <div className="shrink-0 border-b border-slate-800/60 bg-slate-950/35 px-4 py-2.5">
+      <div className="shrink-0 border-b cb-divider bg-white dark:bg-[#1B1F24] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {SUGGESTIONS.map((chip) => (
             <button
@@ -373,7 +350,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                 if (listening) stopListening();
                 submitQuestion(chip);
               }}
-              className="rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-[11px] font-medium text-slate-300 transition hover:border-emerald-500/45 hover:bg-emerald-500/10 hover:text-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-full border border-gray-200 bg-[#F7F9FA] px-2.5 py-1 text-[11px] font-medium text-gray-700 transition-colors hover:border-[#009270] hover:bg-[#EBF5F2] hover:text-[#005A45] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-300 dark:hover:border-[#009270] dark:hover:bg-[#1C2824] dark:hover:text-emerald-200"
             >
               {chip}
             </button>
@@ -385,33 +362,24 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         role="log"
         aria-live="polite"
         aria-label="Match Q&A conversation"
-        className="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-4 py-4 space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-4 py-4 space-y-3"
       >
         {items.length === 0 && !loading && !error ? (
-          <div className="flex h-full min-h-[200px] flex-col items-center justify-center text-center px-4">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400 shadow-stadium-glow">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <p className="text-sm font-semibold text-slate-100">
-              Instant, fact-checked cricket insights
+          <div className="flex h-full min-h-[190px] flex-col items-center justify-center text-center px-4">
+            <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">
+              Ask about this match&apos;s scorecard
             </p>
-            <p className="mt-1 text-xs text-slate-400 max-w-sm leading-relaxed">
-              Ask about top scorers, run rates, recent wickets, or bowling spells — or tap the mic to ask aloud. Out-of-scope questions are safely refused.
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-xs leading-relaxed">
+              Check top scorers, run rate, bowling figures, or the latest wicket by typing or tapping the mic.
             </p>
           </div>
         ) : (
           items.map((item) => {
             if (item.role === 'user') {
               return (
-                <div key={item.id} className="flex justify-end gap-2.5 animate-ball-in">
-                  <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-indigo-500/35 bg-indigo-500/15 px-3.5 py-2.5 text-sm text-indigo-50">
+                <div key={item.id} className="flex justify-end animate-row-in">
+                  <div className="max-w-[85%] rounded-lg rounded-tr-sm border border-gray-200 bg-[#F3F4F6] px-3 py-2 text-[13px] text-gray-900 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-100">
                     {item.text}
-                  </div>
-                  <div
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-indigo-400/35 bg-indigo-500/20 text-indigo-200 mt-0.5"
-                    aria-hidden="true"
-                  >
-                    <User className="h-3.5 w-3.5" />
                   </div>
                 </div>
               );
@@ -421,123 +389,103 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             const isFactsOpen = Boolean(expandedFacts[item.id]);
             const isSpeaking = speakingId === item.id;
 
-            return (
-              <div key={item.id} className="flex items-start gap-2.5 animate-ball-in">
-                <div
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border mt-0.5 ${
-                    item.refused
-                      ? 'border-amber-400/40 bg-amber-500/15 text-amber-300'
-                      : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
-                  }`}
-                  aria-hidden="true"
-                >
-                  <Bot className="h-3.5 w-3.5" />
-                </div>
-
-                <div
-                  className={`max-w-[88%] flex-1 rounded-2xl rounded-tl-sm border p-3.5 space-y-2.5 ${
-                    item.refused
-                      ? 'border-amber-500/35 bg-amber-500/[0.07]'
-                      : 'border-slate-700/80 bg-slate-900/80'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {item.refused ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-                          <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                          Out of Scope
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                          Grounded
-                        </span>
-                      )}
-
-                      {item.provider && (
-                        <span className="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-                          {item.provider}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(item)}
-                      aria-label={isSpeaking ? 'Stop reading answer aloud' : 'Read answer aloud'}
-                      title={
-                        !ttsSupported
-                          ? 'Speech output unavailable in this browser'
-                          : isSpeaking
-                            ? 'Stop speaking'
-                            : 'Listen to answer'
-                      }
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
-                        isSpeaking
-                          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                          : ttsSupported
-                            ? 'border-slate-700/80 bg-slate-800/70 text-slate-300 hover:border-slate-600 hover:text-slate-100'
-                            : 'border-slate-800 bg-slate-900/50 text-slate-500'
-                      }`}
-                    >
-                      {isSpeaking ? (
-                        <>
-                          <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Stop</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className="sr-only sm:not-sr-only">Listen</span>
-                        </>
-                      )}
-                    </button>
+            if (item.refused) {
+              return (
+                <div key={item.id} className="flex justify-start animate-row-in">
+                  <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 space-y-1.5 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-100">
+                    <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
+                      {item.text}
+                    </p>
+                    <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90">
+                      This Q&amp;A only answers from this match&apos;s recorded stats.
+                    </p>
                   </div>
+                </div>
+              );
+            }
 
-                  <p className="text-sm leading-relaxed text-slate-100 whitespace-pre-wrap break-words">
+            return (
+              <div key={item.id} className="flex justify-start animate-row-in">
+                <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-[#CDE5DD] bg-[#EBF5F2] px-3.5 py-2.5 space-y-2 dark:border-[#2A423A] dark:bg-[#1C2824]">
+                  <p className="text-[13px] leading-relaxed text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words">
                     {item.text}
                   </p>
 
-                  {facts.length > 0 && (
-                    <div className="border-t border-slate-800/80 pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-gray-600 dark:text-gray-400">
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 text-[#009270]"
+                        aria-hidden="true"
+                      />
+                      <span>Verified from scorecard</span>
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      {facts.length > 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={isFactsOpen}
+                          onClick={() => toggleFacts(item.id)}
+                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#007559] hover:underline dark:text-emerald-300"
+                        >
+                          <span>Source stats</span>
+                          {isFactsOpen ? (
+                            <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
+
                       <button
                         type="button"
-                        aria-expanded={isFactsOpen}
-                        onClick={() => toggleFacts(item.id)}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300/90 hover:text-emerald-200 transition"
+                        onClick={() => handleSpeak(item)}
+                        aria-label={isSpeaking ? 'Stop reading answer aloud' : 'Read answer aloud'}
+                        title={
+                          !ttsSupported
+                            ? 'Read-aloud is unavailable in this browser'
+                            : isSpeaking
+                              ? 'Stop'
+                              : 'Read aloud'
+                        }
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded border transition-colors ${
+                          isSpeaking
+                            ? 'border-[#009270] bg-[#009270] text-white'
+                            : ttsSupported
+                              ? 'border-[#CDE5DD] bg-white/80 text-gray-600 hover:border-[#009270] hover:text-[#007559] dark:border-[#2A423A] dark:bg-[#1B1F24] dark:text-gray-300'
+                              : 'border-gray-200 bg-white/40 text-gray-400 dark:border-[#2D333B] dark:bg-[#1B1F24]/50 dark:text-gray-500'
+                        }`}
                       >
-                        {isFactsOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        {isSpeaking ? (
+                          <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
-                        <span className="font-mono tabular">Facts used ({facts.length})</span>
                       </button>
-
-                      {isFactsOpen && (
-                        <ul className="mt-2 space-y-1.5 rounded-xl border border-slate-800/80 bg-slate-950/65 p-2.5">
-                          {facts.map((fact, idx) => (
-                            <li
-                              key={`${item.id}-fact-${idx}`}
-                              className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-300"
-                            >
-                              <span
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400/80"
-                                aria-hidden="true"
-                              />
-                              <span className="font-mono text-[11px] break-words">
-                                {typeof fact === 'string'
-                                  ? fact
-                                  : fact?.label && fact?.value !== undefined
-                                    ? `${fact.label}: ${fact.value}`
-                                    : JSON.stringify(fact)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
                     </div>
+                  </div>
+
+                  {facts.length > 0 && isFactsOpen && (
+                    <ul className="space-y-1 border-t border-[#CDE5DD] pt-2 text-[11px] text-gray-700 dark:border-[#2A423A] dark:text-gray-300">
+                      {facts.map((fact, idx) => (
+                        <li
+                          key={`${item.id}-fact-${idx}`}
+                          className="flex items-start gap-1.5 leading-snug"
+                        >
+                          <span
+                            className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#009270]"
+                            aria-hidden="true"
+                          />
+                          <span className="tabular break-words">
+                            {typeof fact === 'string'
+                              ? fact
+                              : fact?.label && fact?.value !== undefined
+                                ? `${fact.label}: ${fact.value}`
+                                : JSON.stringify(fact)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               </div>
@@ -546,17 +494,14 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         )}
 
         {loading && (
-          <div className="flex items-start gap-2.5 animate-ball-in" aria-busy="true">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
-              <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-            </div>
-            <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-xs text-slate-300">
+          <div className="flex justify-start animate-row-in" aria-busy="true">
+            <div className="inline-flex items-center gap-2 rounded-lg rounded-tl-sm border border-gray-200 bg-[#F3F4F6] px-3 py-2 text-xs text-gray-600 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-300">
               <span className="flex items-center gap-1" aria-hidden="true">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.3s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:-0.15s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#009270] animate-bounce [animation-delay:-0.3s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#009270] animate-bounce [animation-delay:-0.15s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#009270] animate-bounce" />
               </span>
-              <span>Checking live match ledger…</span>
+              <span>Checking scorecard…</span>
             </div>
           </div>
         )}
@@ -564,16 +509,19 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         {error && !loading && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+            className="flex items-center justify-between gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-200"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" aria-hidden="true" />
+              <AlertTriangle
+                className="h-3.5 w-3.5 shrink-0 mt-0.5 text-red-600 dark:text-red-400"
+                aria-hidden="true"
+              />
               <span className="break-words">{error.message}</span>
             </div>
             <button
               type="button"
               onClick={() => submitQuestion(error.question || lastSubmittedQuestionRef.current)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-400/40 bg-red-500/20 px-2.5 py-1 text-[11px] font-semibold text-red-100 hover:bg-red-500/30 transition"
+              className="inline-flex shrink-0 items-center gap-1 rounded border border-red-300 bg-white px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100/60 dark:border-red-700 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-900/40"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Retry
@@ -584,27 +532,24 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         <div ref={scrollEndRef} />
       </div>
 
-      <div className="shrink-0 border-t border-slate-800/80 bg-stadium-surface/90 p-3 sm:px-4 space-y-2">
+      <div className="shrink-0 border-t cb-divider bg-[#F7F9FA] dark:bg-[#1B1F24] p-3 space-y-2">
         {listening && (
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-2 rounded-xl border border-red-500/45 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+            className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-800 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-red-400" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
-              </span>
-              <span className="font-semibold text-red-300 shrink-0">Listening…</span>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
+              <span className="font-semibold shrink-0">Listening…</span>
               {interimText && (
-                <span className="truncate italic text-red-100/90">“{interimText}”</span>
+                <span className="truncate italic opacity-90">&ldquo;{interimText}&rdquo;</span>
               )}
             </div>
             <button
               type="button"
               onClick={stopListening}
-              className="shrink-0 text-[11px] font-semibold text-red-200 underline underline-offset-2 hover:text-white"
+              className="shrink-0 text-[11px] font-semibold underline underline-offset-2"
             >
               Stop
             </button>
@@ -615,10 +560,10 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
           <div
             role="status"
             aria-live="polite"
-            className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+            className={`flex items-start gap-2 rounded-lg border px-3 py-1.5 text-xs ${
               voiceNotice.type === 'warning'
-                ? 'border-amber-500/35 bg-amber-500/10 text-amber-200'
-                : 'border-slate-700/80 bg-slate-900/80 text-slate-300'
+                ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200'
+                : 'border-gray-200 bg-white text-gray-600 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-300'
             }`}
           >
             <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 opacity-80" aria-hidden="true" />
@@ -627,7 +572,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
               type="button"
               onClick={() => setVoiceNotice(null)}
               aria-label="Dismiss voice notice"
-              className="shrink-0 text-[11px] font-medium opacity-80 hover:opacity-100 hover:underline"
+              className="shrink-0 text-[11px] font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
             >
               Close
             </button>
@@ -645,8 +590,10 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               disabled={loading}
-              placeholder={listening ? 'Speak your match question…' : 'Ask about runs, wickets, players…'}
-              className="block w-full rounded-xl border border-slate-700/80 bg-slate-950/75 pl-3.5 pr-11 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 disabled:opacity-60"
+              placeholder={
+                listening ? 'Speak your question…' : 'Ask about runs, wickets, players…'
+              }
+              className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 disabled:opacity-60 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
             />
             <button
               type="button"
@@ -663,23 +610,17 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                 listening
                   ? 'Stop listening'
                   : speechSupported
-                    ? 'Voice query'
+                    ? 'Voice input'
                     : 'Voice input not supported in this browser'
               }
-              className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+              className={`absolute right-1 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
                 listening
-                  ? 'border-red-400/70 bg-red-500/25 text-red-200 shadow-wicket-glow'
+                  ? 'border-red-400 bg-red-50 text-red-600 animate-pulse dark:border-red-500/70 dark:bg-red-950/60 dark:text-red-300'
                   : speechSupported
-                    ? 'border-slate-700/70 bg-slate-800/80 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300'
-                    : 'border-slate-800 bg-slate-900/70 text-slate-500 hover:text-slate-400'
+                    ? 'border-transparent text-gray-500 hover:bg-gray-100 hover:text-[#009270] dark:text-gray-400 dark:hover:bg-[#232830] dark:hover:text-emerald-300'
+                    : 'border-transparent text-gray-400 hover:text-gray-500 dark:text-gray-500'
               }`}
             >
-              {listening && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-lg border border-red-400 animate-pulse-ring"
-                />
-              )}
               {listening ? (
                 <MicOff className="h-4 w-4" aria-hidden="true" />
               ) : (
@@ -692,10 +633,10 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             type="submit"
             disabled={loading || !question.trim()}
             aria-label="Ask match question"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 text-xs font-semibold text-obsidian shadow-stadium-glow transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none active:scale-[0.98]"
+            className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#009270] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Ask</span>
+            <span>Ask</span>
           </button>
         </form>
       </div>

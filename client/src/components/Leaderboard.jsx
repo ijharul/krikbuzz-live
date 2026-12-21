@@ -1,202 +1,203 @@
-import { Trophy, Medal, Award, Crown, Sparkles } from 'lucide-react';
-
 function getInitials(name) {
   const parts = String(name || 'Fan')
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  if (parts.length === 0) return 'FN';
+  if (parts.length === 0) return 'F';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function getRankVisual(rank) {
+function getRankBadgeClasses(rank) {
   if (rank === 1) {
-    return {
-      badge: 'bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-[0_0_16px_-4px_rgba(245,158,11,0.45)]',
-      row: 'border-amber-500/20 bg-amber-500/[0.04]',
-      icon: Crown
-    };
+    return 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700/60';
   }
   if (rank === 2) {
-    return {
-      badge: 'bg-slate-300/15 text-slate-200 border-slate-300/40',
-      row: 'border-slate-700/60 bg-slate-800/25',
-      icon: Medal
-    };
+    return 'bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-700/40 dark:text-slate-200 dark:border-slate-500/70';
   }
   if (rank === 3) {
-    return {
-      badge: 'bg-orange-600/20 text-orange-300 border-orange-500/40',
-      row: 'border-orange-500/15 bg-orange-500/[0.03]',
-      icon: Award
-    };
+    return 'bg-orange-100 text-orange-800 border border-orange-300 dark:bg-orange-900/40 dark:text-orange-300 dark:border-orange-700/60';
   }
-  return {
-    badge: 'bg-slate-800/80 text-slate-400 border-slate-700/70',
-    row: 'border-slate-800/80 bg-slate-900/40',
-    icon: null
-  };
+  return 'text-gray-500 dark:text-gray-400';
+}
+
+function formatStatsLine(entry) {
+  const hasExact = entry?.exactHits !== undefined && entry?.exactHits !== null;
+  const hasAdjacent = entry?.adjacentHits !== undefined && entry?.adjacentHits !== null;
+  const hasScored = entry?.scoredPredictions !== undefined && entry?.scoredPredictions !== null;
+  const hasTotal = entry?.totalPredictions !== undefined && entry?.totalPredictions !== null;
+
+  if (!hasExact && !hasAdjacent && !hasScored && !hasTotal) {
+    return 'Predictor';
+  }
+
+  const exactHits = Number(entry?.exactHits ?? 0);
+  const adjacentHits = Number(entry?.adjacentHits ?? 0);
+  const scoredPredictions = hasScored ? Number(entry.scoredPredictions) : null;
+  const totalPredictions = hasTotal
+    ? Number(entry.totalPredictions)
+    : scoredPredictions !== null
+      ? scoredPredictions
+      : null;
+
+  const parts = [];
+  if (hasExact || exactHits > 0) {
+    parts.push(`${exactHits} exact`);
+  }
+  if (hasAdjacent || adjacentHits > 0) {
+    parts.push(`${adjacentHits} close`);
+  }
+
+  if (totalPredictions !== null) {
+    const pickWord = totalPredictions === 1 ? 'pick' : 'picks';
+    if (scoredPredictions !== null && scoredPredictions !== totalPredictions) {
+      parts.push(`${totalPredictions} ${pickWord} (${scoredPredictions} scored)`);
+    } else {
+      parts.push(`${totalPredictions} ${pickWord}`);
+    }
+  } else if (scoredPredictions !== null) {
+    parts.push(`${scoredPredictions} scored`);
+  }
+
+  return parts.join(' · ') || 'Predictor';
 }
 
 export default function Leaderboard({ entries = [], currentUserId = null, loading = false }) {
   const safeEntries = Array.isArray(entries) ? entries : [];
 
   return (
-    <section
-      aria-label="Top Predictors Leaderboard"
-      className="stadium-card rounded-2xl border border-slate-800/80 shadow-xl overflow-hidden"
-    >
-      <div className="flex items-center justify-between px-4 py-3.5 sm:px-5 border-b border-slate-800/80 bg-stadium-surface/80">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400">
-            <Trophy className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold tracking-tight text-slate-100 truncate">
-              Top Predictors
-            </h3>
-            <p className="text-[11px] text-slate-400 truncate">Live over-bucket standings</p>
-          </div>
-        </div>
-
-        <span className="inline-flex items-center rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-300 tabular shrink-0">
+    <section aria-label="Leaderboard" className="cb-card overflow-hidden">
+      <div className="cb-section-bar flex items-center justify-between gap-2 px-4 py-2.5">
+        <h3 className="text-[13px] font-bold tracking-tight text-gray-900 dark:text-gray-100">
+          Leaderboard
+        </h3>
+        <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 tabular">
           {safeEntries.length} {safeEntries.length === 1 ? 'fan' : 'fans'}
         </span>
       </div>
 
-      <div className="p-3 sm:p-4">
-        {loading && safeEntries.length === 0 ? (
-          <div className="space-y-2.5" aria-busy="true" aria-label="Loading leaderboard">
-            {[0, 1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2.5"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="h-7 w-7 rounded-lg skeleton-shimmer shrink-0" />
-                  <div className="h-8 w-8 rounded-full skeleton-shimmer shrink-0" />
-                  <div className="space-y-1.5 flex-1 max-w-[160px]">
-                    <div className="h-3.5 w-3/4 rounded skeleton-shimmer" />
-                    <div className="h-2.5 w-1/2 rounded skeleton-shimmer" />
-                  </div>
+      {loading && safeEntries.length === 0 ? (
+        <div className="divide-y divide-gray-100 dark:divide-[#2D333B]/70 px-4" aria-busy="true" aria-label="Loading leaderboard">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="flex items-center justify-between gap-3 py-2.5">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="h-5 w-5 rounded-full skeleton-shimmer shrink-0" />
+                <div className="h-7 w-7 rounded-full skeleton-shimmer shrink-0" />
+                <div className="space-y-1.5 flex-1 max-w-[150px]">
+                  <div className="h-3 w-3/4 rounded skeleton-shimmer" />
+                  <div className="h-2.5 w-full rounded skeleton-shimmer" />
                 </div>
-                <div className="h-5 w-14 rounded-md skeleton-shimmer shrink-0" />
               </div>
-            ))}
-          </div>
-        ) : safeEntries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-900/35 px-4 py-8 text-center">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-800/70 border border-slate-700/70 text-amber-400/90">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
+              <div className="h-4 w-10 rounded skeleton-shimmer shrink-0" />
             </div>
-            <p className="text-sm font-medium text-slate-200">
-              No scored predictions yet — pick the next over to claim #1!
-            </p>
-            <p className="mt-1 text-xs text-slate-400 max-w-xs">
-              Points unlock automatically the moment each predicted over completes.
-            </p>
-          </div>
-        ) : (
-          <ol className="space-y-2" aria-label="Leaderboard rankings">
-            {safeEntries.map((entry, idx) => {
-              const rank = typeof entry?.rank === 'number' ? entry.rank : idx + 1;
-              const entryUserId = entry?.userId ?? entry?.id ?? null;
-              const name = entry?.userName || entry?.name || 'Fan';
-              const points = entry?.points ?? entry?.score ?? 0;
-              const exactHits = entry?.exactHits ?? entry?.correct ?? entry?.hits ?? entry?.correctPredictions;
-              const adjacentHits = entry?.adjacentHits ?? 0;
-              const scored = entry?.scoredPredictions ?? entry?.total ?? entry?.attempts ?? entry?.totalPredictions;
-              const total = entry?.totalPredictions ?? entry?.total ?? scored;
-              const isCurrentUser =
-                currentUserId != null && entryUserId != null && String(entryUserId) === String(currentUserId);
-              const visual = getRankVisual(rank);
-              const RankIcon = visual.icon;
-              const hasAccuracy = typeof exactHits === 'number' && typeof scored === 'number' && scored > 0;
-              const rowKey = entryUserId ? `${entryUserId}-${rank}` : `${name}-${rank}`;
+          ))}
+        </div>
+      ) : safeEntries.length === 0 ? (
+        <div className="px-4 py-7 text-center">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            No scored predictions yet. Predict the next over to get on the board.
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse" aria-label="Leaderboard standings">
+            <thead>
+              <tr className="border-b cb-divider bg-gray-50/70 dark:bg-[#1B1F24] text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <th scope="col" className="w-10 py-1.5 pl-4 pr-1 text-center">
+                  #
+                </th>
+                <th scope="col" className="py-1.5 px-2">
+                  Fan
+                </th>
+                <th scope="col" className="py-1.5 pl-2 pr-4 text-right">
+                  Pts
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-[#2D333B]/70">
+              {safeEntries.map((entry, idx) => {
+                const rank = typeof entry?.rank === 'number' ? entry.rank : idx + 1;
+                const entryUserId = entry?.userId ?? entry?.id ?? null;
+                const name = entry?.userName || entry?.name || 'Fan';
+                const points = entry?.points ?? entry?.score ?? 0;
+                const isCurrentUser =
+                  currentUserId != null &&
+                  entryUserId != null &&
+                  String(entryUserId) === String(currentUserId);
+                const rowKey = entryUserId ? `${entryUserId}-${rank}` : `${name}-${rank}`;
+                const statsLine = formatStatsLine(entry);
 
-              return (
-                <li
-                  key={rowKey}
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
-                    isCurrentUser
-                      ? 'border-emerald-500/45 bg-emerald-500/[0.09] shadow-[0_0_20px_-10px_rgba(16,185,129,0.5)]'
-                      : `${visual.row} hover:border-slate-700/90 hover:bg-slate-800/40`
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                    <span
-                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold tabular ${visual.badge}`}
-                      aria-label={`Rank ${rank}`}
-                    >
-                      {RankIcon ? (
-                        <RankIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        rank
-                      )}
-                    </span>
+                return (
+                  <tr
+                    key={rowKey}
+                    className={`transition-colors ${
+                      isCurrentUser
+                        ? 'bg-[#EBF5F2]/70 dark:bg-[#1C2824]/70'
+                        : 'hover:bg-gray-50/80 dark:hover:bg-[#232830]/60'
+                    }`}
+                  >
+                    <td className="py-2.5 pl-4 pr-1 text-center align-middle">
+                      <span
+                        className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold tabular ${getRankBadgeClasses(
+                          rank
+                        )}`}
+                        aria-label={`Rank ${rank}`}
+                      >
+                        {rank}
+                      </span>
+                    </td>
 
-                    <div
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-bold ${
-                        isCurrentUser
-                          ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
-                          : rank === 1
-                            ? 'bg-amber-500/15 border-amber-400/35 text-amber-200'
-                            : 'bg-slate-800 border-slate-700/80 text-slate-200'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {getInitials(name)}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                    <td className="py-2.5 px-2 align-middle">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`text-sm font-semibold truncate ${
-                            isCurrentUser ? 'text-emerald-200' : 'text-slate-100'
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                            isCurrentUser
+                              ? 'bg-[#009270] text-white'
+                              : 'bg-gray-100 text-gray-700 dark:bg-[#232830] dark:text-gray-300'
                           }`}
+                          aria-hidden="true"
                         >
-                          {name}
+                          {getInitials(name)}
                         </span>
-                        {isCurrentUser && (
-                          <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/20 border border-emerald-400/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                            YOU
-                          </span>
-                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className={`text-[13px] font-semibold truncate ${
+                                isCurrentUser
+                                  ? 'text-[#007559] dark:text-emerald-300'
+                                  : 'text-gray-900 dark:text-gray-100'
+                              }`}
+                            >
+                              {name}
+                            </span>
+                            {isCurrentUser && (
+                              <span className="shrink-0 rounded border border-[#CDE5DD] bg-[#EBF5F2] px-1.5 py-px text-[10px] font-semibold text-[#007559] dark:border-[#2A423A] dark:bg-[#1C2824] dark:text-emerald-300">
+                                You
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400 tabular truncate">
+                            {statsLine}
+                          </p>
+                        </div>
                       </div>
+                    </td>
 
-                      {typeof exactHits === 'number' || typeof total === 'number' ? (
-                        <p className="text-[11px] text-slate-400 font-mono tabular truncate">
-                          {hasAccuracy
-                            ? `${exactHits ?? 0} exact${adjacentHits > 0 ? ` · ${adjacentHits} close` : ''} · ${total ?? scored} ${total === 1 ? 'pick' : 'picks'}`
-                            : `${exactHits ?? 0} exact${typeof total === 'number' ? ` · ${total} ${total === 1 ? 'pick' : 'picks'}` : ''}`}
-                        </p>
-                      ) : (
-                        <p className="text-[11px] text-slate-500 truncate">Match predictor</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <span
-                      className={`inline-flex items-baseline gap-1 font-mono text-sm font-bold tabular ${
-                        isCurrentUser
-                          ? 'text-emerald-300'
-                          : rank === 1
-                            ? 'text-amber-300'
-                            : 'text-slate-100'
-                      }`}
-                    >
-                      <span>{points}</span>
-                      <span className="text-[11px] font-medium text-slate-400">pts</span>
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
+                    <td className="py-2.5 pl-2 pr-4 text-right align-middle whitespace-nowrap">
+                      <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100 tabular">
+                        {points}
+                      </span>
+                      <span className="ml-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        pts
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

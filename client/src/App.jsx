@@ -1,20 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
-  Bot,
-  ClipboardList,
-  MessageSquare,
   RefreshCw,
-  Target,
   WifiOff,
   X
 } from 'lucide-react';
 import Header from './components/Header.jsx';
+import MatchStrip from './components/MatchStrip.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
 import InningsSummaryCard from './components/InningsSummaryCard.jsx';
 import BallFeed from './components/BallFeed.jsx';
 import ScorecardTab from './components/ScorecardTab.jsx';
+import MatchGraphs from './components/MatchGraphs.jsx';
+import SquadsTab from './components/SquadsTab.jsx';
 import PredictionsPanel from './components/PredictionsPanel.jsx';
 import FanChat from './components/FanChat.jsx';
 import AskMatch from './components/AskMatch.jsx';
@@ -53,6 +51,7 @@ import {
 
 const MAX_BALLS = 200;
 const MAX_CHAT = 120;
+const THEME_KEY = 'krikbuzz_theme';
 
 function mergeBallsBySeq(existing, incoming) {
   const map = new Map();
@@ -124,35 +123,33 @@ function ToastStack({ toasts, onDismiss }) {
   if (!toasts.length) return null;
   return (
     <div
-      className="fixed top-16 right-3 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.5rem)] max-w-sm pointer-events-none"
+      className="fixed top-14 lg:top-auto lg:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.5rem)] max-w-xs sm:max-w-sm pointer-events-none"
       aria-live="polite"
       aria-atomic="false"
     >
       {toasts.map((toast) => {
-        const toneClasses =
-          toast.tone === 'error'
-            ? 'border-red-500/50 bg-red-950/90 text-red-100'
+        const accentClass =
+          toast.tone === 'error' || toast.tone === 'wicket'
+            ? 'border-l-[#DC2626]'
             : toast.tone === 'warning'
-              ? 'border-amber-500/50 bg-amber-950/90 text-amber-100'
-              : toast.tone === 'wicket'
-                ? 'border-red-500/70 bg-slate-950/95 text-red-200 shadow-wicket-glow'
-                : toast.tone === 'six'
-                  ? 'border-indigo-500/60 bg-slate-950/95 text-indigo-100 shadow-six-glow'
-                  : 'border-emerald-500/50 bg-slate-950/95 text-emerald-100';
+              ? 'border-l-[#D97706]'
+              : toast.tone === 'six'
+                ? 'border-l-[#6D28D9]'
+                : 'border-l-[#009270]';
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto animate-toast-in rounded-xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex items-start gap-2.5 text-sm ${toneClasses}`}
+            className={`pointer-events-auto animate-toast-in bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] border-l-4 ${accentClass} rounded-md px-3 py-2 shadow-md flex items-start gap-2 text-xs sm:text-[13px] text-[#111827] dark:text-[#E5E7EB]`}
           >
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="shrink-0 rounded-md p-0.5 text-slate-400 hover:text-white transition-colors"
+              className="shrink-0 rounded p-0.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
               aria-label="Dismiss notification"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         );
@@ -161,21 +158,38 @@ function ToastStack({ toasts, onDismiss }) {
   );
 }
 
-const MOBILE_TABS = [
-  { id: 'live', label: 'Live', icon: Activity },
-  { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
-  { id: 'predict', label: 'Predict', icon: Target },
-  { id: 'chat', label: 'Chat', icon: MessageSquare },
-  { id: 'ask', label: 'Ask', icon: Bot }
+const DESKTOP_MAIN_TABS = [
+  { id: 'live', label: 'Commentary' },
+  { id: 'scorecard', label: 'Scorecard' },
+  { id: 'graphs', label: 'Graphs' },
+  { id: 'squads', label: 'Squads' }
 ];
 
 const DESKTOP_RAIL_TABS = [
-  { id: 'predict', label: 'Predict', icon: Target },
-  { id: 'chat', label: 'Chat', icon: MessageSquare },
-  { id: 'ask', label: 'Ask AI', icon: Bot }
+  { id: 'predict', label: 'Predict' },
+  { id: 'chat', label: 'Chat' },
+  { id: 'ask', label: 'Ask' }
+];
+
+const MOBILE_ALL_TABS = [
+  { id: 'live', label: 'Commentary' },
+  { id: 'scorecard', label: 'Scorecard' },
+  { id: 'graphs', label: 'Graphs' },
+  { id: 'squads', label: 'Squads' },
+  { id: 'predict', label: 'Predict' },
+  { id: 'chat', label: 'Chat' },
+  { id: 'ask', label: 'Ask' }
 ];
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
   const [matches, setMatches] = useState([]);
   const [activeMatchId, setActiveMatchId] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -204,8 +218,8 @@ export default function App() {
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
 
   const [loadingMatch, setLoadingMatch] = useState(true);
-  const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
-  const [loadingChat, setLoadingChat] = useState(false);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
+  const [loadingChat, setLoadingChat] = useState(true);
   const [matchError, setMatchError] = useState(null);
   const [adminBusy, setAdminBusy] = useState(false);
 
@@ -237,9 +251,27 @@ export default function App() {
     lastSeq
   };
 
-  const pushToast = useCallback((message, tone = 'info', durationMs = 4000) => {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const pushToast = useCallback((message, tone = 'info', durationMs = 3800) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, durationMs);
@@ -249,16 +281,15 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Track browser online / offline events
   useEffect(() => {
     const handleOnline = () => {
       setIsOffline(false);
-      pushToast('Connection restored — syncing missed deliveries.', 'info', 3000);
+      pushToast('Back online — syncing missed balls.', 'info', 3000);
     };
     const handleOffline = () => {
       setIsOffline(true);
       setWsStatus('offline');
-      pushToast('You are offline — showing last synced scorecard.', 'warning', 4500);
+      pushToast('You are offline — showing last saved scorecard.', 'warning', 4500);
     };
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -268,7 +299,6 @@ export default function App() {
     };
   }, [pushToast]);
 
-  // Restore auth session on mount
   useEffect(() => {
     const token = getToken();
     if (!token) return;
@@ -288,7 +318,6 @@ export default function App() {
     };
   }, []);
 
-  // Sync push subscription state on mount
   useEffect(() => {
     getCurrentPushStatus()
       .then((st) => {
@@ -297,7 +326,6 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Persist snapshot to localStorage for offline PWA scorecard
   useEffect(() => {
     if (!activeMatchId || (!match && !scorecard)) return;
     const timer = setTimeout(() => {
@@ -305,7 +333,7 @@ export default function App() {
         match,
         scorecard,
         snapshot,
-        balls: balls.slice(0, 60),
+        balls: balls.slice(0, 80),
         inningsSummaries,
         nextPredictableOver,
         lastSeq
@@ -314,21 +342,18 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activeMatchId, match, scorecard, snapshot, balls, inningsSummaries, nextPredictableOver, lastSeq]);
 
-  const loadMyPredictions = useCallback(
-    async (matchId) => {
-      if (!getToken() || !matchId) {
-        setMyPredictions([]);
-        return;
-      }
-      try {
-        const res = await fetchMyPredictions(matchId);
-        setMyPredictions(Array.isArray(res?.predictions) ? res.predictions : []);
-      } catch {
-        // Keep existing silently
-      }
-    },
-    []
-  );
+  const loadMyPredictions = useCallback(async (matchId) => {
+    if (!getToken() || !matchId) {
+      setMyPredictions([]);
+      return;
+    }
+    try {
+      const res = await fetchMyPredictions(matchId);
+      setMyPredictions(Array.isArray(res?.predictions) ? res.predictions : []);
+    } catch {
+      // Keep existing silently
+    }
+  }, []);
 
   const loadMatchData = useCallback(
     async (targetId, { silent = false } = {}) => {
@@ -337,7 +362,6 @@ export default function App() {
         setMatchError(null);
       }
 
-      // Immediately hydrate from localStorage cache if offline or cold loading
       const cached = getCachedMatchState(targetId);
       if (cached && !silent) {
         if (cached.match) setMatch(cached.match);
@@ -408,7 +432,6 @@ export default function App() {
     [loadMyPredictions]
   );
 
-  // Load match catalog on mount
   useEffect(() => {
     let active = true;
     fetchMatches()
@@ -425,16 +448,13 @@ export default function App() {
           }
         }
       })
-      .catch(() => {
-        // Offline or server booting — continue with activeMatchId
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load match details + open WebSocket whenever activeMatchId changes
   useEffect(() => {
     if (!activeMatchId) return;
 
@@ -459,14 +479,19 @@ export default function App() {
           setIsOffline(true);
         }
       },
-      onReplayComplete: (count) => {
-        if (count > 0) {
-          setReplayCount(count);
-          pushToast(`Replayed ${count} missed ${count === 1 ? 'ball' : 'balls'} seamlessly.`, 'info', 4000);
+      onReplayComplete: ({ replayedCount, lastSeq: syncedSeq }) => {
+        if (typeof syncedSeq === 'number' && syncedSeq >= lastSeqRef.current) {
+          setLastSeq(syncedSeq);
+        }
+        if (replayedCount > 0) {
+          setReplayCount(replayedCount);
           if (replayBadgeTimerRef.current) clearTimeout(replayBadgeTimerRef.current);
-          replayBadgeTimerRef.current = setTimeout(() => {
-            setReplayCount(0);
-          }, 8000);
+          replayBadgeTimerRef.current = setTimeout(() => setReplayCount(0), 6000);
+          pushToast(
+            `Caught up: ${replayedCount} missed ${replayedCount === 1 ? 'ball' : 'balls'} replayed.`,
+            'info',
+            3200
+          );
         }
       },
       onMessage: (payload) => {
@@ -506,6 +531,54 @@ export default function App() {
           return;
         }
 
+        if (payload.type === 'cycle_reset') {
+          setInningsSummaries([]);
+          if (payload.scorecard) {
+            setScorecard(payload.scorecard);
+            setSnapshot((prev) => ({
+              ...(prev || {}),
+              ...payload.scorecard,
+              innings: 1,
+              innings1: payload.scorecard.innings1 ?? null,
+              innings2: null,
+              target: null,
+              requiredRuns: null,
+              remainingBalls: null,
+              requiredRunRate: null,
+              current: {
+                ...(payload.scorecard.current || {}),
+                innings: 1,
+                battingTeam: payload.scorecard.battingTeam,
+                bowlingTeam: payload.scorecard.bowlingTeam,
+                runs: payload.scorecard.runs ?? 0,
+                wickets: payload.scorecard.wickets ?? 0,
+                legalBalls: payload.scorecard.legalBalls ?? 0,
+                overs: payload.scorecard.overs ?? '0.0',
+                runRate: payload.scorecard.runRate ?? 0,
+                currentOver: 1,
+                target: null,
+                requiredRuns: null,
+                remainingBalls: null,
+                requiredRunRate: null,
+                currentOverBalls: []
+              }
+            }));
+          }
+          setMatch((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  currentCycle: payload.currentCycle ?? prev.currentCycle + 1,
+                  currentInnings: 1,
+                  status: 'live',
+                  winner: null,
+                  resultText: null
+                }
+              : prev
+          );
+          return;
+        }
+
         if (payload.type === 'ball') {
           const seq = Number(payload.seq);
           const isReset = Number.isFinite(seq) && seq === 1 && lastSeqRef.current > 5;
@@ -516,10 +589,23 @@ export default function App() {
           if (isReset) {
             setInningsSummaries([]);
           }
-          if (payload.scorecard) {
-            setScorecard(payload.scorecard);
-          }
           const sc = payload.scorecard;
+          if (sc) {
+            setScorecard(sc);
+            // Keep MatchStrip ticker live without extra fetches
+            setMatches((prev) =>
+              prev.map((m) =>
+                (m.id || m.matchId) === activeMatchId
+                  ? {
+                      ...m,
+                      status: sc.status || m.status,
+                      currentInnings: sc.currentInnings || m.currentInnings,
+                      scorecard: sc
+                    }
+                  : m
+              )
+            );
+          }
           const currentInnings = sc?.currentInnings ?? payload.innings;
           const currentRuns = sc?.runs ?? payload.teamRuns;
           const currentWickets = sc?.wickets ?? payload.teamWickets;
@@ -558,8 +644,8 @@ export default function App() {
             requiredRunRate: sc?.requiredRunRate ?? null,
             currentOverBalls: currentOverBalls ?? prevSnap.currentOverBalls,
             thisOver: currentOverBalls ?? prevSnap.thisOver,
-            innings1: sc?.innings1 ?? prevSnap.innings1,
-            innings2: sc?.innings2 ?? prevSnap.innings2,
+            innings1: sc ? sc.innings1 : prevSnap.innings1,
+            innings2: sc ? sc.innings2 : prevSnap.innings2,
             status: sc?.status ?? prevSnap.status,
             winner: sc?.winner ?? null,
             resultText: sc?.resultText ?? null,
@@ -590,6 +676,7 @@ export default function App() {
             const updated = prev
               ? {
                   ...prev,
+                  currentCycle: sc?.currentCycle ?? prev.currentCycle,
                   currentInnings: currentInnings || prev.currentInnings,
                   lastSeq: payload.seq,
                   winner: sc?.winner ?? prev.winner,
@@ -616,15 +703,15 @@ export default function App() {
           if (!payload.replay) {
             if (payload.isWicket) {
               pushToast(
-                `WICKET! ${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`,
+                `Wicket! ${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`,
                 'wicket',
                 4200
               );
             } else if (payload.eventTag === 'SIX') {
               pushToast(
-                `SIX! ${payload.striker} launches ${payload.bowler} into the stands!`,
+                `Six! ${payload.striker} off ${payload.bowler}`,
                 'six',
-                3000
+                2800
               );
             }
           }
@@ -663,7 +750,7 @@ export default function App() {
           pushToast(
             `Inn ${innings} · Over ${over} scored: ${actualRuns} runs (${actualBucket})`,
             'info',
-            3600
+            3400
           );
           if (getToken()) {
             loadMyPredictions(activeMatchId);
@@ -673,11 +760,6 @@ export default function App() {
 
         if (payload.type === 'innings_summary' && payload.summary) {
           setInningsSummaries((prev) => upsertSummary(prev, payload.summary));
-          pushToast(
-            `Innings ${payload.summary.innings} AI Summary ready!`,
-            'info',
-            4000
-          );
         }
       }
     });
@@ -692,7 +774,6 @@ export default function App() {
     };
   }, [activeMatchId, loadMatchData, loadMyPredictions, pushToast]);
 
-  // Reload personal predictions when auth user changes
   useEffect(() => {
     if (user && activeMatchId) {
       loadMyPredictions(activeMatchId);
@@ -712,7 +793,7 @@ export default function App() {
       if (res?.token) setToken(res.token);
       setUser(res?.user || null);
       setAuthModalOpen(false);
-      pushToast(`Welcome back, ${res?.user?.name || 'Fan'}!`, 'info', 3000);
+      pushToast(`Signed in as ${res?.user?.name || 'Fan'}.`, 'info', 2800);
       loadMyPredictions(activeMatchId);
     },
     [activeMatchId, loadMyPredictions, pushToast]
@@ -724,7 +805,7 @@ export default function App() {
       if (res?.token) setToken(res.token);
       setUser(res?.user || null);
       setAuthModalOpen(false);
-      pushToast(`Welcome to Krikbuzz Live, ${res?.user?.name || name}!`, 'info', 3500);
+      pushToast(`Welcome, ${res?.user?.name || name}!`, 'info', 3000);
       loadMyPredictions(activeMatchId);
     },
     [activeMatchId, loadMyPredictions, pushToast]
@@ -734,7 +815,7 @@ export default function App() {
     clearToken();
     setUser(null);
     setMyPredictions([]);
-    pushToast('Signed out.', 'info', 2500);
+    pushToast('Signed out.', 'info', 2400);
   }, [pushToast]);
 
   const handleTogglePush = useCallback(async () => {
@@ -752,7 +833,7 @@ export default function App() {
           pushToast(res.message, 'info', 4000);
         } else {
           setPushEnabled(false);
-          pushToast(res.message, 'warning', 5000);
+          pushToast(res.message, 'warning', 4500);
         }
       }
     } finally {
@@ -787,16 +868,14 @@ export default function App() {
         );
         return [created, ...filtered];
       });
-      pushToast(`Locked ${bucket} runs for Innings ${innings}, Over ${over}!`, 'info', 3200);
+      pushToast(`Locked ${bucket} runs for Inn ${innings}, Over ${over}.`, 'info', 3000);
       return res;
     },
     [activeMatchId, pushToast]
   );
 
   const handleAsk = useCallback(
-    async (question) => {
-      return askMatch(activeMatchId, question);
-    },
+    async (question) => askMatch(activeMatchId, question),
     [activeMatchId]
   );
 
@@ -811,7 +890,7 @@ export default function App() {
           setBalls([]);
           setInningsSummaries([]);
           setLastSeq(0);
-          pushToast('Match reset! Starting fresh broadcast.', 'info', 3200);
+          pushToast('Match reset.', 'info', 2800);
           await loadMatchData(activeMatchId, { silent: true });
         } else if (payload?.action === 'pause') {
           setMatch((prev) => (prev ? { ...prev, simulatorPaused: true } : prev));
@@ -823,7 +902,7 @@ export default function App() {
           setMatch(res.match);
         }
       } catch (err) {
-        pushToast(err?.message || 'Admin action failed.', 'error', 4000);
+        pushToast(err?.message || 'Action failed.', 'error', 4000);
       } finally {
         setAdminBusy(false);
       }
@@ -831,32 +910,36 @@ export default function App() {
     [activeMatchId, adminBusy, loadMatchData, pushToast]
   );
 
-  const handleSelectMatch = useCallback((nextId) => {
-    if (!nextId || nextId === activeMatchId) return;
-    setActiveMatchId(nextId);
-    saveLastMatchId(nextId);
-    const url = new URL(window.location.href);
-    url.searchParams.set('match', nextId);
-    window.history.replaceState({}, '', url.toString());
-  }, [activeMatchId]);
+  const handleSelectMatch = useCallback(
+    (nextId) => {
+      if (!nextId || nextId === activeMatchId) return;
+      setActiveMatchId(nextId);
+      saveLastMatchId(nextId);
+      const url = new URL(window.location.href);
+      url.searchParams.set('match', nextId);
+      window.history.replaceState({}, '', url.toString());
+    },
+    [activeMatchId]
+  );
 
   const handleManualRefresh = useCallback(() => {
     loadMatchData(activeMatchId, { silent: true });
     wsClientRef.current?.reconnectNow();
-    pushToast('Refreshing broadcast feed...', 'info', 1800);
+    pushToast('Refreshing live feed…', 'info', 1800);
   }, [activeMatchId, loadMatchData, pushToast]);
 
   const lastBall = useMemo(() => (balls.length > 0 ? balls[0] : null), [balls]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#070B12] text-slate-100">
+    <div className="min-h-dvh flex flex-col bg-[#F0F2F5] dark:bg-[#121417] text-[#111827] dark:text-[#E5E7EB]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#009270] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to live scoreboard
       </a>
 
+      {/* Classic Cricbuzz Turf Green Top Bar */}
       <Header
         matches={matches}
         activeMatchId={activeMatchId}
@@ -872,19 +955,28 @@ export default function App() {
         pushBusy={pushBusy}
         onTogglePush={handleTogglePush}
         onRefresh={handleManualRefresh}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
-      {/* Offline PWA Scorecard Banner */}
+      {/* Live Match Ticker Strip */}
+      <MatchStrip
+        matches={matches}
+        activeMatchId={activeMatchId}
+        onSelectMatch={handleSelectMatch}
+      />
+
+      {/* Offline PWA Banner */}
       {isOffline && (
         <div
           role="alert"
-          className="border-b border-amber-500/40 bg-amber-950/75 text-amber-100"
+          className="border-b border-amber-300 dark:border-amber-800 bg-[#FFFBEB] dark:bg-[#262112] text-[#92400E] dark:text-amber-200"
         >
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
-              <WifiOff className="h-4 w-4 text-amber-400 shrink-0" />
+              <WifiOff className="h-4 w-4 shrink-0" />
               <span className="truncate">
-                <strong className="font-semibold">Offline Mode</strong> — Showing last synced scorecard
+                <strong>Offline mode</strong> — showing last saved scorecard
                 {lastSyncedAt
                   ? ` (${new Date(lastSyncedAt).toLocaleTimeString([], {
                       hour: '2-digit',
@@ -896,7 +988,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleManualRefresh}
-              className="shrink-0 rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20 transition-colors"
+              className="shrink-0 rounded border border-amber-400 dark:border-amber-700 bg-white dark:bg-transparent px-2.5 py-1 text-xs font-medium hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors"
             >
               Retry
             </button>
@@ -904,7 +996,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Admin Broadcast Control Bar */}
+      {/* Admin Controls Strip */}
       <AdminBar
         user={user}
         match={match}
@@ -914,23 +1006,25 @@ export default function App() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 pb-24 lg:pb-8"
+        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 pb-10"
       >
-        {/* Explicit Error State (when no cached data exists) */}
+        {/* Explicit Error State */}
         {matchError && !match && !scorecard && (
           <div
             role="alert"
-            className="mb-4 stadium-card rounded-2xl border-red-500/40 p-6 text-center"
+            className="mb-4 cb-card border-red-300 dark:border-red-900 p-6 text-center"
           >
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-red-500/15 border border-red-500/30">
-              <AlertTriangle className="h-5 w-5 text-red-400" />
-            </div>
-            <h2 className="text-base font-semibold text-white">Couldn&apos;t load match centre</h2>
-            <p className="mt-1 text-sm text-slate-400 max-w-md mx-auto">{matchError}</p>
+            <AlertTriangle className="h-6 w-6 text-[#DC2626] mx-auto mb-2" />
+            <h2 className="text-base font-bold text-[#111827] dark:text-white">
+              Could not load match
+            </h2>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+              {matchError}
+            </p>
             <button
               type="button"
               onClick={() => loadMatchData(activeMatchId)}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+              className="mt-4 inline-flex items-center gap-2 rounded bg-[#009270] px-4 py-2 text-sm font-semibold text-white hover:bg-[#007559] transition-colors"
             >
               <RefreshCw className="h-4 w-4" />
               Try again
@@ -938,78 +1032,125 @@ export default function App() {
           </div>
         )}
 
-        {/* Desktop Multi-Column Broadcast Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT COLUMN (8 cols desktop): Scoreboard + Innings Summary + Live Feed / Scorecard */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4 min-w-0">
-            {/* Hero Scoreboard always visible on desktop, visible on Live/Scorecard tabs on mobile */}
-            <div className={`${mobileTab === 'live' || mobileTab === 'scorecard' ? 'block' : 'hidden'} lg:block`}>
-              <Scoreboard
-                match={match}
-                scorecard={scorecard}
-                snapshot={snapshot}
-                lastBall={lastBall}
-                loading={loadingMatch}
-                onRefresh={handleManualRefresh}
-              />
+        {/* Full-Width Hero Match Header (Scorecard summary + Win Probability + Partnership + This Over) */}
+        <div className="mb-3 sm:mb-4">
+          <Scoreboard
+            match={match}
+            scorecard={scorecard}
+            snapshot={snapshot}
+            balls={balls}
+            lastBall={lastBall}
+            loading={loadingMatch}
+            onRefresh={handleManualRefresh}
+          />
+        </div>
+
+        {/* Mobile / Tablet Single Horizontal Underline Tab Bar (Authentic Cricbuzz / ESPNcricinfo) */}
+        <div className="lg:hidden sticky top-[50px] z-30 -mx-3 px-3 mb-3 bg-white dark:bg-[#1B1F24] border-y border-gray-200 dark:border-[#2D333B] overflow-x-auto no-scrollbar">
+          <nav
+            role="tablist"
+            aria-label="Match sections"
+            className="flex items-center gap-1 min-w-max"
+          >
+            {MOBILE_ALL_TABS.map(({ id, label }) => {
+              const active = mobileTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileTab(id)}
+                  className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'text-[#009270] dark:text-[#34D399]'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                  }`}
+                >
+                  {label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* 2-Column Editorial Match Centre Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* LEFT MAIN COLUMN (8 cols on desktop) */}
+          <div className="lg:col-span-8 flex flex-col gap-3 min-w-0">
+            {/* Desktop Underline Tabs */}
+            <div className="hidden lg:block bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] rounded-lg px-2">
+              <div
+                role="tablist"
+                aria-label="Match views"
+                className="flex items-center gap-1"
+              >
+                {DESKTOP_MAIN_TABS.map(({ id, label }) => {
+                  const active = desktopLeftTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setDesktopLeftTab(id)}
+                      className={`relative px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
+                        active
+                          ? 'text-[#009270] dark:text-[#34D399]'
+                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                      }`}
+                    >
+                      {label}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* G2 Innings Summary Card */}
+            {/* Innings Break Summary Report */}
             {inningsSummaries.length > 0 && (
-              <div className={`${mobileTab === 'live' || mobileTab === 'scorecard' ? 'block' : 'hidden'} lg:block`}>
+              <div
+                className={`${mobileTab === 'live' || mobileTab === 'scorecard' ? 'block' : 'hidden'} ${
+                  desktopLeftTab === 'live' || desktopLeftTab === 'scorecard' ? 'lg:block' : 'lg:hidden'
+                }`}
+              >
                 <InningsSummaryCard summaries={inningsSummaries} />
               </div>
             )}
 
-            {/* Desktop Switchable Feed / Scorecard Tabs */}
-            <div className="hidden lg:flex items-center gap-1.5 border-b border-slate-800/80 pb-2" role="tablist" aria-label="Match views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={desktopLeftTab === 'live'}
-                onClick={() => setDesktopLeftTab('live')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
-                  desktopLeftTab === 'live'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
-                }`}
-              >
-                <Activity className="h-4 w-4" />
-                Ball-by-Ball
-                {balls.length > 0 && (
-                  <span className="font-mono tabular text-[11px] rounded-full bg-slate-800/90 px-2 py-0.5 text-slate-300">
-                    {balls.length}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={desktopLeftTab === 'scorecard'}
-                onClick={() => setDesktopLeftTab('scorecard')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
-                  desktopLeftTab === 'scorecard'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
-                }`}
-              >
-                <ClipboardList className="h-4 w-4" />
-                Full Scorecard
-              </button>
-            </div>
-
-            {/* Ball-by-Ball Feed */}
-            <div className={`${mobileTab === 'live' ? 'block' : 'hidden'} ${desktopLeftTab === 'live' ? 'lg:block' : 'lg:hidden'}`}>
+            {/* Commentary Feed */}
+            <div
+              className={`${mobileTab === 'live' ? 'block' : 'hidden'} ${
+                desktopLeftTab === 'live' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
               <BallFeed
                 balls={balls}
-                loading={loadingMatch}
+                match={match}
                 filter={ballFilter}
                 onFilterChange={setBallFilter}
+                loading={loadingMatch && balls.length === 0}
               />
             </div>
 
-            {/* Full Scorecard */}
-            <div className={`${mobileTab === 'scorecard' ? 'block' : 'hidden'} ${desktopLeftTab === 'scorecard' ? 'lg:block' : 'lg:hidden'}`}>
+            {/* Full Scorecard Table */}
+            <div
+              className={`${mobileTab === 'scorecard' ? 'block' : 'hidden'} ${
+                desktopLeftTab === 'scorecard' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
               <ScorecardTab
                 match={match}
                 scorecard={scorecard}
@@ -1018,39 +1159,69 @@ export default function App() {
                 lastSyncedAt={lastSyncedAt}
               />
             </div>
-          </div>
 
-          {/* RIGHT COLUMN (4-5 cols desktop): Sticky Tabbed Rail (Predict / Chat / Ask AI) */}
-          <aside className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-[76px] flex flex-col gap-3 min-w-0">
+            {/* Match Graphs (Manhattan + The Worm + Scoring Breakdown) */}
             <div
-              className="hidden lg:grid grid-cols-3 gap-1 rounded-2xl border border-slate-800/80 bg-[#0F172A]/90 p-1"
-              role="tablist"
-              aria-label="Interactive broadcast rail"
+              className={`${mobileTab === 'graphs' ? 'block' : 'hidden'} ${
+                desktopLeftTab === 'graphs' ? 'lg:block' : 'lg:hidden'
+              }`}
             >
-              {DESKTOP_RAIL_TABS.map(({ id, label, icon: Icon }) => {
-                const active = desktopRightTab === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setDesktopRightTab(id)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-slate-800 text-white shadow-sm border border-slate-700/80'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
-                    }`}
-                  >
-                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-emerald-400' : ''}`} />
-                    {label}
-                  </button>
-                );
-              })}
+              <MatchGraphs balls={balls} match={match} />
             </div>
 
-            {/* Predict + Leaderboard */}
-            <div className={`${mobileTab === 'predict' ? 'block' : 'hidden'} ${desktopRightTab === 'predict' ? 'lg:block' : 'lg:hidden'}`}>
+            {/* Squads & Match Info */}
+            <div
+              className={`${mobileTab === 'squads' ? 'block' : 'hidden'} ${
+                desktopLeftTab === 'squads' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
+              <SquadsTab match={match} />
+            </div>
+          </div>
+
+          {/* RIGHT STICKY INTERACTIVE RAIL (4 cols on desktop) */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-[62px] flex flex-col gap-3 min-w-0">
+            {/* Desktop Rail Tabs */}
+            <div className="hidden lg:block bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] rounded-lg px-2">
+              <div
+                className="grid grid-cols-3"
+                role="tablist"
+                aria-label="Fan features"
+              >
+                {DESKTOP_RAIL_TABS.map(({ id, label }) => {
+                  const active = desktopRightTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setDesktopRightTab(id)}
+                      className={`relative py-3 text-sm font-semibold transition-colors ${
+                        active
+                          ? 'text-[#009270] dark:text-[#34D399]'
+                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                      }`}
+                    >
+                      {label}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Predictions + Leaderboard */}
+            <div
+              className={`${mobileTab === 'predict' ? 'block' : 'hidden'} ${
+                desktopRightTab === 'predict' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
               <PredictionsPanel
                 match={match}
                 matchId={activeMatchId}
@@ -1065,7 +1236,11 @@ export default function App() {
             </div>
 
             {/* Fan Chat */}
-            <div className={`${mobileTab === 'chat' ? 'block' : 'hidden'} ${desktopRightTab === 'chat' ? 'lg:block' : 'lg:hidden'}`}>
+            <div
+              className={`${mobileTab === 'chat' ? 'block' : 'hidden'} ${
+                desktopRightTab === 'chat' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
               <FanChat
                 messages={chatMessages}
                 user={user}
@@ -1076,8 +1251,12 @@ export default function App() {
               />
             </div>
 
-            {/* Ask the Match (AI + Voice) */}
-            <div className={`${mobileTab === 'ask' ? 'block' : 'hidden'} ${desktopRightTab === 'ask' ? 'lg:block' : 'lg:hidden'}`}>
+            {/* Ask the Match */}
+            <div
+              className={`${mobileTab === 'ask' ? 'block' : 'hidden'} ${
+                desktopRightTab === 'ask' ? 'lg:block' : 'lg:hidden'
+              }`}
+            >
               <AskMatch
                 matchId={activeMatchId}
                 onAsk={handleAsk}
@@ -1088,39 +1267,11 @@ export default function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar (<1024px) */}
-      <nav
-        aria-label="Primary mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 stadium-glass border-t border-slate-800/90 safe-bottom"
-      >
-        <div className="grid grid-cols-5 h-14 max-w-lg mx-auto">
-          {MOBILE_TABS.map(({ id, label, icon: Icon }) => {
-            const active = mobileTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setMobileTab(id)}
-                aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                  active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-emerald-400"
-                  />
-                )}
-                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 1.9} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Subtle Editorial Footer */}
+      <footer className="border-t border-gray-200 dark:border-[#2D333B] bg-white dark:bg-[#1B1F24] py-4 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
+        Krikbuzz Live · Real-time cricket scores, scorecard &amp; commentary · Updates via WebSockets
+      </footer>
 
-      {/* Auth Modal */}
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authModalMode}
@@ -1129,7 +1280,6 @@ export default function App() {
         onSignup={handleSignup}
       />
 
-      {/* Toast Notifications */}
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

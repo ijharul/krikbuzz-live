@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  MessageSquare,
   Send,
-  ShieldCheck,
-  ShieldAlert,
   AlertTriangle,
   Clock,
   ChevronDown,
   LogIn,
-  Loader2,
-  Users
+  Loader2
 } from 'lucide-react';
 
 const MAX_LENGTH = 400;
 const NEAR_BOTTOM_PX = 96;
 
-function getInitials(name) {
-  const parts = String(name || 'Fan')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return 'FN';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+function getInitial(name) {
+  const cleaned = String(name || 'F').trim();
+  return cleaned ? cleaned[0].toUpperCase() : 'F';
 }
 
 function formatTime(value) {
@@ -34,12 +25,12 @@ function formatTime(value) {
 
 function getConnectionDot(status) {
   if (status === 'live' || status === 'connected' || status === 'open') {
-    return { color: 'bg-emerald-400', label: 'Live feed', pulse: true };
+    return { color: 'bg-[#009270]', label: 'Live' };
   }
   if (status === 'reconnecting' || status === 'connecting') {
-    return { color: 'bg-amber-400', label: 'Reconnecting', pulse: true };
+    return { color: 'bg-amber-500', label: 'Connecting' };
   }
-  return { color: 'bg-slate-500', label: 'Offline', pulse: false };
+  return { color: 'bg-gray-400', label: 'Offline' };
 }
 
 export default function FanChat({
@@ -139,16 +130,16 @@ export default function FanChat({
       } else if (status === 422) {
         setAlert({
           type: 'moderation',
-          title: 'Message blocked by AI moderation',
+          title: 'Message not posted',
           message:
             err?.message ||
-            'Your message did not pass our community safety check. Please revise it and try again.'
+            'Please edit your message to follow community guidelines and try again.'
         });
         textareaRef.current?.focus();
       } else if (status === 401) {
         setAlert({
           type: 'error',
-          message: err?.message || 'Please sign in to post in the Fan Lounge.'
+          message: err?.message || 'Please sign in to post in Fan Chat.'
         });
         onOpenAuth?.('login');
       } else {
@@ -171,44 +162,30 @@ export default function FanChat({
 
   return (
     <section
-      aria-label="Fan Lounge live chat"
-      className="stadium-card flex flex-col h-[500px] lg:h-[560px] rounded-2xl border border-slate-800/80 shadow-xl overflow-hidden"
+      aria-label="Fan Chat"
+      className="cb-card flex flex-col h-[500px] lg:h-[560px] overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 px-4 py-3.5 sm:px-5 border-b border-slate-800/80 bg-stadium-surface/85 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400">
-            <MessageSquare className="h-4 w-4" aria-hidden="true" />
+      <div className="cb-section-bar flex items-center justify-between gap-2 px-4 py-2.5 shrink-0">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-[13px] font-bold tracking-tight text-gray-900 dark:text-gray-100 truncate">
+              Fan Chat
+            </h2>
+            <span
+              className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 dark:text-gray-400"
+              title={conn.label}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${conn.color}`} aria-hidden="true" />
+              {conn.label}
+            </span>
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-100 truncate">
-                Fan Lounge
-              </h2>
-              <span
-                className="inline-flex items-center gap-1 rounded-full border border-slate-700/70 bg-slate-900/80 px-2 py-px text-[10px] font-medium text-slate-300"
-                title={conn.label}
-              >
-                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                  {conn.pulse && (
-                    <span
-                      className={`absolute inline-flex h-full w-full animate-ping rounded-full ${conn.color} opacity-75`}
-                    />
-                  )}
-                  <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${conn.color}`} />
-                </span>
-                <span className="hidden sm:inline">{conn.label}</span>
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 truncate flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3 text-emerald-400/90 shrink-0" aria-hidden="true" />
-              AI-moderated live stands
-            </p>
-          </div>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+            Live match discussion
+          </p>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/85 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200 tabular shrink-0">
-          <Users className="h-3 w-3 text-slate-400" aria-hidden="true" />
-          {safeMessages.length}
+        <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 tabular shrink-0">
+          {safeMessages.length} {safeMessages.length === 1 ? 'msg' : 'msgs'}
         </span>
       </div>
 
@@ -219,30 +196,27 @@ export default function FanChat({
           role="log"
           aria-live="polite"
           aria-label="Chat messages"
-          className="h-full overflow-y-auto scrollbar-thin px-4 py-3 space-y-3"
+          className="h-full overflow-y-auto scrollbar-thin divide-y divide-gray-100 dark:divide-[#2D333B]/60 px-4"
         >
           {loading && safeMessages.length === 0 ? (
-            <div className="space-y-3" aria-busy="true" aria-label="Loading chat messages">
+            <div className="py-3 space-y-3" aria-busy="true" aria-label="Loading chat messages">
               {[0, 1, 2, 3, 4].map((idx) => (
-                <div key={idx} className="flex items-start gap-2.5">
-                  <div className="h-8 w-8 rounded-full skeleton-shimmer shrink-0" />
+                <div key={idx} className="flex items-start gap-2.5 py-1">
+                  <div className="h-6 w-6 rounded-full skeleton-shimmer shrink-0" />
                   <div className="flex-1 space-y-1.5">
-                    <div className="h-3 w-28 rounded skeleton-shimmer" />
-                    <div className={`h-8 rounded-xl skeleton-shimmer ${idx % 2 === 0 ? 'w-4/5' : 'w-3/5'}`} />
+                    <div className="h-3 w-24 rounded skeleton-shimmer" />
+                    <div className={`h-3.5 rounded skeleton-shimmer ${idx % 2 === 0 ? 'w-4/5' : 'w-3/5'}`} />
                   </div>
                 </div>
               ))}
             </div>
           ) : safeMessages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center px-4">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/80 text-indigo-400">
-                <MessageSquare className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <p className="text-sm font-medium text-slate-200">
-                Be the first to cheer in the stands!
+              <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">
+                No messages yet
               </p>
-              <p className="mt-1 text-xs text-slate-400 max-w-xs">
-                React to every boundary, yorker, and wicket with fans watching live.
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-xs">
+                Share your take on the match with other fans watching live.
               </p>
             </div>
           ) : (
@@ -255,61 +229,44 @@ export default function FanChat({
                   ? String(user.id) === String(authorId)
                   : false;
               const timestamp = formatTime(msg?.createdAt || msg?.timestamp);
-              const showShieldPill = Boolean(
-                msg?.moderated || msg?.moderationStatus || msg?.filtered || msg?.flagged
-              );
 
               return (
                 <article
                   key={id}
-                  className={`flex items-start gap-2.5 animate-ball-in ${
-                    isOwn ? 'rounded-xl bg-emerald-500/[0.05] border border-emerald-500/20 p-2 -mx-1' : ''
-                  }`}
+                  className="flex items-start gap-2.5 py-2.5 animate-row-in"
                 >
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-bold ${
+                  <span
+                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                       isOwn
-                        ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-300'
-                        : 'border-slate-700/80 bg-slate-800/90 text-slate-200'
+                        ? 'bg-[#EBF5F2] text-[#007559] border border-[#CDE5DD] dark:bg-[#1C2824] dark:text-emerald-300 dark:border-[#2A423A]'
+                        : 'bg-gray-100 text-gray-600 dark:bg-[#232830] dark:text-gray-300'
                     }`}
                     aria-hidden="true"
                   >
-                    {getInitials(author)}
-                  </div>
+                    {getInitial(author)}
+                  </span>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <div className="flex items-baseline gap-1.5 min-w-0">
                       <span
                         className={`text-xs font-semibold truncate ${
-                          isOwn ? 'text-emerald-300' : 'text-slate-200'
+                          isOwn
+                            ? 'text-[#007559] dark:text-[#009270]'
+                            : 'text-gray-900 dark:text-gray-100'
                         }`}
                       >
                         {author}
                       </span>
-                      {isOwn && (
-                        <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-                          YOU
-                        </span>
-                      )}
                       {timestamp && (
                         <time
                           dateTime={String(msg?.createdAt || msg?.timestamp || '')}
-                          className="font-mono text-[10px] text-slate-500 tabular"
+                          className="shrink-0 text-[10px] text-gray-400 dark:text-gray-500 tabular"
                         >
                           {timestamp}
                         </time>
                       )}
-                      {showShieldPill && (
-                        <span
-                          className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-px text-[9px] font-medium text-emerald-300"
-                          title="Checked by moderation"
-                        >
-                          <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
-                          Verified
-                        </span>
-                      )}
                     </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-slate-200/95 break-words whitespace-pre-wrap">
+                    <p className="mt-0.5 text-[13px] leading-snug text-gray-800 dark:text-gray-200 break-words whitespace-pre-wrap">
                       {msg?.text}
                     </p>
                   </div>
@@ -323,23 +280,23 @@ export default function FanChat({
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-stadium-elevated/95 px-3 py-1.5 text-xs font-semibold text-emerald-300 shadow-lg backdrop-blur-md transition hover:bg-emerald-500/20"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#009270] px-3 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#007559]"
           >
+            <span>New messages</span>
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            New messages
           </button>
         )}
       </div>
 
-      <div className="shrink-0 border-t border-slate-800/80 bg-stadium-surface/90 p-3 sm:px-4 space-y-2.5">
+      <div className="shrink-0 border-t cb-divider bg-[#F7F9FA] dark:bg-[#1B1F24] p-3 space-y-2">
         {cooldown > 0 && (
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200"
+            className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200"
           >
-            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-            <span className="font-mono tabular">Slow down! Try again in {cooldown}s</span>
+            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span className="tabular">Slow down — wait {cooldown}s before posting again.</span>
           </div>
         )}
 
@@ -347,26 +304,29 @@ export default function FanChat({
           <div
             role="alert"
             aria-live="assertive"
-            className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+            className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
               alert.type === 'moderation'
-                ? 'border-red-500/45 bg-red-500/10 text-red-200'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+                ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-200'
+                : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200'
             }`}
           >
-            {alert.type === 'moderation' ? (
-              <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-red-400" aria-hidden="true" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
-            )}
+            <AlertTriangle
+              className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${
+                alert.type === 'moderation'
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`}
+              aria-hidden="true"
+            />
             <div className="min-w-0 flex-1">
               {alert.title && <p className="font-semibold">{alert.title}</p>}
-              <p className={alert.title ? 'mt-0.5 opacity-95' : ''}>{alert.message}</p>
+              <p className={alert.title ? 'mt-0.5' : ''}>{alert.message}</p>
             </div>
             <button
               type="button"
               onClick={() => setAlert(null)}
               aria-label="Dismiss alert"
-              className="shrink-0 text-[11px] font-medium text-slate-300 underline-offset-2 hover:underline"
+              className="shrink-0 text-[11px] font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
             >
               Dismiss
             </button>
@@ -374,25 +334,25 @@ export default function FanChat({
         )}
 
         {!user ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
-            <span className="text-xs text-slate-300 truncate">
-              Join the conversation in the Fan Lounge
+          <div className="flex items-center justify-between gap-2.5 rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-[#2D333B] dark:bg-[#232830]">
+            <span className="text-xs text-gray-600 dark:text-gray-300 truncate">
+              Sign in to join the conversation.
             </span>
             <button
               type="button"
               onClick={() => onOpenAuth?.('login')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-obsidian transition hover:bg-emerald-400 active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#009270] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559]"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign In to Chat
+              Sign in
             </button>
           </div>
         ) : (
           <form onSubmit={handleSend} className="space-y-1.5">
             <div className="flex items-end gap-2">
-              <div className="relative flex-1 min-w-0">
+              <div className="flex-1 min-w-0">
                 <label htmlFor="fan-chat-input" className="sr-only">
-                  Send a message to the Fan Lounge
+                  Send a message to Fan Chat
                 </label>
                 <textarea
                   ref={textareaRef}
@@ -405,9 +365,9 @@ export default function FanChat({
                     if (alert?.type === 'error') setAlert(null);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Cheer on your team… (Enter to send)"
+                  placeholder="Write a message…"
                   disabled={sending}
-                  className="block w-full resize-none rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 disabled:opacity-60 max-h-24 scrollbar-thin"
+                  className="block w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 disabled:opacity-60 max-h-24 scrollbar-thin dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
               </div>
 
@@ -415,30 +375,30 @@ export default function FanChat({
                 type="submit"
                 disabled={sending || cooldown > 0 || text.trim().length === 0}
                 aria-label={cooldown > 0 ? `Wait ${cooldown} seconds to send` : 'Send message'}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 text-xs font-semibold text-obsidian shadow-stadium-glow transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none active:scale-[0.98]"
+                className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#009270] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
               >
                 {sending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 ) : cooldown > 0 ? (
-                  <span className="font-mono tabular">{cooldown}s</span>
+                  <span className="tabular">{cooldown}s</span>
                 ) : (
                   <>
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Send</span>
+                    <span>Send</span>
                   </>
                 )}
               </button>
             </div>
 
-            <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
-              <span>Shift+Enter for new line</span>
+            <div className="flex items-center justify-between px-0.5 text-[11px] text-gray-400 dark:text-gray-500">
+              <span>Enter to send · Shift+Enter for new line</span>
               <span
-                className={`font-mono tabular ${
-                  text.length >= MAX_LENGTH - 30
-                    ? text.length >= MAX_LENGTH
-                      ? 'text-red-400'
-                      : 'text-amber-400'
-                    : 'text-slate-500'
+                className={`tabular ${
+                  text.length >= MAX_LENGTH
+                    ? 'text-red-600 dark:text-red-400 font-medium'
+                    : text.length >= MAX_LENGTH - 30
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : ''
                 }`}
               >
                 {text.length}/{MAX_LENGTH}

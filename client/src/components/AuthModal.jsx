@@ -1,15 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  X,
-  Eye,
-  EyeOff,
-  Loader2,
-  AlertCircle,
-  Lock,
-  Mail,
-  User,
-  Radio
-} from 'lucide-react';
+import { X, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -142,7 +132,7 @@ export default function AuthModal({
       role="presentation"
     >
       <div
-        className="absolute inset-0 bg-obsidian/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
         onClick={() => onClose?.()}
         aria-hidden="true"
       />
@@ -152,159 +142,146 @@ export default function AuthModal({
         aria-modal="true"
         aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-700/80 bg-stadium-surface shadow-2xl animate-toast-in"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl animate-toast-in dark:border-[#2D333B] dark:bg-[#1B1F24]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 bg-stadium-card/90 px-5 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400">
-              <Radio className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h2
-                id="auth-modal-title"
-                className="text-base font-bold tracking-tight text-slate-50"
-              >
-                {isSignup ? 'Join Krikbuzz Live' : 'Sign In to Krikbuzz Live'}
-              </h2>
-              <p className="text-xs text-slate-400">
-                {isSignup
-                  ? 'Create a free fan account to predict & chat.'
-                  : 'Predict upcoming overs and join the Fan Lounge.'}
-              </p>
-            </div>
+        <div className="h-1 w-full bg-[#009270]" aria-hidden="true" />
+
+        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#009270]">
+              Krikbuzz Live
+            </p>
+            <h2
+              id="auth-modal-title"
+              className="mt-0.5 text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100"
+            >
+              {isSignup ? 'Create account' : 'Sign in'}
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              {isSignup
+                ? 'Join free to predict overs and post in Fan Chat.'
+                : 'Access your predictions, standings, and Fan Chat.'}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => onClose?.()}
             aria-label="Close authentication modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-400 transition hover:border-slate-700 hover:bg-slate-800 hover:text-slate-100"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#232830] dark:hover:text-gray-200"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5">
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-1"
+        <div
+          role="tablist"
+          aria-label="Authentication mode"
+          className="flex gap-6 border-b cb-divider px-5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isSignup}
+            onClick={() => switchMode('login')}
+            className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
+              !isSignup
+                ? 'border-[#009270] text-[#007559] dark:text-[#009270]'
+                : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+            }`}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isSignup}
-              onClick={() => switchMode('login')}
-              className={`rounded-lg py-2 text-xs font-semibold transition ${
-                !isSignup
-                  ? 'bg-emerald-500 text-obsidian shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isSignup}
-              onClick={() => switchMode('signup')}
-              className={`rounded-lg py-2 text-xs font-semibold transition ${
-                isSignup
-                  ? 'bg-emerald-500 text-obsidian shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isSignup}
+            onClick={() => switchMode('signup')}
+            className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
+              isSignup
+                ? 'border-[#009270] text-[#007559] dark:text-[#009270]'
+                : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+            }`}
+          >
+            Create account
+          </button>
+        </div>
 
+        <div className="p-5 space-y-4">
           {error && (
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-200"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" aria-hidden="true" />
+              <AlertCircle
+                className="h-4 w-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400"
+                aria-hidden="true"
+              />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
             {isSignup && (
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <label
                   htmlFor="auth-name"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-gray-700 dark:text-gray-300"
                 >
-                  Display Name
+                  Display name
                 </label>
-                <div className="relative">
-                  <User
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                    aria-hidden="true"
-                  />
-                  <input
-                    ref={nameInputRef}
-                    id="auth-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    minLength={2}
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (error) setError('');
-                    }}
-                    placeholder="Your fan display name"
-                    className="block w-full rounded-xl border border-slate-700/80 bg-slate-950/75 pl-9 pr-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
-                  />
-                </div>
+                <input
+                  ref={nameInputRef}
+                  id="auth-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Your name"
+                  className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                />
               </div>
             )}
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <label
                 htmlFor="auth-email"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-gray-700 dark:text-gray-300"
               >
-                Email Address
+                Email address
               </label>
-              <div className="relative">
-                <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={emailInputRef}
-                  id="auth-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (error) setError('');
-                  }}
-                  placeholder="you@example.com"
-                  className="block w-full rounded-xl border border-slate-700/80 bg-slate-950/75 pl-9 pr-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
-                />
-              </div>
+              <input
+                ref={emailInputRef}
+                id="auth-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder="you@example.com"
+                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+              />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <label
                 htmlFor="auth-password"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-gray-700 dark:text-gray-300"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                  aria-hidden="true"
-                />
                 <input
                   id="auth-password"
                   name="password"
@@ -317,14 +294,14 @@ export default function AuthModal({
                     setPassword(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder={isSignup ? 'Minimum 6 characters' : 'Enter your password'}
-                  className="block w-full rounded-xl border border-slate-700/80 bg-slate-950/75 pl-9 pr-11 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+                  placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
+                  className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#232830] dark:hover:text-gray-200"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -334,14 +311,16 @@ export default function AuthModal({
                 </button>
               </div>
               {isSignup && (
-                <p className="text-[11px] text-slate-500">Use at least 6 characters.</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  Minimum 6 characters.
+                </p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-obsidian shadow-stadium-glow transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]"
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#009270] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -349,15 +328,15 @@ export default function AuthModal({
                   {isSignup ? 'Creating account…' : 'Signing in…'}
                 </>
               ) : isSignup ? (
-                'Create Account'
+                'Create account'
               ) : (
-                'Sign In'
+                'Sign in'
               )}
             </button>
           </form>
 
-          <p className="border-t border-slate-800/80 pt-3.5 text-center text-[11px] leading-relaxed text-slate-400">
-            Evaluators: check README for admin access, or create a free Fan account to predict &amp; chat.
+          <p className="border-t cb-divider pt-3 text-center text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">
+            Evaluators: see the README for test logins, or create a free fan account to predict and chat.
           </p>
         </div>
       </div>
