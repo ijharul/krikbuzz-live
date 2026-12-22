@@ -136,20 +136,24 @@ function ToastStack({ toasts, onDismiss }) {
       aria-atomic="false"
     >
       {toasts.map((toast) => {
-        const accentClass =
+        const dotClass =
           toast.tone === 'error' || toast.tone === 'wicket'
-            ? 'border-l-[#DC2626] dark:border-l-[#F87171]'
+            ? 'bg-[#DC2626] dark:bg-[#F87171]'
             : toast.tone === 'warning'
-              ? 'border-l-[#D97706] dark:border-l-[#FBBF24]'
+              ? 'bg-[#D97706] dark:bg-[#FBBF24]'
               : toast.tone === 'six'
-                ? 'border-l-[#5B4BC4] dark:border-l-[#A78BFA]'
-                : 'border-l-[#0052CC] dark:border-l-[#F5F5F5]';
+                ? 'bg-[#5B4BC4] dark:bg-[#A78BFA]'
+                : 'bg-[#0052CC] dark:bg-[#F5F5F5]';
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto animate-toast-in kb-panel border-l-[3px] ${accentClass} px-3.5 py-2.5 shadow-lg flex items-start gap-2.5 text-xs sm:text-[13px] text-[#0F172A] dark:text-[#F5F5F5]`}
+            className="pointer-events-auto animate-toast-in kb-panel px-3.5 py-2.5 shadow-lg flex items-start gap-2.5 text-xs sm:text-[13px] text-[#0F172A] dark:text-[#F5F5F5]"
           >
+            <span
+              aria-hidden="true"
+              className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotClass}`}
+            />
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
               type="button"
@@ -1181,7 +1185,7 @@ export default function App() {
         {matchError && !match && !scorecard && (
           <div
             role="alert"
-            className="mb-5 kb-panel border-l-[3px] border-l-[#DC2626] p-6 text-center"
+            className="mb-5 kb-panel p-6 text-center"
           >
             <AlertTriangle className="h-6 w-6 text-[#DC2626] dark:text-[#F87171] mx-auto mb-2" />
             <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F5F5F5]">

@@ -626,7 +626,7 @@ export default function AuthModal({
                 <div
                   role="alert"
                   aria-live="assertive"
-                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/80 px-3.5 py-2.5 text-[12.5px] leading-snug text-rose-900 dark:border-[#3A2222] dark:border-l-rose-400 dark:bg-[#261B1B] dark:text-rose-200"
+                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2.5 text-[12.5px] leading-snug text-rose-900 dark:border-[#4A2525] dark:bg-[#261B1B] dark:text-rose-200"
                 >
                   <AlertCircle
                     className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400"

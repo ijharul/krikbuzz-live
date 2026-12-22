@@ -285,10 +285,10 @@ export default function SidebarNav({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onSelectMatch?.(id)}
-                  className={`w-full text-left rounded-lg px-3 py-2.5 transition-colors border border-l-2 ${
+                  className={`w-full text-left rounded-lg px-3 py-2.5 transition-colors border ${
                     isActive
-                      ? 'bg-white dark:bg-[#1A1A1A] border-[#E2E8F0] dark:border-[#2E2E2E] border-l-[#0052CC] dark:border-l-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none'
-                      : 'bg-transparent border-transparent border-l-transparent hover:bg-white/75 dark:hover:bg-[#1F1F1F] hover:border-[#E2E8F0]/70 dark:hover:border-[#303030]'
+                      ? 'bg-white dark:bg-[#1A1A1A] border-[#E2E8F0] dark:border-[#2E2E2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none'
+                      : 'bg-transparent border-transparent hover:bg-white/75 dark:hover:bg-[#1F1F1F] hover:border-[#E2E8F0]/70 dark:hover:border-[#303030]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">

@@ -771,8 +771,6 @@ export default function Scoreboard({
         <div
           className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#1F1F1F] border-[#E2E8F0] dark:border-[#2E2E2E]"
           style={{
-            borderLeftWidth: '3px',
-            borderLeftColor: celebrationAccent,
             backgroundImage: `linear-gradient(90deg, ${celebrationAccent}14 0%, transparent 65%)`
           }}
         >

@@ -396,7 +396,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             if (item.refused) {
               return (
                 <div key={item.id} className="flex justify-start animate-row-in">
-                  <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3.5 py-2.5 space-y-1.5 text-amber-950 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-100">
+                  <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-amber-200 bg-amber-50/75 px-3.5 py-2.5 space-y-1.5 text-amber-950 dark:border-[#4A3E20] dark:bg-[#241F15] dark:text-amber-100">
                     <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
                       {item.text}
                     </p>
@@ -513,7 +513,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         {error && !loading && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2.5 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
+            className="flex items-center justify-between gap-2.5 rounded-lg border border-rose-200 bg-rose-50/75 px-3 py-2.5 text-xs text-rose-900 dark:border-[#4A2525] dark:bg-[#241818] dark:text-rose-200"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
@@ -525,7 +525,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             <button
               type="button"
               onClick={() => submitQuestion(error.question || lastSubmittedQuestionRef.current)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-[#334669] dark:bg-[#1A1A1A] dark:text-rose-200 dark:hover:bg-[#172136]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-[#4A3030] dark:bg-[#1A1A1A] dark:text-rose-200 dark:hover:bg-[#2A2020]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Retry
@@ -539,7 +539,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2 text-xs text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
+            className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50/75 px-3 py-2 text-xs text-rose-900 dark:border-[#4A2525] dark:bg-[#241818] dark:text-rose-200"
           >
             <div className="flex items-center gap-2 min-w-0">
               <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
@@ -564,7 +564,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             aria-live="polite"
             className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-snug ${
               voiceNotice.type === 'warning'
-                ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
+                ? 'border-amber-200 bg-amber-50/75 text-amber-900 dark:border-[#4A3E20] dark:bg-[#241F15] dark:text-amber-200'
                 : 'border-[#E2E8F0] bg-white kb-secondary dark:border-[#2E2E2E] dark:bg-[#1A1A1A]'
             }`}
           >

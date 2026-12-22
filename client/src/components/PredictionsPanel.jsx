@@ -265,10 +265,10 @@ export default function PredictionsPanel({
               aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs leading-snug ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 border-l-[3px] border-l-emerald-500 bg-emerald-50/70 text-emerald-900 dark:border-[#2E2E2E] dark:border-l-emerald-400 dark:bg-[#262626] dark:text-emerald-200'
+                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-[#244030] dark:bg-[#17241C] dark:text-emerald-200'
                   : feedback.type === 'locked' || feedback.type === 'warning'
-                    ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/70 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
-                    : 'border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/70 text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200'
+                    ? 'border-amber-200 bg-amber-50/70 text-amber-900 dark:border-[#4A3E20] dark:bg-[#241F15] dark:text-amber-200'
+                    : 'border-rose-200 bg-rose-50/70 text-rose-900 dark:border-[#4A2525] dark:bg-[#241818] dark:text-rose-200'
               }`}
             >
               {feedback.type === 'success' ? (

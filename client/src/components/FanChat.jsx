@@ -293,7 +293,7 @@ export default function FanChat({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 rounded-lg border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3 py-2 text-xs text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200"
+            className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/75 px-3 py-2 text-xs text-amber-900 dark:border-[#4A3E20] dark:bg-[#241F15] dark:text-amber-200"
           >
             <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span className="tabular">Slow down — wait {cooldown}s before posting again.</span>
@@ -304,10 +304,10 @@ export default function FanChat({
           <div
             role="alert"
             aria-live="assertive"
-            className={`flex items-start gap-2 rounded-lg border border-l-[3px] px-3 py-2 text-xs leading-snug ${
+            className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-snug ${
               alert.type === 'moderation'
-                ? 'border-rose-200 border-l-rose-500 bg-rose-50/75 text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200'
-                : 'border-amber-200 border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
+                ? 'border-rose-200 bg-rose-50/75 text-rose-900 dark:border-[#4A2525] dark:bg-[#241818] dark:text-rose-200'
+                : 'border-amber-200 bg-amber-50/75 text-amber-900 dark:border-[#4A3E20] dark:bg-[#241F15] dark:text-amber-200'
             }`}
           >
             <AlertTriangle
