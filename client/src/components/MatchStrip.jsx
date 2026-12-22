@@ -9,29 +9,13 @@ function resolveTeamCode(ref, fallback) {
 function getStatusMeta(status) {
   switch (String(status || '').toLowerCase()) {
     case 'live':
-      return {
-        label: 'LIVE',
-        dotClass: 'bg-[#EF4444]',
-        textClass: 'text-[#F87171]'
-      };
+      return { label: 'LIVE', dotClass: 'bg-[#EF4444]', textClass: 'text-[#F87171]' };
     case 'innings_break':
-      return {
-        label: 'BREAK',
-        dotClass: 'bg-[#F59E0B]',
-        textClass: 'text-[#FCD34D]'
-      };
+      return { label: 'BREAK', dotClass: 'bg-[#F59E0B]', textClass: 'text-[#FCD34D]' };
     case 'completed':
-      return {
-        label: 'DONE',
-        dotClass: 'bg-gray-400',
-        textClass: 'text-gray-300'
-      };
+      return { label: 'DONE', dotClass: 'bg-neutral-400', textClass: 'text-neutral-300' };
     default:
-      return {
-        label: 'IDLE',
-        dotClass: 'bg-gray-500',
-        textClass: 'text-gray-400'
-      };
+      return { label: 'IDLE', dotClass: 'bg-neutral-500', textClass: 'text-neutral-400' };
   }
 }
 
@@ -45,185 +29,90 @@ function hasInningsActivity(inn) {
   );
 }
 
-function formatScore(inn) {
-  if (!inn) return null;
-  const runs = Number(inn.runs ?? 0);
-  const wickets = Number(inn.wickets ?? 0);
-  const overs = inn.overs || '0.0';
-  return `${runs}/${wickets} (${overs})`;
-}
-
-function extractMatchRows(match) {
-  const sc = match?.scorecard || {};
-  const inn1 = sc.innings1 || (Array.isArray(sc.innings) ? sc.innings[0] : null);
-  const inn2 = sc.innings2 || (Array.isArray(sc.innings) ? sc.innings[1] : null);
-  const current = sc.current || null;
-  const currentInnNum = Number(current?.innings || match?.currentInnings || 1);
-  const status = String(match?.status || '').toLowerCase();
-
-  const teamACode = resolveTeamCode(match?.teamA, 'TMA');
-  const teamBCode = resolveTeamCode(match?.teamB, 'TMB');
-  const battingFirstIsB = match?.battingFirst === 'B';
-  const defaultFirst = battingFirstIsB ? teamBCode : teamACode;
-  const defaultSecond = battingFirstIsB ? teamACode : teamBCode;
-
-  const firstCode = resolveTeamCode(inn1?.battingTeam, defaultFirst);
-  const secondCode = resolveTeamCode(
-    inn2?.battingTeam,
-    firstCode === teamACode ? teamBCode : teamACode || defaultSecond
-  );
-
-  const showInn1Score =
-    Boolean(inn1) &&
-    (hasInningsActivity(inn1) || status === 'live' || status === 'innings_break' || status === 'completed');
-
-  const showInn2Score =
-    Boolean(inn2) &&
-    (hasInningsActivity(inn2) || currentInnNum === 2 || status === 'completed');
-
-  const inn1Text = showInn1Score
-    ? formatScore(inn1)
-    : currentInnNum === 1 && current && hasInningsActivity(current)
-      ? formatScore(current)
-      : null;
-
-  const inn2Text = showInn2Score
-    ? formatScore(inn2)
-    : currentInnNum === 2 && current && hasInningsActivity(current)
-      ? formatScore(current)
-      : null;
-
-  const winner = match?.winner ? String(match.winner).toUpperCase() : null;
-
-  const rows = [
-    {
-      code: firstCode,
-      score: inn1Text,
-      isActive:
-        status === 'completed'
-          ? winner === firstCode
-          : status === 'live' && currentInnNum === 1
-    },
-    {
-      code: secondCode,
-      score: inn2Text,
-      isActive:
-        status === 'completed'
-          ? winner === secondCode
-          : status === 'live' && currentInnNum === 2
-    }
-  ];
-
-  return rows;
+function shortScore(inn) {
+  if (!inn) return '';
+  return `${Number(inn.runs ?? 0)}/${Number(inn.wickets ?? 0)}`;
 }
 
 export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch }) {
-  if (!Array.isArray(matches) || matches.length === 0) {
-    return null;
-  }
+  if (!Array.isArray(matches) || matches.length === 0) return null;
 
   return (
     <nav
       aria-label="Live matches"
-      className="w-full bg-[#162333] dark:bg-[#0A0A0A] border-b border-black/25 dark:border-[#262626]"
+      className="w-full bg-[#162333] dark:bg-[#0A0A0A] border-b border-black/20 dark:border-[#242424]"
     >
-      <div className="max-w-7xl mx-auto px-0 sm:px-6">
-        <div className="flex items-stretch overflow-x-auto no-scrollbar divide-x divide-white/10">
-          {matches.map((match) => {
-            const id = match.id || match.matchId;
-            const isActive = id === activeMatchId;
-            const hasActivity =
-              Number(match?.lastSeq || 0) > 0 ||
-              hasInningsActivity(match?.scorecard?.innings1) ||
-              hasInningsActivity(match?.scorecard?.innings2);
-            const effectiveStatus =
-              match.status === 'live' && !match.simulatorEnabled && !hasActivity
-                ? 'ready'
-                : match.status;
-            const status = getStatusMeta(effectiveStatus);
-            const format = match.format || 'T6';
-            const rows = extractMatchRows(match);
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 flex items-center overflow-x-auto no-scrollbar divide-x divide-white/10 h-[36px]">
+        {matches.map((match) => {
+          const id = match.id || match.matchId;
+          const isActive = id === activeMatchId;
+          const sc = match?.scorecard || {};
+          const inn1 = sc.innings1 || (Array.isArray(sc.innings) ? sc.innings[0] : null);
+          const inn2 = sc.innings2 || (Array.isArray(sc.innings) ? sc.innings[1] : null);
+          const hasActivity =
+            Number(match?.lastSeq || 0) > 0 ||
+            hasInningsActivity(inn1) ||
+            hasInningsActivity(inn2);
+          const effectiveStatus =
+            match.status === 'live' && !match.simulatorEnabled && !hasActivity
+              ? 'ready'
+              : match.status;
+          const status = getStatusMeta(effectiveStatus);
 
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onSelectMatch?.(id)}
-                className={`relative shrink-0 min-w-[205px] max-w-[250px] px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB] ${
-                  isActive
-                    ? 'bg-[#1E3046] dark:bg-[#1E1E1E] text-white'
-                    : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
-                }`}
-              >
-                {/* Active turf highlight bar (left + bottom) */}
-                {isActive && (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#2563EB]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#2563EB]"
-                    />
-                  </>
-                )}
+          const teamACode = resolveTeamCode(match?.teamA, 'TMA');
+          const teamBCode = resolveTeamCode(match?.teamB, 'TMB');
+          const battingFirstIsB = match?.battingFirst === 'B';
+          const firstCode = resolveTeamCode(
+            inn1?.battingTeam,
+            battingFirstIsB ? teamBCode : teamACode
+          );
+          const secondCode = resolveTeamCode(
+            inn2?.battingTeam,
+            firstCode === teamACode ? teamBCode : teamACode
+          );
+          const showInn1 = hasActivity && inn1;
+          const showInn2 =
+            inn2 &&
+            (hasInningsActivity(inn2) ||
+              Number(sc.currentInnings || match?.currentInnings || 1) === 2);
 
-                {/* Meta row */}
-                <div className="flex items-center justify-between gap-2 mb-1.5 text-[10px] font-semibold tracking-wider uppercase leading-none">
-                  <span className={isActive ? 'text-gray-300' : 'text-gray-400'}>
-                    {format}
-                  </span>
-                  <span className={`inline-flex items-center gap-1 ${status.textClass}`}>
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
-                        status.label === 'LIVE' ? 'animate-pulse' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    {status.label}
-                  </span>
-                </div>
-
-                {/* Team scorelines */}
-                <div className="space-y-1">
-                  {rows.map((row, idx) => (
-                    <div
-                      key={`${id}-${row.code}-${idx}`}
-                      className="flex items-center justify-between gap-3 text-xs leading-tight"
-                    >
-                      <span
-                        className={`tracking-wide truncate ${
-                          row.isActive
-                            ? 'font-bold text-white'
-                            : isActive
-                              ? 'font-medium text-gray-200'
-                              : 'font-medium text-gray-300'
-                        }`}
-                      >
-                        {row.code}
-                      </span>
-                      <span
-                        className={`tabular whitespace-nowrap ${
-                          row.score
-                            ? row.isActive
-                              ? 'font-bold text-white'
-                              : isActive
-                                ? 'font-semibold text-gray-200'
-                                : 'font-medium text-gray-300'
-                            : 'text-[11px] text-gray-500'
-                        }`}
-                      >
-                        {row.score || '—'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onSelectMatch?.(id)}
+              className={`relative shrink-0 h-full px-3.5 flex items-center gap-2.5 text-xs whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB] ${
+                isActive
+                  ? 'bg-white/10 text-white'
+                  : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#2563EB] dark:bg-white"
+                />
+              )}
+              <span className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase ${status.textClass}`}>
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
+                    status.label === 'LIVE' ? 'animate-pulse' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+                {status.label}
+              </span>
+              <span className="tabular font-medium">
+                <strong className={isActive ? 'text-white' : 'text-gray-200'}>{firstCode}</strong>
+                {showInn1 ? ` ${shortScore(inn1)}` : ''}
+                <span className="mx-1.5 text-gray-500">vs</span>
+                <strong className={isActive ? 'text-white' : 'text-gray-200'}>{secondCode}</strong>
+                {showInn2 ? ` ${shortScore(inn2)}` : ''}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

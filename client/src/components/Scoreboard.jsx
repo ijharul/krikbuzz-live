@@ -443,246 +443,217 @@ export default function Scoreboard({
   const hasActiveCrease = Boolean(striker?.name || nonStriker?.name || bowler?.name);
 
   return (
-    <section aria-label="Live match scoreboard" className="cb-card overflow-hidden">
+    <section aria-label="Live match scoreboard" className="w-full">
       {/* Screen reader live score announcer */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
       </div>
 
-      {/* Top Meta Line */}
-      <div className="cb-section-bar px-4 py-2 flex items-center justify-between gap-3">
-        <p className="text-xs text-gray-600 dark:text-gray-300 truncate min-w-0">
-          <span className="font-semibold text-gray-900 dark:text-gray-100">{title}</span>
-          {venue ? <span className="text-gray-500 dark:text-gray-400"> · {venue}</span> : null}
-        </p>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase whitespace-nowrap ${statusDisplay.cls}`}
-          >
-            {statusDisplay.dot && (
-              <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75 animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#DC2626]" />
-              </span>
-            )}
-            {statusDisplay.label}
-          </span>
-
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              aria-label="Sync scoreboard"
-              className="rounded p-1 text-gray-500 hover:text-gray-800 hover:bg-gray-200/70 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-[#2A2A2A] transition-colors lg:hidden"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Optional Compact Event Highlight Banner */}
-      {showEventBanner && (
-        <div
-          key={lastBall?.seq ?? eventTag}
-          className={`animate-row-in px-4 py-1.5 border-b cb-divider border-l-4 flex items-center justify-between gap-3 text-xs font-semibold ${
-            eventTag === 'WICKET'
-              ? 'border-l-[#DC2626] bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#1E1E1E] dark:text-[#F87171]'
-              : eventTag === 'SIX'
-                ? 'border-l-[#6D28D9] bg-[#F5F3FF] text-[#5B21B6] dark:bg-[#1E1E1E] dark:text-[#E5E5E5]'
-                : 'border-l-[#1D4ED8] bg-[#EFF6FF] text-[#1E40AF] dark:bg-[#1E1E1E] dark:text-[#E5E5E5]'
-          }`}
-        >
-          <span className="truncate">
-            {eventTag === 'WICKET'
-              ? `WICKET · ${lastBall?.dismissedPlayer || lastBall?.striker || 'Batter'} out${lastBall?.wicketType ? ` (${lastBall.wicketType})` : ''}`
-              : eventTag === 'SIX'
-                ? `SIX · ${lastBall?.striker || 'Batter'} clears the boundary`
-                : `FOUR · ${lastBall?.striker || 'Batter'} finds the fence`}
-          </span>
-          {lastBall?.oversText || lastBall?.over ? (
-            <span className="tabular text-[11px] opacity-85 shrink-0">
-              {lastBall.oversText || `${Math.max(0, Number(lastBall.over) - 1)}.${Number(lastBall.ballInOver || 0)}`}
+      {/* Main Horizontal Score Row (ESPN x FotMob open editorial rhythm) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3.5 pb-2.5">
+        {/* Left: Team Scores + Situation */}
+        <div className="min-w-0 space-y-1.5">
+          {/* Breadcrumb + Live Status */}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-neutral-400">
+            <span className="font-medium text-gray-700 dark:text-neutral-300 truncate">
+              {title}
             </span>
-          ) : null}
-        </div>
-      )}
-
-      {/* Main Stacked Scorelines */}
-      <div className="px-4 py-2.5 sm:py-3 space-y-2">
-        <div className="space-y-1.5">
-          {/* 1st Innings Team Row */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
-                style={{ backgroundColor: firstTeam.color }}
-              >
-                {firstTeam.code}
-              </span>
-              <span
-                className={`text-[15px] sm:text-base truncate ${
-                  firstRowHighlighted
-                    ? 'font-bold text-gray-900 dark:text-white'
-                    : 'font-medium text-gray-600 dark:text-gray-400'
-                }`}
-              >
-                {firstTeam.name}
-              </span>
-              {!isCompleted && !isBreak && currentInningsNum === 1 && (
-                <span
-                  className="h-2 w-2 rounded-full bg-[#2563EB] shrink-0"
-                  title="Currently batting"
-                  aria-label="Currently batting"
-                />
-              )}
-            </div>
-
-            <div
-              key={currentInningsNum === 1 ? `i1-${inn1Runs}-${inn1Wickets}` : 'i1-done'}
-              className={`tabular whitespace-nowrap shrink-0 px-1 rounded ${
-                currentInningsNum === 1 && !isCompleted ? 'animate-score-tick' : ''
-              }`}
+            {venue ? <span className="hidden sm:inline truncate">· {venue}</span> : null}
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase whitespace-nowrap ${statusDisplay.cls}`}
             >
-              <span
-                className={
-                  firstRowHighlighted
-                    ? 'text-xl sm:text-[22px] font-bold text-gray-900 dark:text-white'
-                    : 'text-base sm:text-lg font-semibold text-gray-600 dark:text-gray-400'
-                }
+              {statusDisplay.dot && (
+                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+                </span>
+              )}
+              {statusDisplay.label}
+            </span>
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                aria-label="Sync scoreboard"
+                className="ml-auto rounded p-1 text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white transition-colors lg:hidden"
               >
-                {inn1Runs}/{inn1Wickets}
-              </span>
-              <span className="ml-1.5 text-xs sm:text-[13px] font-normal text-gray-500 dark:text-gray-400">
-                ({inn1Overs} ov)
-              </span>
-            </div>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
-          {/* 2nd Innings Team Row */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
-                style={{ backgroundColor: secondTeam.color }}
-              >
-                {secondTeam.code}
-              </span>
-              <span
-                className={`text-[15px] sm:text-base truncate ${
-                  secondRowHighlighted && inn2Started
-                    ? 'font-bold text-gray-900 dark:text-white'
-                    : 'font-medium text-gray-600 dark:text-gray-400'
-                }`}
-              >
-                {secondTeam.name}
-              </span>
-              {!isCompleted && !isBreak && currentInningsNum === 2 && (
+          {/* Scores — stacked on mobile, crisp side-by-side on desktop */}
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-5 gap-1.5">
+            {/* 1st Innings */}
+            <div className="flex items-center justify-between sm:justify-start gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="h-2 w-2 rounded-full bg-[#2563EB] shrink-0"
-                  title="Currently batting"
-                  aria-label="Currently batting"
-                />
-              )}
-            </div>
-
-            {inn2Started ? (
+                  className="inline-flex h-5 min-w-[34px] px-1.5 items-center justify-center rounded text-[10px] font-bold tracking-wide text-white shrink-0"
+                  style={{ backgroundColor: firstTeam.color }}
+                >
+                  {firstTeam.code}
+                </span>
+                <span
+                  className={`text-sm truncate ${
+                    firstRowHighlighted
+                      ? 'font-bold text-gray-900 dark:text-white'
+                      : 'font-medium text-gray-600 dark:text-neutral-400'
+                  }`}
+                >
+                  {firstTeam.name}
+                </span>
+                {!isCompleted && !isBreak && currentInningsNum === 1 && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] dark:bg-white shrink-0" aria-label="Batting" />
+                )}
+              </div>
               <div
-                key={currentInningsNum === 2 ? `i2-${inn2Runs}-${inn2Wickets}` : 'i2-done'}
-                className={`tabular whitespace-nowrap shrink-0 px-1 rounded ${
-                  currentInningsNum === 2 && !isCompleted ? 'animate-score-tick' : ''
+                key={currentInningsNum === 1 ? `i1-${inn1Runs}-${inn1Wickets}` : 'i1-done'}
+                className={`tabular whitespace-nowrap rounded px-1 ${
+                  currentInningsNum === 1 && !isCompleted ? 'animate-score-tick' : ''
                 }`}
               >
                 <span
                   className={
-                    secondRowHighlighted
-                      ? 'text-xl sm:text-[22px] font-bold text-gray-900 dark:text-white'
-                      : 'text-base sm:text-lg font-semibold text-gray-600 dark:text-gray-400'
+                    firstRowHighlighted
+                      ? 'text-xl sm:text-2xl font-bold text-gray-900 dark:text-white'
+                      : 'text-base sm:text-lg font-semibold text-gray-500 dark:text-neutral-400'
                   }
                 >
-                  {inn2Runs}/{inn2Wickets}
+                  {inn1Runs}/{inn1Wickets}
                 </span>
-                <span className="ml-1.5 text-xs sm:text-[13px] font-normal text-gray-500 dark:text-gray-400">
-                  ({inn2Overs} ov)
+                <span className="ml-1 text-xs text-gray-500 dark:text-neutral-500">
+                  ({inn1Overs})
                 </span>
               </div>
+            </div>
+
+            <span className="hidden sm:inline text-gray-300 dark:text-neutral-700" aria-hidden="true">|</span>
+
+            {/* 2nd Innings */}
+            <div className="flex items-center justify-between sm:justify-start gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="inline-flex h-5 min-w-[34px] px-1.5 items-center justify-center rounded text-[10px] font-bold tracking-wide text-white shrink-0"
+                  style={{ backgroundColor: secondTeam.color }}
+                >
+                  {secondTeam.code}
+                </span>
+                <span
+                  className={`text-sm truncate ${
+                    secondRowHighlighted && inn2Started
+                      ? 'font-bold text-gray-900 dark:text-white'
+                      : 'font-medium text-gray-600 dark:text-neutral-400'
+                  }`}
+                >
+                  {secondTeam.name}
+                </span>
+                {!isCompleted && !isBreak && currentInningsNum === 2 && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] dark:bg-white shrink-0" aria-label="Batting" />
+                )}
+              </div>
+              {inn2Started ? (
+                <div
+                  key={currentInningsNum === 2 ? `i2-${inn2Runs}-${inn2Wickets}` : 'i2-done'}
+                  className={`tabular whitespace-nowrap rounded px-1 ${
+                    currentInningsNum === 2 && !isCompleted ? 'animate-score-tick' : ''
+                  }`}
+                >
+                  <span
+                    className={
+                      secondRowHighlighted
+                        ? 'text-xl sm:text-2xl font-bold text-gray-900 dark:text-white'
+                        : 'text-base sm:text-lg font-semibold text-gray-500 dark:text-neutral-400'
+                    }
+                  >
+                    {inn2Runs}/{inn2Wickets}
+                  </span>
+                  <span className="ml-1 text-xs text-gray-500 dark:text-neutral-500">
+                    ({inn2Overs})
+                  </span>
+                </div>
+              ) : (
+                <span className="text-xs italic text-gray-400 dark:text-neutral-500">
+                  Yet to bat
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Situation / Result + Inline Event Callout */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] leading-snug tabular">
+            {isCompleted ? (
+              <span className="font-semibold text-[#1D4ED8] dark:text-white">
+                {resultText || 'Match completed'}
+              </span>
+            ) : isBreak ? (
+              <span className="font-semibold text-[#B45309] dark:text-neutral-200">
+                Innings break
+                {target !== null ? (
+                  <span className="font-medium text-gray-600 dark:text-neutral-400">
+                    {' '}· {secondTeam.code} need {target} in {oversLimit} ov
+                  </span>
+                ) : null}
+              </span>
+            ) : currentInningsNum === 2 && target !== null ? (
+              <p>
+                <span className="font-semibold text-[#B91C1C] dark:text-[#F87171]">
+                  {battingTeam.code} need {requiredRuns ?? 0} in {remainingBalls ?? 0} balls
+                </span>
+                <span className="text-gray-500 dark:text-neutral-400">
+                  {' '}· RRR {formatRate(requiredRunRate)} · CRR {formatRate(runRate)}
+                </span>
+              </p>
             ) : (
-              <span className="text-xs sm:text-[13px] italic text-gray-400 dark:text-gray-500 shrink-0">
-                Yet to bat
+              <p>
+                <span className="font-semibold text-[#1D4ED8] dark:text-white">
+                  {battingTeam.code} batting
+                </span>
+                <span className="text-gray-500 dark:text-neutral-400">
+                  {' '}· CRR {formatRate(runRate)}
+                  {projectedScore !== null ? ` · Projected ${projectedScore}` : ''}
+                </span>
+              </p>
+            )}
+
+            {showEventBanner && (
+              <span
+                key={lastBall?.seq ?? eventTag}
+                className={`animate-row-in inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold tracking-wide ${
+                  eventTag === 'WICKET'
+                    ? 'bg-[#DC2626] text-white'
+                    : eventTag === 'SIX'
+                      ? 'bg-[#6D28D9] text-white'
+                      : 'bg-[#1D4ED8] text-white'
+                }`}
+              >
+                {eventTag === 'WICKET'
+                  ? `OUT · ${shortPlayerName(lastBall?.dismissedPlayer || lastBall?.striker)}`
+                  : eventTag === 'SIX'
+                    ? `SIX · ${shortPlayerName(lastBall?.striker)}`
+                    : `FOUR · ${shortPlayerName(lastBall?.striker)}`}
               </span>
             )}
           </div>
         </div>
 
-        {/* Result / Situation Line */}
-        <p className="text-[13px] sm:text-sm leading-snug tabular">
-          {isCompleted ? (
-            <span className="font-semibold text-[#1D4ED8] dark:text-white">
-              {resultText || 'Match completed'}
-            </span>
-          ) : isBreak ? (
-            <span className="font-semibold text-[#B45309] dark:text-[#D4D4D4]">
-              Innings break
-              {target !== null ? (
-                <span className="font-medium text-gray-700 dark:text-gray-300">
-                  {' '}
-                  · {secondTeam.code} need {target} in {oversLimit} overs
-                </span>
-              ) : null}
-            </span>
-          ) : currentInningsNum === 2 && target !== null ? (
-            <>
-              <span className="font-semibold text-[#B91C1C] dark:text-[#F87171]">
-                {battingTeam.code} need {requiredRuns ?? 0} runs in {remainingBalls ?? 0} balls
-              </span>
-              <span className="text-gray-500 dark:text-gray-400 font-medium">
-                {' '}
-                · RRR {formatRate(requiredRunRate)} · CRR {formatRate(runRate)}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="font-semibold text-[#1D4ED8] dark:text-white">
-                {battingTeam.code} batting
-              </span>
-              <span className="text-gray-600 dark:text-gray-300 font-medium">
-                {' '}
-                · CRR {formatRate(runRate)}
-                {projectedScore !== null ? ` · Projected ${projectedScore}` : ''}
-              </span>
-            </>
-          )}
-        </p>
-
-        {/* Live Win Probability Split Bar */}
+        {/* Right: Sleek Compact Win Probability Meter */}
         {winProbRaw && (
-          <div className="pt-0.5 space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px] leading-none">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-gray-700 dark:text-gray-200 tabular">
-                <span
-                  className="h-2 w-2 rounded-sm shrink-0"
-                  style={{ backgroundColor: firstTeam.color }}
-                  aria-hidden="true"
-                />
+          <div className="w-full md:w-[220px] shrink-0 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] leading-none tabular">
+              <span className="font-semibold text-gray-700 dark:text-neutral-200">
                 {firstTeam.code} {firstPct}%
               </span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                Win Probability
+              <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400 dark:text-neutral-500">
+                Win Prob
               </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-gray-700 dark:text-gray-200 tabular">
+              <span className="font-semibold text-gray-700 dark:text-neutral-200">
                 {secondTeam.code} {secondPct}%
-                <span
-                  className="h-2 w-2 rounded-sm shrink-0"
-                  style={{ backgroundColor: secondTeam.color }}
-                  aria-hidden="true"
-                />
               </span>
             </div>
             <div
               role="img"
               aria-label={`Win probability: ${firstTeam.code} ${firstPct} percent, ${secondTeam.code} ${secondPct} percent`}
-              className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#303030]"
+              className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#2E2E2E]"
             >
               <div
                 className="h-full transition-[width] duration-500 ease-out"
@@ -697,11 +668,11 @@ export default function Scoreboard({
         )}
       </div>
 
-      {/* Bottom Compact Strip: This Over + Partnership / Crease */}
-      <div className="border-t cb-divider bg-[#F7F9FA] dark:bg-[#1C1C1C] px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+      {/* Subtle Single-Line Over & Crease Strip */}
+      <div className="py-2 border-t cb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 shrink-0">
-            This Over:
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400 shrink-0">
+            This Over
           </span>
           {Array.isArray(thisOverBalls) && thisOverBalls.length > 0 ? (
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -710,8 +681,8 @@ export default function Scoreboard({
                 return (
                   <span
                     key={ball.seq ?? `${idx}-${text}`}
-                    title={`${ball.over ?? ''}.${ball.ballInOver ?? ''} — ${ball.label || text}`}
-                    className={`inline-flex h-6 min-w-[24px] px-1 items-center justify-center rounded-full tabular text-[11px] font-bold leading-none ${cls}`}
+                    title={`${ball.oversText || ''}`}
+                    className={`inline-flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full tabular text-[10px] font-bold leading-none ${cls}`}
                   >
                     {text}
                   </span>
@@ -719,60 +690,49 @@ export default function Scoreboard({
               })}
             </div>
           ) : (
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-400 dark:text-neutral-500">
               Waiting for first ball
             </span>
           )}
         </div>
 
         {(hasActiveCrease || partnership.balls > 0 || partnership.runs > 0) && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-700 dark:text-gray-300 tabular">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-gray-600 dark:text-neutral-400 tabular">
             <span>
-              <span className="text-gray-500 dark:text-gray-400">Partnership:</span>{' '}
-              <strong className="font-semibold text-gray-900 dark:text-gray-100">
-                {partnership.runs} ({partnership.balls})
+              P&apos;ship{' '}
+              <strong className="font-semibold text-gray-900 dark:text-neutral-100">
+                {partnership.runs}({partnership.balls})
               </strong>
             </span>
-
             {(striker?.name || nonStriker?.name) && (
-              <span className="text-gray-400 dark:text-gray-600" aria-hidden="true">
-                ·
-              </span>
+              <>
+                <span className="text-gray-300 dark:text-neutral-700" aria-hidden="true">·</span>
+                <span>
+                  {striker?.name && (
+                    <span title={striker.name}>
+                      <strong className="font-semibold text-gray-900 dark:text-neutral-100">
+                        {shortPlayerName(striker.name)}*
+                      </strong>{' '}
+                      {striker.runs ?? 0}({striker.balls ?? 0})
+                    </span>
+                  )}
+                  {striker?.name && nonStriker?.name ? ', ' : ''}
+                  {nonStriker?.name && (
+                    <span title={nonStriker.name}>
+                      {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
+                    </span>
+                  )}
+                </span>
+              </>
             )}
-
-            {(striker?.name || nonStriker?.name) && (
-              <span>
-                {striker?.name && (
-                  <span title={striker.name}>
-                    <strong className="font-semibold text-gray-900 dark:text-gray-100">
-                      {shortPlayerName(striker.name)}*
-                    </strong>{' '}
-                    {striker.runs ?? 0}({striker.balls ?? 0})
-                  </span>
-                )}
-                {striker?.name && nonStriker?.name ? ', ' : ''}
-                {nonStriker?.name && (
-                  <span title={nonStriker.name}>
-                    <span className="font-medium text-gray-800 dark:text-gray-200">
-                      {shortPlayerName(nonStriker.name)}
-                    </span>{' '}
-                    {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
-                  </span>
-                )}
-              </span>
-            )}
-
             {bowler?.name && (
               <>
-                <span className="text-gray-400 dark:text-gray-600" aria-hidden="true">
-                  ·
-                </span>
+                <span className="text-gray-300 dark:text-neutral-700" aria-hidden="true">·</span>
                 <span title={bowler.name}>
-                  <span className="font-medium text-gray-800 dark:text-gray-200">
+                  <span className="text-gray-800 dark:text-neutral-200 font-medium">
                     {shortPlayerName(bowler.name)}
                   </span>{' '}
-                  {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-
-                  {bowler.wickets ?? 0}
+                  {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-{bowler.wickets ?? 0}
                 </span>
               </>
             )}
