@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardList, WifiOff } from 'lucide-react';
+import TeamFlag from './TeamFlag.jsx';
 
 function extractInningsArray(scorecard) {
   if (!scorecard) return [];
@@ -233,7 +234,7 @@ export default function ScorecardTab({
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelectedIdx(idx)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                className={`inline-flex items-center py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   isSelected
                     ? 'border-[#0052CC] dark:border-[#5B9BFF] text-[#0052CC] dark:text-[#5B9BFF]'
                     : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
@@ -247,13 +248,16 @@ export default function ScorecardTab({
                   ·
                 </span>
                 <span
-                  className={`tabular font-bold ${
+                  className={`inline-flex items-center gap-1.5 tabular font-bold ${
                     isSelected
                       ? 'text-[#0F172A] dark:text-[#EEF2F6]'
                       : 'text-[#475569] dark:text-[#8E9FB8]'
                   }`}
                 >
-                  {teamCode} {inn?.runs ?? 0}/{inn?.wickets ?? 0}
+                  <TeamFlag code={teamCode} size="xs" />
+                  <span>
+                    {teamCode} {inn?.runs ?? 0}/{inn?.wickets ?? 0}
+                  </span>
                 </span>
               </button>
             );
@@ -316,6 +320,8 @@ export default function ScorecardTab({
                     row?.status === 'batting';
                   const isStriker = Boolean(strikerName && row?.name === strikerName && isNotOut);
                   const dismissal = row?.dismissalText || (isNotOut ? 'not out' : 'out');
+                  const runs = Number(row?.runs ?? 0);
+                  const batterMilestone = runs >= 100 ? '100' : runs >= 50 ? '50' : null;
 
                   return (
                     <tr
@@ -323,17 +329,37 @@ export default function ScorecardTab({
                       className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70 transition-colors"
                     >
                       <td className="py-3 px-4 pl-5 align-top">
-                        <div className="font-semibold text-[#0F172A] dark:text-[#EEF2F6] leading-snug">
-                          {row?.name || 'Batter'}
-                          {isStriker ? (
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#EEF2F6] leading-snug">
+                          <span>
+                            {row?.name || 'Batter'}
+                            {isStriker ? (
+                              <span
+                                className="ml-0.5 text-[#0052CC] dark:text-[#5B9BFF]"
+                                title="On strike"
+                                aria-label="(on strike)"
+                              >
+                                *
+                              </span>
+                            ) : null}
+                          </span>
+                          {batterMilestone === '100' && (
                             <span
-                              className="ml-0.5 text-[#0052CC] dark:text-[#5B9BFF]"
-                              title="On strike"
-                              aria-label="(on strike)"
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#F5D08A] bg-[#FFFBEB] text-[#92400E] dark:border-[#4A3F25] dark:bg-[#231F15] dark:text-[#E9C46A]"
+                              title="Century"
+                              aria-label="Century milestone"
                             >
-                              *
+                              100
                             </span>
-                          ) : null}
+                          )}
+                          {batterMilestone === '50' && (
+                            <span
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#273856] dark:bg-[#18233A] dark:text-[#5B9BFF]"
+                              title="Half-century"
+                              aria-label="Half-century milestone"
+                            >
+                              50
+                            </span>
+                          )}
                         </div>
                         <div
                           className={`mt-0.5 text-[12px] leading-snug ${
@@ -463,13 +489,34 @@ export default function ScorecardTab({
               ) : (
                 bowlingRows.map((row, idx) => {
                   const wickets = Number(row?.wickets ?? 0);
+                  const bowlerMilestone = wickets >= 5 ? '5W' : wickets >= 3 ? '3W' : null;
                   return (
                     <tr
                       key={row?.name || idx}
                       className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70 transition-colors"
                     >
                       <td className="py-3 px-4 pl-5 font-semibold text-[#0F172A] dark:text-[#EEF2F6] whitespace-nowrap">
-                        {row?.name || 'Bowler'}
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>{row?.name || 'Bowler'}</span>
+                          {bowlerMilestone === '5W' && (
+                            <span
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[#51252C] dark:bg-[#2A171B] dark:text-[#F87171]"
+                              title="Five-wicket haul"
+                              aria-label="Five-wicket haul"
+                            >
+                              5W
+                            </span>
+                          )}
+                          {bowlerMilestone === '3W' && (
+                            <span
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#273856] dark:bg-[#18233A] dark:text-[#5B9BFF]"
+                              title="Three-wicket haul"
+                              aria-label="Three-wicket haul"
+                            >
+                              3W
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-right tabular kb-secondary">
                         {row?.overs ?? '0.0'}

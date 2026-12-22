@@ -331,3 +331,115 @@ export function computeGraphData(balls = [], match = null) {
 
   return { inn1, inn2, oversLimit, breakdown };
 }
+
+export function getTeamCelebrationColors(teamCode) {
+  const code = String(teamCode || '').toUpperCase();
+  const palettes = {
+    IND: ['#0052CC', '#FF9933', '#138808', '#FFFFFF'],
+    AUS: ['#F59E0B', '#00843D', '#012169', '#FDE047'],
+    ENG: ['#CE1124', '#00247D', '#FFFFFF', '#60A5FA'],
+    PAK: ['#01411C', '#10B981', '#FFFFFF', '#A7F3D0'],
+    SA: ['#007749', '#FFB81C', '#E03C31', '#001489'],
+    NZ: ['#111827', '#00247D', '#FFFFFF', '#94A3B8'],
+    MI: ['#004BA0', '#D1AB3E', '#60A5FA', '#FFFFFF'],
+    CSK: ['#F9CD05', '#0052CC', '#FDE047', '#FFFFFF'],
+    RCB: ['#B91C1C', '#D4AF37', '#111827', '#FFFFFF'],
+    KKR: ['#3B235D', '#D4AF37', '#A78BFA', '#FFFFFF']
+  };
+  return palettes[code] || ['#0052CC', '#F59E0B', '#10B981', '#FFFFFF'];
+}
+
+// Deterministic Player of the Match calculation strictly from scorecard stats.
+export function computePlayerOfTheMatch(scorecard, snapshot = null) {
+  const inn1 = scorecard?.innings1 || snapshot?.innings1 || null;
+  const inn2 = scorecard?.innings2 || snapshot?.innings2 || null;
+  const players = new Map();
+
+  const ensure = (name, teamCode) => {
+    if (!name) return null;
+    if (!players.has(name)) {
+      players.set(name, {
+        name,
+        team: teamCode || '',
+        runs: 0,
+        balls: 0,
+        fours: 0,
+        sixes: 0,
+        wickets: 0,
+        runsConceded: 0,
+        overs: '0.0',
+        hasBowled: false,
+        hasBatted: false,
+        impact: 0
+      });
+    }
+    const p = players.get(name);
+    if (!p.team && teamCode) p.team = teamCode;
+    return p;
+  };
+
+  for (const inn of [inn1, inn2]) {
+    if (!inn) continue;
+    const batTeam = typeof inn.battingTeam === 'object' ? inn.battingTeam?.code : inn.battingTeam;
+    const bowlTeam = typeof inn.bowlingTeam === 'object' ? inn.bowlingTeam?.code : inn.bowlingTeam;
+    if (Array.isArray(inn.batting)) {
+      for (const b of inn.batting) {
+        const p = ensure(b.name, batTeam);
+        if (!p) continue;
+        p.hasBatted = true;
+        p.runs += Number(b.runs || 0);
+        p.balls += Number(b.balls || 0);
+        p.fours += Number(b.fours || 0);
+        p.sixes += Number(b.sixes || 0);
+        p.impact += Number(b.runs || 0) + Number(b.fours || 0) + Number(b.sixes || 0) * 2;
+      }
+    }
+    if (Array.isArray(inn.bowling)) {
+      for (const bw of inn.bowling) {
+        const p = ensure(bw.name, bowlTeam);
+        if (!p) continue;
+        p.hasBowled = true;
+        p.wickets += Number(bw.wickets || 0);
+        p.runsConceded += Number(bw.runsConceded || 0);
+        p.overs = bw.overs || p.overs;
+        const econ = Number(bw.economy || 0);
+        p.impact += Number(bw.wickets || 0) * 25;
+        if (Number(bw.legalBalls || 0) >= 6 && econ > 0 && econ <= 6) {
+          p.impact += 8;
+        }
+      }
+    }
+  }
+
+  let best = null;
+  for (const p of players.values()) {
+    if (!best || p.impact > best.impact || (p.impact === best.impact && p.runs > best.runs)) {
+      best = p;
+    }
+  }
+  if (!best || best.impact <= 0) return null;
+
+  const parts = [];
+  if (best.hasBatted && best.runs > 0) parts.push(`${best.runs}(${best.balls})`);
+  if (best.hasBowled && best.wickets > 0) parts.push(`${best.wickets}/${best.runsConceded}`);
+  return { ...best, summary: parts.join(' & ') || `${best.runs} runs` };
+}
+
+export function isOnHatTrick(balls = [], match = null) {
+  const sorted = getCycleBalls(balls, match);
+  if (sorted.length < 2) return null;
+  const last = sorted[sorted.length - 1];
+  const prev = sorted[sorted.length - 2];
+  if (
+    last?.isWicket &&
+    prev?.isWicket &&
+    last.innings === prev.innings &&
+    last.bowler === prev.bowler &&
+    last.wicketType !== 'runout' &&
+    prev.wicketType !== 'runout'
+  ) {
+    return last.bowler;
+  }
+  return null;
+}
+

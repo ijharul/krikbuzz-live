@@ -8,6 +8,7 @@ import {
 import Header from './components/Header.jsx';
 import SidebarNav from './components/SidebarNav.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
+import CelebrationOverlay from './components/CelebrationOverlay.jsx';
 import InningsSummaryCard from './components/InningsSummaryCard.jsx';
 import BallFeed from './components/BallFeed.jsx';
 import ScorecardTab from './components/ScorecardTab.jsx';
@@ -697,6 +698,7 @@ export default function App() {
                   lastSeq: payload.seq,
                   winner: sc?.winner ?? prev.winner,
                   resultText: sc?.resultText ?? prev.resultText,
+                  nextTransitionAt: payload.nextTransitionAt ?? sc?.nextTransitionAt ?? prev.nextTransitionAt ?? null,
                   status:
                     sc?.status ||
                     (payload.eventTag === 'MATCH_END'
@@ -944,6 +946,43 @@ export default function App() {
     pushToast('Refreshing live feed…', 'info', 1800);
   }, [activeMatchId, loadMatchData, pushToast]);
 
+  const handleShareScore = useCallback(
+    async (text) => {
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        }
+        pushToast('Live score copied to clipboard!', 'info', 2500);
+      } catch {
+        pushToast('Could not copy automatically — select the score text to share.', 'warning', 3200);
+      }
+    },
+    [pushToast]
+  );
+
+  // Dynamic Cricbuzz-style live browser tab title
+  useEffect(() => {
+    const defaultTitle = 'Krikbuzz — Live Cricket Match Centre';
+    if (!match) {
+      document.title = defaultTitle;
+      return;
+    }
+    if (match.status === 'completed' && match.winner && match.winner !== 'TIE') {
+      document.title = `${match.winner} won! · Krikbuzz Live`;
+      return;
+    }
+    const runs = scorecard?.runs ?? snapshot?.runs;
+    const wickets = scorecard?.wickets ?? snapshot?.wickets;
+    const overs = scorecard?.overs ?? snapshot?.overs;
+    const batTeam = scorecard?.battingTeam ?? snapshot?.battingTeam;
+    if (batTeam && runs !== undefined && wickets !== undefined) {
+      const code = typeof batTeam === 'object' ? batTeam.code : batTeam;
+      document.title = `${code} ${runs}/${wickets}${overs ? ` (${overs})` : ''} · Krikbuzz Live`;
+      return;
+    }
+    document.title = `${match.shortTitle || match.title} · Krikbuzz Live`;
+  }, [match, scorecard, snapshot]);
+
   const lastBall = useMemo(() => {
     if (balls.length === 0) return null;
     const candidate = balls[0];
@@ -1079,6 +1118,7 @@ export default function App() {
               lastBall={lastBall}
               loading={loadingMatch}
               onRefresh={handleManualRefresh}
+              onShareScore={handleShareScore}
             />
 
             {/* Mobile Scrollable Tab Strip (right below Scoreboard) */}
@@ -1268,6 +1308,16 @@ export default function App() {
       />
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
+
+      <CelebrationOverlay
+        active={match?.status === 'completed' && Boolean(match?.winner && match.winner !== 'TIE')}
+        triggerKey={
+          match?.status === 'completed'
+            ? `${activeMatchId}-${match?.currentCycle || 1}-${match?.winner}`
+            : null
+        }
+        teamCode={match?.winner}
+      />
     </div>
   );
 }

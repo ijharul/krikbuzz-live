@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, MapPin, Users } from 'lucide-react';
 import { getTeamColor } from '../lib/cricketStats.js';
+import TeamFlag from './TeamFlag.jsx';
 
 function getStatusMeta(status) {
   switch (status) {
@@ -46,13 +47,12 @@ function TeamSquadCard({ team, match }) {
 
       <div className="kb-header-row px-5 py-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="h-8 w-8 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-white tracking-tight"
-            style={{ backgroundColor: teamColor }}
-            aria-hidden="true"
-          >
-            {(team?.code || 'TM').slice(0, 3)}
-          </span>
+          <TeamFlag
+            code={team?.code}
+            name={team?.name}
+            color={team?.color || teamColor}
+            size="md"
+          />
           <div className="min-w-0">
             <h3 className="text-[14px] font-semibold text-[#0F172A] dark:text-[#EEF2F6] truncate leading-tight">
               {team?.name || team?.code || 'Team'}

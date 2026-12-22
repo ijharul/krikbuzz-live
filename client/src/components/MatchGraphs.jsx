@@ -1,6 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { computeGraphData, getTeamColor } from '../lib/cricketStats.js';
+import TeamFlag from './TeamFlag.jsx';
 
 function getNiceYMax(value, step = 4, floor = 12) {
   if (value <= floor) return floor;
@@ -239,7 +240,8 @@ export default function MatchGraphs({ balls = [], match = null }) {
                   style={{ backgroundColor: inn1Color }}
                   aria-hidden="true"
                 />
-                {inn1.teamCode}
+                <TeamFlag code={inn1.teamCode} size="xs" />
+                <span>{inn1.teamCode}</span>
               </span>
             )}
             {inn2 && (
@@ -249,7 +251,8 @@ export default function MatchGraphs({ balls = [], match = null }) {
                   style={{ backgroundColor: inn2Color }}
                   aria-hidden="true"
                 />
-                {inn2.teamCode}
+                <TeamFlag code={inn2.teamCode} size="xs" />
+                <span>{inn2.teamCode}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 kb-muted">
@@ -475,7 +478,10 @@ export default function MatchGraphs({ balls = [], match = null }) {
                   style={{ backgroundColor: inn1Color }}
                   aria-hidden="true"
                 />
-                {inn1.teamCode} {inn1.totalRuns}/{inn1.totalWickets}
+                <TeamFlag code={inn1.teamCode} size="xs" />
+                <span>
+                  {inn1.teamCode} {inn1.totalRuns}/{inn1.totalWickets}
+                </span>
               </span>
             )}
             {inn2 && (
@@ -485,7 +491,10 @@ export default function MatchGraphs({ balls = [], match = null }) {
                   style={{ backgroundColor: inn2Color }}
                   aria-hidden="true"
                 />
-                {inn2.teamCode} {inn2.totalRuns}/{inn2.totalWickets}
+                <TeamFlag code={inn2.teamCode} size="xs" />
+                <span>
+                  {inn2.teamCode} {inn2.totalRuns}/{inn2.totalWickets}
+                </span>
               </span>
             )}
           </div>

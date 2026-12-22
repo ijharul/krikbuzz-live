@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import TeamFlag from './TeamFlag.jsx';
 
 export default function InningsSummaryCard({ summaries = [], matchStatus = 'live' }) {
   const shouldAutoExpand =
@@ -61,6 +62,7 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
                 <span className="inline-flex h-5 items-center rounded border border-[#E2E8F0] dark:border-[#233048] bg-[#F1F5F9] dark:bg-[#1A253B] px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#B4C0D3] shrink-0">
                   INN {innNum}
                 </span>
+                {summary?.battingTeam && <TeamFlag code={team} size="xs" />}
                 <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6] tabular shrink-0">
                   {team} {runs}/{wickets} ({overs})
                 </span>

@@ -5,7 +5,8 @@ import {
   MessageSquareText,
   Users
 } from 'lucide-react';
-import { computeCurrentPartnership } from '../lib/cricketStats.js';
+import { computeCurrentPartnership, getTeamColor } from '../lib/cricketStats.js';
+import TeamFlag from './TeamFlag.jsx';
 
 const VIEW_ITEMS = [
   { id: 'live', label: 'Commentary', Icon: MessageSquareText },
@@ -273,6 +274,8 @@ export default function SidebarNav({
                 (hasInningsActivity(mInn2) ||
                   Number(sc.currentInnings || item?.currentInnings || 1) === 2);
 
+              const firstColor = getTeamColor(firstCode, item);
+              const secondColor = getTeamColor(secondCode, item);
               const curInn = Number(sc.currentInnings || item?.currentInnings || 1);
               const formatLabel = item?.format || 'T6';
 
@@ -307,14 +310,17 @@ export default function SidebarNav({
 
                   <div className="space-y-1 text-xs tabular">
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`truncate ${
-                          isActive || curInn === 1
-                            ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
-                            : 'font-medium kb-secondary'
-                        }`}
-                      >
-                        {firstCode}
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <TeamFlag code={firstCode} color={firstColor} size="xs" />
+                        <span
+                          className={`truncate ${
+                            isActive || curInn === 1
+                              ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                              : 'font-medium kb-secondary'
+                          }`}
+                        >
+                          {firstCode}
+                        </span>
                       </span>
                       <span
                         className={
@@ -332,14 +338,17 @@ export default function SidebarNav({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`truncate ${
-                          isActive && showInn2
-                            ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
-                            : 'font-medium kb-secondary'
-                        }`}
-                      >
-                        {secondCode}
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <TeamFlag code={secondCode} color={secondColor} size="xs" />
+                        <span
+                          className={`truncate ${
+                            isActive && showInn2
+                              ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                              : 'font-medium kb-secondary'
+                          }`}
+                        >
+                          {secondCode}
+                        </span>
                       </span>
                       <span
                         className={

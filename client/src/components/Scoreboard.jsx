@@ -1,10 +1,14 @@
-import React, { useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, RefreshCw, Share2, Trophy } from 'lucide-react';
+import TeamFlag from './TeamFlag.jsx';
 import {
   computeCurrentPartnership,
+  computePlayerOfTheMatch,
   computeWinProbability,
   getBallBadgeStyle,
-  getTeamColor
+  getTeamCelebrationColors,
+  getTeamColor,
+  isOnHatTrick
 } from '../lib/cricketStats.js';
 
 function resolveTeamInfo(team, match, fallbackCode = 'TBD') {
@@ -92,6 +96,30 @@ function shortPlayerName(name) {
 function formatRate(value) {
   const num = Number(value);
   return Number.isFinite(num) ? num.toFixed(2) : '0.00';
+}
+
+function formatStrikeRate(player) {
+  if (!player) return '0.00';
+  const sr = Number(player.strikeRate);
+  if (Number.isFinite(sr) && sr > 0) return sr.toFixed(2);
+  const runs = Number(player.runs || 0);
+  const balls = Number(player.balls || 0);
+  return balls > 0 ? ((runs * 100) / balls).toFixed(2) : '0.00';
+}
+
+function formatEconomy(bowler) {
+  if (!bowler) return '0.00';
+  const econ = Number(bowler.economy);
+  if (Number.isFinite(econ) && econ > 0) return econ.toFixed(2);
+  const runs = Number(bowler.runsConceded || 0);
+  const lb = Number(bowler.legalBalls);
+  if (Number.isFinite(lb) && lb > 0) return ((runs * 6) / lb).toFixed(2);
+  if (bowler.overs) {
+    const [ov, b] = String(bowler.overs).split('.').map(Number);
+    const totalBalls = (Number.isFinite(ov) ? ov : 0) * 6 + (Number.isFinite(b) ? b : 0);
+    if (totalBalls > 0) return ((runs * 6) / totalBalls).toFixed(2);
+  }
+  return '0.00';
 }
 
 function getStatusDisplay(status) {
@@ -192,8 +220,44 @@ export default function Scoreboard({
   balls = [],
   lastBall,
   loading = false,
-  onRefresh
+  onRefresh,
+  onShareScore
 }) {
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const nextTransitionAt = match?.nextTransitionAt ?? snapshot?.nextTransitionAt ?? null;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!nextTransitionAt) return undefined;
+    const targetMs =
+      typeof nextTransitionAt === 'number'
+        ? nextTransitionAt
+        : new Date(nextTransitionAt).getTime();
+    if (!Number.isFinite(targetMs) || targetMs <= Date.now()) {
+      setNowMs(Date.now());
+      return undefined;
+    }
+    setNowMs(Date.now());
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= targetMs) {
+        clearInterval(timer);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [nextTransitionAt]);
+
   const currentInningsNum = Number(
     snapshot?.current?.innings ??
       snapshot?.currentInnings ??
@@ -208,6 +272,16 @@ export default function Scoreboard({
   const partnership = useMemo(
     () => computeCurrentPartnership(balls, currentInningsNum, match),
     [balls, currentInningsNum, match]
+  );
+
+  const hatTrickBowler = useMemo(
+    () => isOnHatTrick(balls, match),
+    [balls, match]
+  );
+
+  const potm = useMemo(
+    () => (scorecard || snapshot ? computePlayerOfTheMatch(scorecard, snapshot) : null),
+    [scorecard, snapshot]
   );
 
   if (loading && !match && !scorecard && !snapshot) {
@@ -406,6 +480,67 @@ export default function Scoreboard({
   const resultText = match?.resultText || snapshot?.resultText || '';
   const projectedScore = legalBalls > 0 ? Math.round(runRate * oversLimit) : null;
 
+  const winnerTeam =
+    winnerCode && winnerCode === firstTeam.code
+      ? firstTeam
+      : winnerCode && winnerCode === secondTeam.code
+        ? secondTeam
+        : null;
+
+  const celebrationPalette = winnerTeam ? getTeamCelebrationColors(winnerTeam.code) : null;
+  const celebrationAccent = celebrationPalette
+    ? celebrationPalette[0] === '#111827'
+      ? '#64748B'
+      : celebrationPalette[0]
+    : '#0052CC';
+
+  const nextTransitionMs = nextTransitionAt
+    ? typeof nextTransitionAt === 'number'
+      ? nextTransitionAt
+      : new Date(nextTransitionAt).getTime()
+    : NaN;
+  const countdownSeconds =
+    Number.isFinite(nextTransitionMs) && nextTransitionMs > nowMs
+      ? Math.max(0, Math.ceil((nextTransitionMs - nowMs) / 1000))
+      : 0;
+
+  const showHatTrickChip = !isCompleted && !isBreak && Boolean(hatTrickBowler);
+
+  const scoreSummaryText = (() => {
+    const formatLabel = match?.format || 'T6';
+    const inn1Part = `${firstTeam.code} ${inn1Runs}/${inn1Wickets} (${inn1Overs})`;
+    const inn2Part = inn2Started
+      ? `${secondTeam.code} ${inn2Runs}/${inn2Wickets} (${inn2Overs})`
+      : `${secondTeam.code} yet to bat`;
+    let statusPart = `CRR ${formatRate(runRate)}`;
+    if (isCompleted) {
+      statusPart = resultText || 'Match completed';
+    } else if (isBreak) {
+      statusPart =
+        target !== null
+          ? `Innings break · ${secondTeam.code} need ${target}`
+          : 'Innings break';
+    } else if (currentInningsNum === 2 && target !== null) {
+      statusPart = `${battingTeam.code} need ${requiredRuns ?? 0} off ${remainingBalls ?? 0}b`;
+    }
+    return `Krikbuzz Live · ${formatLabel}: ${inn1Part} vs ${inn2Part} · ${statusPart}`;
+  })();
+
+  const handleShareClick = () => {
+    if (typeof onShareScore === 'function') {
+      onShareScore(scoreSummaryText);
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(scoreSummaryText).catch(() => {});
+    }
+    setCopied(true);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  };
+
   const winProbRaw = computeWinProbability({
     status: matchStatus,
     winner: winnerCode || null,
@@ -452,7 +587,7 @@ export default function Scoreboard({
       </div>
 
       {/* Top quiet row: single authoritative status + format/venue + reserved event chip slot */}
-      <div className="flex items-center justify-between gap-3 mb-4 min-h-[24px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-4 min-h-[24px]">
         <div className="flex items-center gap-2.5 min-w-0 text-xs kb-muted">
           <span
             className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.06em] uppercase whitespace-nowrap shrink-0 ${statusDisplay.cls}`}
@@ -471,7 +606,20 @@ export default function Scoreboard({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          {showHatTrickChip && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[#7F1D1D] dark:bg-[#2A1417] dark:text-[#FCA5A5] px-2 py-0.5 text-[11px] font-bold tracking-wide leading-tight whitespace-nowrap"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#DC2626] dark:bg-[#F87171] animate-pulse"
+                aria-hidden="true"
+              />
+              Hat-trick ball · {shortPlayerName(hatTrickBowler)}
+            </span>
+          )}
+
           {showEventChip && (
             <span
               key={lastBall?.seq ?? eventTag}
@@ -491,6 +639,20 @@ export default function Scoreboard({
             </span>
           )}
 
+          <button
+            type="button"
+            onClick={handleShareClick}
+            aria-label="Copy live score"
+            title={copied ? 'Score copied' : 'Copy live score'}
+            className="flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors"
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#5FD3A8]" aria-hidden="true" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
           {onRefresh && !showEventChip && (
             <button
               type="button"
@@ -509,15 +671,12 @@ export default function Scoreboard({
         {/* Team 1 */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span
-              className={`inline-flex h-8 ${
-                firstTeam.code.length > 3 ? 'min-w-[32px] px-1.5' : 'w-8'
-              } items-center justify-center rounded-md text-[10px] font-bold tracking-tight text-white shrink-0`}
-              style={{ backgroundColor: firstTeam.color }}
-              aria-hidden="true"
-            >
-              {firstTeam.code}
-            </span>
+            <TeamFlag
+              code={firstTeam.code}
+              name={firstTeam.name}
+              color={firstTeam.color}
+              size="md"
+            />
             <span
               className={`text-[16px] truncate leading-snug ${
                 firstRowHighlighted
@@ -553,15 +712,12 @@ export default function Scoreboard({
         {/* Team 2 */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span
-              className={`inline-flex h-8 ${
-                secondTeam.code.length > 3 ? 'min-w-[32px] px-1.5' : 'w-8'
-              } items-center justify-center rounded-md text-[10px] font-bold tracking-tight text-white shrink-0`}
-              style={{ backgroundColor: secondTeam.color }}
-              aria-hidden="true"
-            >
-              {secondTeam.code}
-            </span>
+            <TeamFlag
+              code={secondTeam.code}
+              name={secondTeam.name}
+              color={secondTeam.color}
+              size="md"
+            />
             <span
               className={`text-[16px] truncate leading-snug ${
                 secondRowHighlighted && inn2Started
@@ -601,23 +757,100 @@ export default function Scoreboard({
         </div>
       </div>
 
+      {/* Winner Celebration Strip (completed matches) */}
+      {isCompleted && (
+        <div
+          className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#162135] border-[#E2E8F0] dark:border-[#233048]"
+          style={{
+            borderLeftWidth: '3px',
+            borderLeftColor: celebrationAccent,
+            backgroundImage: `linear-gradient(90deg, ${celebrationAccent}14 0%, transparent 65%)`
+          }}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            {winnerTeam ? (
+              <TeamFlag
+                code={winnerTeam.code}
+                name={winnerTeam.name}
+                color={winnerTeam.color}
+                size="lg"
+              />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#0052CC] dark:bg-[#1D2D49] dark:text-[#5B9BFF]">
+                <Trophy className="h-4 w-4" aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                {winnerTeam && (
+                  <Trophy
+                    className="h-3.5 w-3.5 shrink-0 text-[#B45309] dark:text-[#E9C46A]"
+                    aria-hidden="true"
+                  />
+                )}
+                <p className="text-sm font-bold text-[#0F172A] dark:text-[#EEF2F6] leading-snug truncate">
+                  {resultText || 'Match completed'}
+                </p>
+              </div>
+              {potm && (
+                <div className="mt-0.5 flex items-center gap-1.5 text-xs kb-secondary tabular flex-wrap">
+                  <span className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+                    POTM:
+                  </span>
+                  {potm.team && (
+                    <TeamFlag
+                      code={potm.team}
+                      color={getTeamColor(potm.team, match)}
+                      size="xs"
+                    />
+                  )}
+                  <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
+                    {potm.name}
+                  </span>
+                  {potm.summary && (
+                    <span className="kb-muted">· {potm.summary}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {countdownSeconds > 0 && (
+            <span className="inline-flex items-center self-start sm:self-center rounded-md border border-[#E2E8F0] dark:border-[#233048] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-[11px] font-semibold tabular kb-secondary whitespace-nowrap shrink-0">
+              Next match in {countdownSeconds}s
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Situation / Equation row + compact Win Probability bar */}
-      <div className="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div
+        className={`${
+          isCompleted ? 'mt-3' : 'mt-4'
+        } flex flex-col md:flex-row md:items-center md:justify-between gap-3`}
+      >
         <div className="text-sm leading-snug tabular min-w-0">
           {isCompleted ? (
-            <p className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
-              {resultText || 'Match completed'}
+            <p className="text-xs font-medium kb-muted">
+              {winProbRaw?.label || 'Final result'}
             </p>
           ) : isBreak ? (
-            <p>
-              <span className="font-semibold text-[#B45309] dark:text-[#E9C46A]">
-                Innings break
-              </span>
-              {target !== null ? (
-                <span className="kb-muted">
-                  {' '}· {secondTeam.code} need {target} runs in {oversLimit} ov
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                <span className="font-semibold text-[#B45309] dark:text-[#E9C46A]">
+                  Innings break
                 </span>
-              ) : null}
+                {target !== null ? (
+                  <span className="kb-muted">
+                    {' '}· {secondTeam.code} need {target} runs in {oversLimit} ov
+                  </span>
+                ) : null}
+              </span>
+              {countdownSeconds > 0 && (
+                <span className="inline-flex items-center rounded border border-[#F5D08A] bg-[#FEF3C7] text-[#92400E] dark:border-[#4A3F25] dark:bg-[#2A261B] dark:text-[#E9C46A] px-1.5 py-0.5 text-[11px] font-semibold tabular leading-none whitespace-nowrap">
+                  2nd innings in {countdownSeconds}s
+                </span>
+              )}
             </p>
           ) : currentInningsNum === 2 && target !== null ? (
             <p>
@@ -718,7 +951,7 @@ export default function Scoreboard({
             {(striker?.name || nonStriker?.name) && (
               <span>
                 {striker?.name && (
-                  <span title={striker.name}>
+                  <span title={`${striker.name} · SR ${formatStrikeRate(striker)}`}>
                     <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
                       {shortPlayerName(striker.name)}*
                     </strong>{' '}
@@ -727,7 +960,7 @@ export default function Scoreboard({
                 )}
                 {striker?.name && nonStriker?.name ? ', ' : ''}
                 {nonStriker?.name && (
-                  <span title={nonStriker.name}>
+                  <span title={`${nonStriker.name} · SR ${formatStrikeRate(nonStriker)}`}>
                     {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
                   </span>
                 )}
@@ -741,7 +974,7 @@ export default function Scoreboard({
                     ·
                   </span>
                 )}
-                <span title={bowler.name}>
+                <span title={`${bowler.name} · Econ ${formatEconomy(bowler)}`}>
                   <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
                     {shortPlayerName(bowler.name)}
                   </span>{' '}
