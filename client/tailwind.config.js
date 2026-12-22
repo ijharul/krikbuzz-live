@@ -26,8 +26,13 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' }
         },
         'cell-flash': {
-          '0%': { backgroundColor: 'rgba(0, 82, 204, 0.14)' },
+          '0%': { backgroundColor: 'rgba(148, 163, 184, 0.22)' },
           '100%': { backgroundColor: 'transparent' }
+        },
+        'score-bump': {
+          '0%': { transform: 'scale(1)' },
+          '28%': { transform: 'scale(1.07)' },
+          '100%': { transform: 'scale(1)' }
         },
         'toast-in': {
           '0%': { opacity: '0', transform: 'translateY(6px)' },
@@ -41,6 +46,7 @@ export default {
       animation: {
         'row-in': 'row-in 0.2s ease-out',
         'cell-flash': 'cell-flash 0.65s ease-out',
+        'score-bump': 'score-bump 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
         'toast-in': 'toast-in 0.2s ease-out',
         shimmer: 'shimmer 1.6s linear infinite'
       }

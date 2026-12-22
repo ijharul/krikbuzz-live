@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, RefreshCw, Share2, Trophy } from 'lucide-react';
 import TeamFlag from './TeamFlag.jsx';
+import PitchAnimation from './PitchAnimation.jsx';
 import {
   computeBatterVsBowler,
   computeCurrentPartnership,
@@ -632,7 +633,7 @@ export default function Scoreboard({
                   ? 'bg-[#DC2626] dark:bg-[#E14A4A] text-white'
                   : eventTag === 'SIX'
                     ? 'bg-[#5B4BC4] dark:bg-[#6E60D3] text-white'
-                    : 'bg-[#0052CC] dark:bg-[#F5F5F5] text-white'
+                    : 'bg-[#0052CC] dark:bg-[#F5F5F5] text-white dark:text-[#111111]'
               }`}
             >
               {eventTag === 'WICKET'
@@ -699,11 +700,13 @@ export default function Scoreboard({
             }`}
           >
             <span
-              className={
+              className={`inline-block origin-right ${
+                currentInningsNum === 1 && !isCompleted ? 'animate-score-bump ' : ''
+              }${
                 firstRowHighlighted
                   ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none'
                   : 'text-[20px] font-semibold kb-muted leading-none'
-              }
+              }`}
             >
               {inn1Runs}/{inn1Wickets}
             </span>
@@ -741,11 +744,13 @@ export default function Scoreboard({
               }`}
             >
               <span
-                className={
+                className={`inline-block origin-right ${
+                  currentInningsNum === 2 && !isCompleted ? 'animate-score-bump ' : ''
+                }${
                   secondRowHighlighted
                     ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none'
                     : 'text-[20px] font-semibold kb-muted leading-none'
-                }
+                }`}
               >
                 {inn2Runs}/{inn2Wickets}
               </span>
@@ -764,7 +769,7 @@ export default function Scoreboard({
       {/* Winner Celebration Strip (completed matches) */}
       {isCompleted && (
         <div
-          className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#162135] border-[#E2E8F0] dark:border-[#2E2E2E]"
+          className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#1F1F1F] border-[#E2E8F0] dark:border-[#2E2E2E]"
           style={{
             borderLeftWidth: '3px',
             borderLeftColor: celebrationAccent,
@@ -780,7 +785,7 @@ export default function Scoreboard({
                 size="lg"
               />
             ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#0052CC] dark:bg-[#1D2D49] dark:text-[#F5F5F5]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#0052CC] dark:bg-[#262626] dark:text-[#F5F5F5]">
                 <Trophy className="h-4 w-4" aria-hidden="true" />
               </span>
             )}
@@ -908,6 +913,14 @@ export default function Scoreboard({
         )}
       </div>
 
+      {/* Live ball-and-bat delivery pitch animation */}
+      <PitchAnimation
+        lastBall={lastBall}
+        battingColor={battingTeam.color}
+        bowlingColor={bowlingTeam.color}
+        matchStatus={matchStatus}
+      />
+
       {/* Hairline footer: This Over pills + Active batters & bowler */}
       <div className="pt-4 mt-4 border-t kb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -946,7 +959,7 @@ export default function Scoreboard({
                     {partnership.runs}({partnership.balls})
                   </strong>
                   {hasActiveCrease && (
-                    <span className="ml-2 text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                    <span className="ml-2 text-[#CBD5E1] dark:text-[#4A4A4A]" aria-hidden="true">
                       ·
                     </span>
                   )}
@@ -975,7 +988,7 @@ export default function Scoreboard({
               {bowler?.name && (
                 <>
                   {(striker?.name || nonStriker?.name) && (
-                    <span className="text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                    <span className="text-[#CBD5E1] dark:text-[#4A4A4A]" aria-hidden="true">
                       ·
                     </span>
                   )}
