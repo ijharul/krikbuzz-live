@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, RotateCcw } from 'lucide-react';
 
 const STORAGE_KEY = 'kb-show-pitch';
-const DURATION_MS = 1480;
+const DURATION_MS = 1180;
 
 function readInitialVisibility() {
   try {
@@ -36,34 +36,55 @@ function formatBallOver(ball) {
 
 function classifyOutcome(ball) {
   if (!ball) {
-    return { kind: 'idle', badge: 'READY', label: 'Waiting for delivery', runs: 0 };
+    return {
+      kind: 'idle',
+      badge: 'READY',
+      headline: 'READY',
+      subline: 'Waiting for next delivery',
+      runs: 0
+    };
   }
 
   const isWicket = Boolean(ball.isWicket || ball.eventTag === 'WICKET');
   const extraType = ball.extraType || null;
   const runsBat = Number(ball.runsBat ?? 0);
   const totalRuns = Number(ball.totalRuns ?? ball.runs ?? runsBat + Number(ball.extras ?? 0));
+  const batter = shortName(ball.dismissedPlayer || ball.striker);
+  const wicketType = String(ball.wicketType || 'out').trim();
 
   if (isWicket) {
-    const dismissed = shortName(ball.dismissedPlayer || ball.striker);
     return {
       kind: 'wicket',
       badge: 'WICKET',
-      label: dismissed ? `OUT · ${dismissed}` : 'WICKET!',
+      headline: 'WICKET!',
+      subline: batter ? `${batter} · ${wicketType}` : wicketType,
       runs: totalRuns
     };
   }
   if (extraType !== 'wide' && (ball.eventTag === 'SIX' || runsBat === 6)) {
-    return { kind: 'six', badge: 'SIX', label: 'SIX!', runs: 6 };
+    return {
+      kind: 'six',
+      badge: 'SIX',
+      headline: 'SIX!',
+      subline: batter ? `${batter} · maximum` : 'Maximum',
+      runs: 6
+    };
   }
   if (extraType !== 'wide' && (ball.eventTag === 'FOUR' || runsBat === 4)) {
-    return { kind: 'four', badge: 'FOUR', label: 'FOUR!', runs: 4 };
+    return {
+      kind: 'four',
+      badge: 'FOUR',
+      headline: 'FOUR!',
+      subline: batter ? `${batter} · boundary` : 'Boundary',
+      runs: 4
+    };
   }
   if (extraType === 'wide') {
     return {
       kind: 'wide',
       badge: 'WD',
-      label: totalRuns > 1 ? `Wide +${totalRuns - 1}` : 'Wide ball',
+      headline: 'WIDE',
+      subline: totalRuns > 1 ? `+${totalRuns} extras` : '+1 extra',
       runs: totalRuns
     };
   }
@@ -71,25 +92,35 @@ function classifyOutcome(ball) {
     return {
       kind: 'noball',
       badge: 'NB',
-      label: runsBat > 0 ? `No ball · +${runsBat}` : 'No ball',
+      headline: 'NO BALL',
+      subline: runsBat > 0 ? `+${totalRuns} runs · free hit` : '+1 extra · free hit',
       runs: totalRuns
     };
   }
   if (extraType === 'bye' || extraType === 'legbye') {
+    const unit = extraType === 'bye' ? 'bye' : 'leg bye';
     return {
       kind: 'run',
       badge: `${totalRuns}${extraType === 'bye' ? 'B' : 'LB'}`,
-      label: `${totalRuns} ${extraType === 'bye' ? 'bye' : 'leg bye'}${totalRuns === 1 ? '' : 's'}`,
+      headline: `${totalRuns} ${unit.toUpperCase()}${totalRuns === 1 ? '' : 'S'}`,
+      subline: batter ? `${batter} · extras` : 'Extras',
       runs: totalRuns
     };
   }
   if (totalRuns === 0) {
-    return { kind: 'dot', badge: 'DOT', label: 'Dot ball', runs: 0 };
+    return {
+      kind: 'dot',
+      badge: 'DOT',
+      headline: 'DOT BALL',
+      subline: batter ? `${batter} · no run` : 'No run',
+      runs: 0
+    };
   }
   return {
     kind: 'run',
     badge: `${totalRuns}`,
-    label: totalRuns === 1 ? '1 run' : `${totalRuns} runs`,
+    headline: totalRuns === 1 ? '1 RUN' : `${totalRuns} RUNS`,
+    subline: batter ? `${batter} · ${totalRuns === 1 ? 'single' : totalRuns === 2 ? 'couple' : 'quick running'}` : 'Between the wickets',
     runs: totalRuns
   };
 }
@@ -111,6 +142,41 @@ function getBadgeClasses(kind) {
       return 'bg-[#E2E8F0] text-[#334155] dark:bg-[#2A2A2A] dark:text-[#D4D4D4]';
     default:
       return 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] dark:bg-[#222222] dark:text-[#9E9E9E] dark:border-[#2E2E2E]';
+  }
+}
+
+function getResultCardClasses(kind) {
+  switch (kind) {
+    case 'wicket':
+      return 'bg-[#DC2626] text-white border-[#B91C1C] dark:bg-[#DC2626] dark:border-[#F87171]/40';
+    case 'six':
+      return 'bg-[#5B4BC4] text-white border-[#4C3DAE] dark:bg-[#6E60D3] dark:border-[#A598F2]/40';
+    case 'four':
+      return 'bg-[#0052CC] text-white border-[#003E99] dark:bg-[#F5F5F5] dark:text-[#111111] dark:border-white';
+    case 'wide':
+    case 'noball':
+      return 'bg-[#FFFBEB] text-[#92400E] border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#FDE68A] dark:border-[#6B5A2C]';
+    case 'run':
+      return 'bg-white text-[#0F5132] border-[#BBF7D0] dark:bg-[#18261E] dark:text-[#6EE7B7] dark:border-[#2D4D3B]';
+    default:
+      return 'bg-white text-[#1E293B] border-[#CBD5E1] dark:bg-[#222222] dark:text-[#E5E5E5] dark:border-[#3A3A3A]';
+  }
+}
+
+function getResultSubClasses(kind) {
+  switch (kind) {
+    case 'wicket':
+    case 'six':
+      return 'text-white/85';
+    case 'four':
+      return 'text-white/85 dark:text-[#111111]/75';
+    case 'wide':
+    case 'noball':
+      return 'text-[#B45309] dark:text-[#FCD34D]/85';
+    case 'run':
+      return 'text-[#166534]/80 dark:text-[#A7F3D0]/80';
+    default:
+      return 'text-[#64748B] dark:text-[#A3A3A3]';
   }
 }
 
@@ -138,178 +204,165 @@ function easeInOutQuad(t) {
 
 /**
  * Computes delivery physics state at normalized progress p ∈ [0, 1].
- * Coordinate space: 640 × 92 (bowler on left facing right, batter & stumps on right).
+ * Full-width broadcast coordinate space: 660 × 132.
  */
 function sampleDelivery(kind, runs, p) {
   const releaseP = 0.16;
-  const bounceP = kind === 'wide' ? 0.50 : 0.40;
-  const contactP = kind === 'wicket' ? 0.56 : 0.53;
+  const bounceP = kind === 'wide' ? 0.44 : 0.36;
+  const contactP = kind === 'wicket' ? 0.52 : 0.48;
 
-  // Bowler run-up & seamless over-arm rotation (-145° back → +12° overhead release → +115° follow-through)
+  // Bowler stride & seamless over-arm rotation (-145° back → +10° overhead release → +112° follow-through)
   const runT = clamp01(p / releaseP);
-  const runEnd = kind === 'noball' ? 132 : 104;
-  const bowlerX = 48 + easeInOutQuad(runT) * (runEnd - 48);
-  const stride = p < releaseP ? Math.sin(p * 65) * 6 : 0;
+  const runEnd = kind === 'noball' ? 140 : 108;
+  const bowlerX = 62 + easeInOutQuad(runT) * (runEnd - 62);
+  const stride = p < releaseP ? Math.sin(p * 62) * 8 : 0;
   const armAngle =
     p < releaseP
-      ? -145 + easeInOutQuad(runT) * 157
-      : 12 + easeOutCubic(clamp01((p - releaseP) / 0.22)) * 103;
+      ? -145 + easeInOutQuad(runT) * 155
+      : 10 + easeOutCubic(clamp01((p - releaseP) / 0.24)) * 102;
 
-  // Delivery ball path: exact hand release → pitch → bat/stumps → outcome
-  const releaseRad = ((12 - 90) * Math.PI) / 180;
+  const shoulderX = bowlerX + 4;
+  const shoulderY = 58;
+  const armLength = 21;
+  const releaseRad = ((10 - 90) * Math.PI) / 180;
   const hand = {
-    x: runEnd + 2 + Math.cos(releaseRad) * 14,
-    y: 44 + Math.sin(releaseRad) * 14
+    x: runEnd + 4 + Math.cos(releaseRad) * armLength,
+    y: shoulderY + Math.sin(releaseRad) * armLength
   };
+
   const pitchPt =
     kind === 'six'
-      ? { x: 392, y: 69 }
+      ? { x: 404, y: 100 }
       : kind === 'four'
-        ? { x: 398, y: 69 }
+        ? { x: 414, y: 101 }
         : kind === 'wide'
-          ? { x: 408, y: 60 }
+          ? { x: 424, y: 88 }
           : kind === 'wicket'
-            ? { x: 416, y: 69 }
-            : { x: 402, y: 69 };
+            ? { x: 432, y: 100 }
+            : { x: 416, y: 100 };
 
   const contactPt =
     kind === 'wicket'
-      ? { x: 496, y: 58 }
+      ? { x: 528, y: 81 }
       : kind === 'wide'
-        ? { x: 492, y: 40 }
-        : { x: 460, y: 57 };
+        ? { x: 520, y: 54 }
+        : { x: 478, y: 81 };
 
-  let ball = { x: hand.x, y: hand.y, visible: p >= 0.08, opacity: 1 };
+  let ball = { x: hand.x, y: hand.y, visible: true, opacity: 1 };
   let bounceRipple = 0;
   let impactRipple = 0;
   let stumpsBroken = 0;
   let boundaryFlash = 0;
   let noBallFlash = 0;
 
-  if (kind === 'noball' && p >= releaseP - 0.05 && p <= releaseP + 0.35) {
-    noBallFlash = 1 - Math.abs((p - (releaseP + 0.1)) / 0.25);
+  if (kind === 'noball' && p >= releaseP - 0.05 && p <= 0.85) {
+    noBallFlash = p < 0.45 ? 1 : clamp01(1 - (p - 0.45) / 0.4);
   }
 
   if (p < releaseP) {
-    // Ball held in bowler's swinging hand (matches `hand` exactly at p = releaseP)
     const rad = ((armAngle - 90) * Math.PI) / 180;
     ball = {
-      x: bowlerX + 2 + Math.cos(rad) * 14,
-      y: 44 + Math.sin(rad) * 14,
+      x: shoulderX + Math.cos(rad) * armLength,
+      y: shoulderY + Math.sin(rad) * armLength,
       visible: true,
       opacity: 1
     };
   } else if (p < bounceP) {
     const t = clamp01((p - releaseP) / (bounceP - releaseP));
-    const ctrl = { x: (hand.x + pitchPt.x) / 2, y: Math.min(hand.y, pitchPt.y) - 10 };
-    const pt = quadBezier(hand, ctrl, pitchPt, t);
-    ball = { ...pt, visible: true, opacity: 1 };
+    const ctrl = { x: (hand.x + pitchPt.x) / 2, y: Math.min(hand.y, pitchPt.y) - 18 };
+    ball = { ...quadBezier(hand, ctrl, pitchPt, t), visible: true, opacity: 1 };
   } else if (p < contactP) {
     const t = clamp01((p - bounceP) / (contactP - bounceP));
     const ctrl = {
       x: (pitchPt.x + contactPt.x) / 2,
-      y: Math.min(pitchPt.y, contactPt.y) - 6
+      y: Math.min(pitchPt.y, contactPt.y) - 10
     };
-    const pt = quadBezier(pitchPt, ctrl, contactPt, t);
-    ball = { ...pt, visible: true, opacity: 1 };
-    bounceRipple = clamp01((p - bounceP) / 0.18);
+    ball = { ...quadBezier(pitchPt, ctrl, contactPt, t), visible: true, opacity: 1 };
+    bounceRipple = clamp01((p - bounceP) / 0.2);
   } else {
-    bounceRipple = clamp01((p - bounceP) / 0.22);
+    bounceRipple = 1;
     const outT = clamp01((p - contactP) / (1 - contactP));
 
     if (kind === 'wicket') {
-      stumpsBroken = easeOutCubic(clamp01(outT * 1.55));
+      stumpsBroken = easeOutCubic(clamp01(outT * 1.6));
       impactRipple = clamp01(outT / 0.45);
-      // Ball deflects past shattered stumps into keeper zone
-      const pt = quadBezier(contactPt, { x: 526, y: 50 }, { x: 556, y: 66 }, easeOutCubic(outT));
-      ball = { ...pt, visible: true, opacity: outT > 0.85 ? 1 - (outT - 0.85) * 4 : 1 };
+      const pt = quadBezier(contactPt, { x: 558, y: 66 }, { x: 590, y: 86 }, easeOutCubic(outT));
+      ball = { ...pt, visible: true, opacity: 1 };
     } else if (kind === 'wide') {
-      const pt = quadBezier(contactPt, { x: 528, y: 38 }, { x: 558, y: 47 }, easeOutCubic(outT));
+      const pt = quadBezier(contactPt, { x: 558, y: 50 }, { x: 592, y: 68 }, easeOutCubic(outT));
       ball = { ...pt, visible: true, opacity: 1 };
     } else if (kind === 'six') {
-      impactRipple = clamp01(outT / 0.35);
-      // Dramatic soaring parabolic loft back over bowler and past left boundary rope
-      const loftT = clamp01(outT / 0.88);
-      const pt = quadBezier(contactPt, { x: 245, y: -22 }, { x: 10, y: 44 }, loftT);
-      ball = { ...pt, visible: true, opacity: outT > 0.86 ? Math.max(0, 1 - (outT - 0.86) / 0.14) : 1 };
-      if (outT > 0.72) boundaryFlash = clamp01((outT - 0.72) / 0.28);
+      impactRipple = clamp01(outT / 0.36);
+      const loftT = clamp01(outT / 0.9);
+      const pt = quadBezier(contactPt, { x: 248, y: -32 }, { x: 14, y: 56 }, loftT);
+      ball = { ...pt, visible: true, opacity: outT > 0.88 ? Math.max(0.15, 1 - (outT - 0.88) / 0.12) : 1 };
+      if (outT > 0.65) boundaryFlash = clamp01((outT - 0.65) / 0.35);
     } else if (kind === 'four') {
-      impactRipple = clamp01(outT / 0.3);
-      // Crisp hard low drive shooting fast across the outfield to left boundary rope
-      const driveT = easeOutCubic(clamp01(outT / 0.84));
+      impactRipple = clamp01(outT / 0.32);
+      const driveT = easeOutCubic(clamp01(outT / 0.86));
       if (driveT < 0.42) {
         const sub = driveT / 0.42;
-        const pt = quadBezier(contactPt, { x: 372, y: 55 }, { x: 288, y: 71 }, sub);
-        ball = { ...pt, visible: true, opacity: 1 };
+        ball = { ...quadBezier(contactPt, { x: 382, y: 78 }, { x: 294, y: 103 }, sub), visible: true, opacity: 1 };
       } else {
         const sub = (driveT - 0.42) / 0.58;
-        const pt = quadBezier({ x: 288, y: 71 }, { x: 152, y: 66 }, { x: 18, y: 70 }, sub);
-        ball = { ...pt, visible: true, opacity: 1 };
+        ball = { ...quadBezier({ x: 294, y: 103 }, { x: 158, y: 94 }, { x: 22, y: 101 }, sub), visible: true, opacity: 1 };
       }
-      if (outT > 0.68) boundaryFlash = clamp01((outT - 0.68) / 0.32);
+      if (outT > 0.62) boundaryFlash = clamp01((outT - 0.62) / 0.38);
     } else if (kind === 'dot') {
-      impactRipple = clamp01(outT / 0.28);
-      const pt = quadBezier(contactPt, { x: 442, y: 64 }, { x: 430, y: 72 }, easeOutCubic(outT));
-      ball = { ...pt, visible: true, opacity: 1 };
+      impactRipple = clamp01(outT / 0.3);
+      ball = { ...quadBezier(contactPt, { x: 454, y: 92 }, { x: 438, y: 103 }, easeOutCubic(outT)), visible: true, opacity: 1 };
     } else {
-      // 1, 2, 3 runs or noball with runs
-      impactRipple = clamp01(outT / 0.28);
-      const dist = runs >= 3 ? 112 : runs === 2 ? 190 : 268;
-      const pt = quadBezier(
-        contactPt,
-        { x: (contactPt.x + dist) / 2, y: runs >= 2 ? 59 : 66 },
-        { x: dist, y: 71 },
-        easeOutCubic(outT)
-      );
-      ball = { ...pt, visible: true, opacity: 1 };
+      impactRipple = clamp01(outT / 0.3);
+      const dist = runs >= 3 ? 116 : runs === 2 ? 205 : 292;
+      ball = {
+        ...quadBezier(
+          contactPt,
+          { x: (contactPt.x + dist) / 2, y: runs >= 2 ? 84 : 94 },
+          { x: dist, y: 102 },
+          easeOutCubic(outT)
+        ),
+        visible: true,
+        opacity: 1
+      };
     }
   }
 
-  // Bat swing angle (pivot around batter's hands at (472, 48))
-  // Backlift (0.24→0.42), forward swing meets ball at contactP (0.53) at ~+46°, then follow-through
+  // Bat swing around batter's hands at (494, 64)
   let batAngle = -14;
   if (kind === 'wide') {
-    batAngle = -22; // shoulders arms / leaves wide ball
-  } else if (p >= 0.24 && p < 0.42) {
-    const t = easeInOutQuad(clamp01((p - 0.24) / 0.18));
-    batAngle = -14 - t * 38; // backlift to -52°
-  } else if (p >= 0.42 && p < contactP) {
-    const t = easeInOutQuad(clamp01((p - 0.42) / (contactP - 0.42)));
-    const meetAngle = kind === 'dot' ? 20 : kind === 'wicket' ? 12 : 46;
-    batAngle = -52 + t * (meetAngle + 52);
-  } else if (p >= contactP && p < 0.76) {
-    const t = easeOutCubic(clamp01((p - contactP) / (0.76 - contactP)));
-    const meetAngle = kind === 'dot' ? 20 : kind === 'wicket' ? 12 : 46;
+    batAngle = -26;
+  } else if (p >= 0.2 && p < 0.38) {
+    const t = easeInOutQuad(clamp01((p - 0.2) / 0.18));
+    batAngle = -14 - t * 42;
+  } else if (p >= 0.38 && p < contactP) {
+    const t = easeInOutQuad(clamp01((p - 0.38) / (contactP - 0.38)));
+    const meetAngle = kind === 'dot' ? 20 : kind === 'wicket' ? 14 : 46;
+    batAngle = -56 + t * (meetAngle + 56);
+  } else if (p >= contactP) {
+    const t = easeOutCubic(clamp01((p - contactP) / 0.24));
+    const meetAngle = kind === 'dot' ? 20 : kind === 'wicket' ? 14 : 46;
     const endAngle =
       kind === 'six'
-        ? 122
+        ? 124
         : kind === 'four'
-          ? 92
+          ? 94
           : kind === 'wicket'
             ? 24
             : kind === 'dot'
               ? 18
               : 66;
     batAngle = meetAngle + t * (endAngle - meetAngle);
-  } else if (p >= 0.76) {
-    batAngle =
-      kind === 'six'
-        ? 122
-        : kind === 'four'
-          ? 92
-          : kind === 'wicket'
-            ? 24
-            : kind === 'dot'
-              ? 18
-              : 66;
   }
 
-  const showOutcome = p >= 0.54;
+  const showOutcome = p >= 0.49;
 
   return {
     bowlerX,
+    shoulderX,
+    shoulderY,
     stride,
     armAngle,
+    armLength,
     batAngle,
     ball,
     pitchPt,
@@ -319,8 +372,20 @@ function sampleDelivery(kind, runs, p) {
     stumpsBroken,
     boundaryFlash,
     noBallFlash,
-    showOutcome
+    showOutcome,
+    hasBounced: p >= bounceP
   };
+}
+
+function buildSettledTrail(kind, runs) {
+  const pts = [];
+  const steps = 28;
+  for (let i = 0; i <= steps; i += 1) {
+    const p = 0.16 + (i / steps) * 0.84;
+    const st = sampleDelivery(kind, runs, p);
+    pts.push({ x: st.ball.x, y: st.ball.y });
+  }
+  return pts;
 }
 
 export default function PitchAnimation({
@@ -334,12 +399,14 @@ export default function PitchAnimation({
   const [progress, setProgress] = useState(1);
   const [trail, setTrail] = useState([]);
   const rafRef = useRef(null);
-  const lastPlayedKeyRef = useRef(null);
+  const completedKeyRef = useRef(null);
   const matchStatusRef = useRef(matchStatus);
   matchStatusRef.current = matchStatus;
 
   const outcome = useMemo(() => classifyOutcome(lastBall), [lastBall]);
-  const ballKey = lastBall ? `${lastBall.seq ?? formatBallOver(lastBall)}-${replayNonce}` : 'idle';
+  const ballKey = lastBall
+    ? `${lastBall.seq ?? formatBallOver(lastBall)}-${replayNonce}`
+    : 'idle';
 
   const toggleVisible = useCallback(() => {
     setVisible((prev) => {
@@ -355,6 +422,7 @@ export default function PitchAnimation({
 
   const handleReplay = useCallback(() => {
     if (!lastBall) return;
+    completedKeyRef.current = null;
     setReplayNonce((n) => n + 1);
   }, [lastBall]);
 
@@ -366,33 +434,36 @@ export default function PitchAnimation({
 
     if (!lastBall || !visible || prefersReducedMotion()) {
       setProgress(1);
-      setTrail([]);
-      lastPlayedKeyRef.current = ballKey;
+      setTrail(lastBall ? buildSettledTrail(outcome.kind, outcome.runs) : []);
+      completedKeyRef.current = ballKey;
       return undefined;
     }
 
-    if (lastPlayedKeyRef.current === ballKey) {
+    if (completedKeyRef.current === ballKey) {
+      setProgress(1);
+      setTrail(buildSettledTrail(outcome.kind, outcome.runs));
       return undefined;
     }
-    lastPlayedKeyRef.current = ballKey;
 
     if (matchStatusRef.current === 'completed' && replayNonce === 0) {
       setProgress(1);
-      setTrail([]);
+      setTrail(buildSettledTrail(outcome.kind, outcome.runs));
+      completedKeyRef.current = ballKey;
       return undefined;
     }
 
+    let cancelled = false;
     let start = null;
     let pts = [];
 
     const tick = (now) => {
+      if (cancelled) return;
       if (start === null) start = now;
-      const elapsed = now - start;
-      const p = clamp01(elapsed / DURATION_MS);
+      const p = clamp01((now - start) / DURATION_MS);
       const state = sampleDelivery(outcome.kind, outcome.runs, p);
 
-      if (state.ball.visible && p >= 0.14) {
-        pts = [...pts.slice(-11), { x: state.ball.x, y: state.ball.y, o: state.ball.opacity }];
+      if (p >= 0.16) {
+        pts = [...pts.slice(-22), { x: state.ball.x, y: state.ball.y }];
       }
 
       setProgress(p);
@@ -402,6 +473,7 @@ export default function PitchAnimation({
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
+        completedKeyRef.current = ballKey;
       }
     };
 
@@ -410,6 +482,7 @@ export default function PitchAnimation({
     rafRef.current = requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -421,12 +494,6 @@ export default function PitchAnimation({
     () => sampleDelivery(outcome.kind, outcome.runs, lastBall ? progress : 0),
     [outcome.kind, outcome.runs, lastBall, progress]
   );
-
-  // Build trajectory tracer path for settled/in-flight view
-  const tracerPath = useMemo(() => {
-    if (!lastBall || trail.length < 2) return '';
-    return trail.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
-  }, [lastBall, trail]);
 
   const overLabel = formatBallOver(lastBall);
   const matchupText = lastBall
@@ -448,12 +515,16 @@ export default function PitchAnimation({
     return (
       <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-[#E6EAF0] bg-[#F8FAFC] px-3 py-1.5 text-[11px] dark:border-[#2E2E2E] dark:bg-[#141414]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide leading-none ${getBadgeClasses(outcome.kind)}`}>
+          <span
+            className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide leading-none ${getBadgeClasses(
+              outcome.kind
+            )}`}
+          >
             {outcome.badge}
           </span>
           <span className="truncate kb-secondary tabular">
             {lastBall
-              ? `${overLabel ? `${overLabel} · ` : ''}${matchupText} — ${outcome.label}`
+              ? `${overLabel ? `${overLabel} · ` : ''}${matchupText} — ${outcome.headline}`
               : 'Live pitch animation hidden'}
           </span>
         </div>
@@ -470,19 +541,19 @@ export default function PitchAnimation({
   }
 
   return (
-    <div className="mt-3.5 overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#E8F3EB] dark:bg-[#171C19]">
+    <div className="mt-4 overflow-hidden rounded-xl border border-[#D8E5DC] dark:border-[#2E2E2E] bg-[#E3F1E7] dark:bg-[#161C18]">
       {/* Compact broadcast HUD strip */}
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#D6E5DA] bg-white/65 dark:border-[#262C28] dark:bg-[#141414]/85">
+      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#D0E2D5] bg-white/75 dark:border-[#262B27] dark:bg-[#141414]/90">
         <div className="flex items-center gap-2 min-w-0">
           <span
             key={outcome.kind === 'idle' ? 'idle' : `${ballKey}-badge`}
-            className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase leading-none ${getBadgeClasses(outcome.kind)} ${
-              s.showOutcome && lastBall ? 'animate-row-in' : ''
-            }`}
+            className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase leading-none ${getBadgeClasses(
+              outcome.kind
+            )}`}
           >
             {outcome.badge}
           </span>
-          <span className="truncate text-[11.5px] font-medium text-[#1E293B] dark:text-[#D4D4D4] tabular">
+          <span className="truncate text-[12px] font-medium text-[#1E293B] dark:text-[#E5E5E5] tabular">
             {lastBall ? (
               <>
                 {overLabel && (
@@ -491,6 +562,11 @@ export default function PitchAnimation({
                   </span>
                 )}
                 {matchupText}
+                {s.showOutcome && (
+                  <span className="hidden sm:inline text-[#64748B] dark:text-[#9E9E9E]">
+                    {' '}· {outcome.headline.charAt(0) + outcome.headline.slice(1).toLowerCase()}
+                  </span>
+                )}
               </>
             ) : (
               'Pitch ready · Live ball tracker'
@@ -504,10 +580,11 @@ export default function PitchAnimation({
               type="button"
               onClick={handleReplay}
               aria-label="Replay last delivery animation"
-              title="Replay last ball"
-              className="flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-[#E2E8F0]/75 hover:text-[#0F172A] dark:text-[#9E9E9E] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
+              title="Replay last delivery"
+              className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-[#64748B] transition-colors hover:bg-[#E2E8F0]/75 hover:text-[#0F172A] dark:text-[#9E9E9E] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Replay</span>
             </button>
           )}
           <button
@@ -522,362 +599,319 @@ export default function PitchAnimation({
         </div>
       </div>
 
-      {/* Responsive side-elevation cricket pitch animation */}
+      {/* Full-width broadcast stadium & pitch simulation */}
       <div
-        className="relative w-full h-[76px] sm:h-[86px] select-none cursor-pointer"
+        className="relative w-full aspect-[4.9/1] min-h-[112px] sm:min-h-[132px] max-h-[156px] select-none cursor-pointer overflow-hidden"
         onClick={handleReplay}
         title={lastBall ? 'Click to replay delivery' : undefined}
         role="img"
         aria-label={
           lastBall
-            ? `Delivery animation: ${matchupText}, ${outcome.label}`
+            ? `Delivery simulation: ${matchupText}, ${outcome.headline} — ${outcome.subline}`
             : 'Cricket pitch ready for the next delivery'
         }
       >
         <svg
-          viewBox="0 0 640 92"
-          preserveAspectRatio="xMidYMid meet"
+          viewBox="0 0 660 132"
+          preserveAspectRatio="xMidYMid slice"
           className="block h-full w-full"
         >
-          <defs>
-            <linearGradient id="kb-turf-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0.14" />
-            </linearGradient>
-          </defs>
-
-          {/* Subtle mowed grass stripes */}
+          {/* Full-bleed mowed grass stripes */}
           <g className="text-[#15803D] dark:text-white">
-            {[0, 80, 160, 240, 320, 400, 480, 560].map((x, idx) =>
+            {[0, 66, 132, 198, 264, 330, 396, 462, 528, 594].map((x, idx) =>
               idx % 2 === 0 ? (
                 <rect
                   key={x}
                   x={x}
                   y="0"
-                  width="40"
-                  height="92"
+                  width="33"
+                  height="132"
                   fill="currentColor"
-                  opacity="0.045"
+                  opacity="0.05"
                   className="dark:opacity-[0.025]"
                 />
               ) : null
             )}
           </g>
 
-          {/* Left boundary rope & 30-yard circle hint */}
-          <line
-            x1="20"
-            y1="4"
-            x2="20"
-            y2="86"
-            className="stroke-white/80 dark:stroke-[#3B443E]"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <text
-            x="26"
-            y="14"
-            className="fill-[#3D6A4A] dark:fill-[#68786E]"
-            fontSize="7"
-            fontWeight="700"
-            letterSpacing="0.08em"
-          >
-            ROPE
-          </text>
-          <line
-            x1="184"
-            y1="62"
-            x2="184"
-            y2="84"
-            className="stroke-white/60 dark:stroke-[#2F3833]"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
+          {/* Subtle stadium horizon tint */}
+          <ellipse
+            cx="330"
+            cy="118"
+            rx="370"
+            ry="96"
+            fill="none"
+            className="stroke-white/55 dark:stroke-[#2A332D]"
+            strokeWidth="1.5"
+            strokeDasharray="6 5"
           />
 
-          {/* Boundary flash glow on 4 / 6 */}
+          {/* Curved left boundary rope */}
+          <path
+            d="M 28 0 Q 12 66 28 132"
+            fill="none"
+            className="stroke-white/85 dark:stroke-[#424E46]"
+            strokeWidth="3"
+          />
+
+          {/* Boundary flash glow on FOUR / SIX */}
           {s.boundaryFlash > 0 && (
-            <line
-              x1="20"
-              y1="4"
-              x2="20"
-              y2="86"
+            <path
+              d="M 28 0 Q 12 66 28 132"
+              fill="none"
               stroke={outcomeAccent}
-              strokeWidth={3 + s.boundaryFlash * 6}
-              opacity={(1 - s.boundaryFlash * 0.45) * 0.75}
+              strokeWidth={4 + s.boundaryFlash * 8}
+              opacity={(1 - s.boundaryFlash * 0.4) * 0.8}
               strokeLinecap="round"
             />
           )}
 
-          {/* Perspective 22-yard clay pitch strip */}
+          {/* Perspective 22-yard clay pitch */}
           <polygon
-            points="114,66 494,66 514,81 96,81"
-            className="fill-[#E4D1B1] stroke-[#D0B892] dark:fill-[#2C2822] dark:stroke-[#3E3930]"
-            strokeWidth="1"
+            points="108,88 536,88 568,120 76,120"
+            className="fill-[#E4D1B1] stroke-[#CCB38A] dark:fill-[#2B2620] dark:stroke-[#403A30]"
+            strokeWidth="1.2"
+          />
+          {/* Subtle darker inner pitch wear strip */}
+          <polygon
+            points="144,92 496,92 510,115 130,115"
+            className="fill-[#D9C29B]/55 dark:fill-[#332D26]/70"
           />
 
-          {/* Popping & bowling creases */}
+          {/* Crease markings */}
           <line
-            x1="140"
-            y1="66"
+            x1="146"
+            y1="88"
             x2="132"
-            y2="81"
+            y2="120"
             className={
-              s.noBallFlash > 0.1
+              s.noBallFlash > 0.08
                 ? 'stroke-[#D97706]'
-                : 'stroke-white/90 dark:stroke-[#6D716C]'
+                : 'stroke-white/95 dark:stroke-[#737872]'
             }
-            strokeWidth={s.noBallFlash > 0.1 ? 3 : 1.6}
+            strokeWidth={s.noBallFlash > 0.08 ? 4 : 2.2}
           />
           <line
-            x1="468"
-            y1="66"
-            x2="478"
-            y2="81"
-            className="stroke-white/90 dark:stroke-[#6D716C]"
-            strokeWidth="1.6"
+            x1="490"
+            y1="88"
+            x2="506"
+            y2="120"
+            className="stroke-white/95 dark:stroke-[#737872]"
+            strokeWidth="2.2"
           />
 
           {/* Ground shadows */}
-          <ellipse cx={s.bowlerX} cy="75" rx="10" ry="2.6" fill="#000" opacity="0.16" />
-          <ellipse cx="476" cy="75" rx="10" ry="2.6" fill="#000" opacity="0.16" />
-          <ellipse cx="556" cy="75" rx="9" ry="2.4" fill="#000" opacity="0.14" />
+          <ellipse cx={s.bowlerX} cy="106" rx="14" ry="3.5" fill="#000" opacity="0.18" />
+          <ellipse cx="502" cy="106" rx="14" ry="3.5" fill="#000" opacity="0.18" />
+          <ellipse cx="596" cy="106" rx="13" ry="3.2" fill="#000" opacity="0.15" />
 
-          {/* Non-striker stumps (bowler's end) */}
-          <g className="stroke-[#92622E] dark:stroke-[#C5A173]" strokeWidth="1.8" strokeLinecap="round">
-            <line x1="118" y1="53" x2="118" y2="71" />
-            <line x1="121" y1="53" x2="121" y2="71" />
-            <line x1="124" y1="53" x2="124" y2="71" />
-            <line x1="117.5" y1="52.5" x2="124.5" y2="52.5" strokeWidth="1.5" />
+          {/* Non-striker stumps */}
+          <g className="stroke-[#92622E] dark:stroke-[#C8A476]" strokeWidth="2.6" strokeLinecap="round">
+            <line x1="118" y1="68" x2="118" y2="100" />
+            <line x1="123" y1="68" x2="123" y2="100" />
+            <line x1="128" y1="68" x2="128" y2="100" />
+            <line x1="117" y1="67" x2="129" y2="67" strokeWidth="2.2" />
           </g>
 
-          {/* Striker stumps + exploding bails on WICKET */}
+          {/* Striker stumps + flying bails on WICKET */}
           <g strokeLinecap="round">
             <line
-              x1="496"
-              y1="50"
-              x2="496"
-              y2="72"
-              className="stroke-[#92622E] dark:stroke-[#C5A173]"
-              strokeWidth="2"
-              transform={`rotate(${s.stumpsBroken * -26} 496 72)`}
+              x1="526"
+              y1="62"
+              x2="526"
+              y2="101"
+              className="stroke-[#92622E] dark:stroke-[#C8A476]"
+              strokeWidth="2.9"
+              transform={`rotate(${s.stumpsBroken * -28} 526 101)`}
             />
             <line
-              x1="500"
-              y1="50"
-              x2="500"
-              y2="72"
-              className="stroke-[#92622E] dark:stroke-[#C5A173]"
-              strokeWidth="2"
-              transform={`translate(${s.stumpsBroken * 8} ${s.stumpsBroken * -3}) rotate(${s.stumpsBroken * 48} 500 72)`}
+              x1="532"
+              y1="62"
+              x2="532"
+              y2="101"
+              className="stroke-[#92622E] dark:stroke-[#C8A476]"
+              strokeWidth="2.9"
+              transform={`translate(${s.stumpsBroken * 12} ${s.stumpsBroken * -4}) rotate(${s.stumpsBroken * 52} 532 101)`}
             />
             <line
-              x1="504"
-              y1="50"
-              x2="504"
-              y2="72"
-              className="stroke-[#92622E] dark:stroke-[#C5A173]"
-              strokeWidth="2"
-              transform={`rotate(${s.stumpsBroken * 34} 504 72)`}
-            />
-            {/* Bails */}
-            <line
-              x1="495.5"
-              y1="49.5"
-              x2="499.5"
-              y2="49.5"
-              className="stroke-[#78350F] dark:stroke-[#F5D08A]"
-              strokeWidth="2"
-              transform={`translate(${s.stumpsBroken * -14} ${s.stumpsBroken * -22 + s.stumpsBroken * s.stumpsBroken * 12}) rotate(${s.stumpsBroken * -140} 497.5 49.5)`}
+              x1="538"
+              y1="62"
+              x2="538"
+              y2="101"
+              className="stroke-[#92622E] dark:stroke-[#C8A476]"
+              strokeWidth="2.9"
+              transform={`rotate(${s.stumpsBroken * 36} 538 101)`}
             />
             <line
-              x1="500.5"
-              y1="49.5"
-              x2="504.5"
-              y2="49.5"
-              className="stroke-[#78350F] dark:stroke-[#F5D08A]"
-              strokeWidth="2"
-              transform={`translate(${s.stumpsBroken * 20} ${s.stumpsBroken * -24 + s.stumpsBroken * s.stumpsBroken * 14}) rotate(${s.stumpsBroken * 155} 502.5 49.5)`}
+              x1="525"
+              y1="61"
+              x2="531"
+              y2="61"
+              className="stroke-[#78350F] dark:stroke-[#FDE68A]"
+              strokeWidth="2.8"
+              transform={`translate(${s.stumpsBroken * -22} ${s.stumpsBroken * -34 + s.stumpsBroken * s.stumpsBroken * 18}) rotate(${s.stumpsBroken * -155} 528 61)`}
+            />
+            <line
+              x1="533"
+              y1="61"
+              x2="539"
+              y2="61"
+              className="stroke-[#78350F] dark:stroke-[#FDE68A]"
+              strokeWidth="2.8"
+              transform={`translate(${s.stumpsBroken * 28} ${s.stumpsBroken * -36 + s.stumpsBroken * s.stumpsBroken * 20}) rotate(${s.stumpsBroken * 170} 536 61)`}
             />
           </g>
 
-          {/* Subtle Wicketkeeper crouched behind stumps */}
-          <g className="text-[#1E293B] dark:text-[#A3A3A3]" transform="translate(556, 74)">
-            <line x1="-5" y1="-1" x2="-3" y2="-13" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-            <line x1="4" y1="-1" x2="2" y2="-13" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-            <path d="M-2 -14 L2 -23" stroke={bowlingColor} strokeWidth="6" strokeLinecap="round" />
-            <circle cx="0" cy="-29" r="3.6" fill="currentColor" />
-            <line x1="-3" y1="-21" x2="-11" y2="-16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="-12" cy="-15.5" r="2.1" className="fill-[#64748B] dark:fill-[#D4D4D4]" />
+          {/* Crouched Wicketkeeper */}
+          <g transform="translate(596, 104)">
+            <line x1="-8" y1="-1" x2="-4" y2="-20" className="stroke-white dark:stroke-[#D4D4D4]" strokeWidth="5.2" strokeLinecap="round" />
+            <line x1="6" y1="-1" x2="3" y2="-20" className="stroke-[#E2E8F0] dark:stroke-[#A3A3A3]" strokeWidth="5" strokeLinecap="round" />
+            <path d="M-3 -21 L3 -35" stroke={bowlingColor} strokeWidth="10" strokeLinecap="round" />
+            <circle cx="1" cy="-44" r="5.6" className="fill-[#1E293B] dark:fill-[#F5F5F5]" />
+            <line x1="-4" y1="-32" x2="-16" y2="-24" className="stroke-[#334155] dark:stroke-[#D4D4D4]" strokeWidth="3.8" strokeLinecap="round" />
+            <circle cx="-17.5" cy="-23.5" r="3.4" className="fill-[#475569] dark:fill-[#E5E5E5]" />
           </g>
 
-          {/* Animated Bowler (runs in, delivers over-arm) */}
-          <g transform={`translate(${s.bowlerX}, 74)`}>
-            {/* Legs */}
+          {/* Bowler */}
+          <g transform={`translate(${s.bowlerX}, 104)`}>
             <line
-              x1={-2 + s.stride * 0.6}
+              x1={-4 + s.stride * 0.7}
               y1="-1"
               x2="0"
-              y2="-17"
-              className="stroke-[#1E293B] dark:stroke-[#D4D4D4]"
-              strokeWidth="3.3"
+              y2="-26"
+              className="stroke-[#1E293B] dark:stroke-[#E5E5E5]"
+              strokeWidth="5.2"
               strokeLinecap="round"
             />
             <line
-              x1={3 - s.stride * 0.6}
+              x1={5 - s.stride * 0.7}
               y1="-1"
-              x2="1"
-              y2="-17"
-              className="stroke-[#334155] dark:stroke-[#A3A3A3]"
-              strokeWidth="3.3"
+              x2="2"
+              y2="-26"
+              className="stroke-[#475569] dark:stroke-[#A3A3A3]"
+              strokeWidth="4.8"
               strokeLinecap="round"
             />
-            {/* Torso / Jersey */}
             <line
-              x1="0"
-              y1="-18"
-              x2="3"
-              y2="-31"
+              x1="1"
+              y1="-27"
+              x2="5"
+              y2="-47"
               stroke={bowlingColor}
-              strokeWidth="6.4"
+              strokeWidth="10.5"
               strokeLinecap="round"
             />
-            {/* Head */}
-            <circle cx="4" cy="-38" r="3.9" className="fill-[#1E293B] dark:fill-[#E5E5E5]" />
-            {/* Non-bowling front arm */}
+            <circle cx="6.5" cy="-57" r="6" className="fill-[#1E293B] dark:fill-[#F5F5F5]" />
+            {/* Front balance arm */}
             <line
-              x1="3"
-              y1="-29"
-              x2="12"
-              y2="-24"
-              className="stroke-[#334155] dark:stroke-[#A3A3A3]"
-              strokeWidth="2.6"
+              x1="5"
+              y1="-44"
+              x2="18"
+              y2="-36"
+              className="stroke-[#334155] dark:stroke-[#BDBDBD]"
+              strokeWidth="3.8"
               strokeLinecap="round"
             />
-            {/* Rotating bowling arm */}
-            <g transform={`translate(2, -30) rotate(${s.armAngle})`}>
+            {/* Bowling arm */}
+            <g transform={`translate(4, -46) rotate(${s.armAngle})`}>
               <line
                 x1="0"
                 y1="0"
                 x2="0"
-                y2="-14"
+                y2={-s.armLength}
                 className="stroke-[#1E293B] dark:stroke-[#F5F5F5]"
-                strokeWidth="2.7"
+                strokeWidth="4"
                 strokeLinecap="round"
               />
             </g>
           </g>
 
-          {/* Animated Batter & Willow Bat */}
-          <g transform="translate(476, 74)">
-            {/* Legs / Pads */}
-            <line
-              x1="-3"
-              y1="-1"
-              x2="-1"
-              y2="-17"
-              className="stroke-white dark:stroke-[#E5E5E5]"
-              strokeWidth="3.8"
-              strokeLinecap="round"
-            />
-            <line
-              x1="4"
-              y1="-1"
-              x2="1"
-              y2="-17"
-              className="stroke-[#E2E8F0] dark:stroke-[#B5B5B5]"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-            />
-            {/* Torso / Jersey */}
-            <line
-              x1="0"
-              y1="-18"
-              x2="-2"
-              y2="-31"
-              stroke={battingColor}
-              strokeWidth="6.6"
-              strokeLinecap="round"
-            />
-            {/* Helmeted head + visor */}
-            <circle cx="-3" cy="-38" r="4.2" className="fill-[#0F172A] dark:fill-[#F5F5F5]" />
-            <path d="M-7 -38 L-10 -37.2" className="stroke-[#94A3B8] dark:stroke-[#737373]" strokeWidth="1.4" strokeLinecap="round" />
-
-            {/* Cricket bat pivoting from wrists */}
-            <g transform={`translate(-4, -26) rotate(${s.batAngle})`}>
-              {/* Arms holding handle */}
-              <line
-                x1="0"
-                y1="0"
-                x2="-2"
-                y2="6"
-                className="stroke-[#334155] dark:stroke-[#D4D4D4]"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              {/* Handle */}
-              <line
-                x1="-2"
-                y1="6"
-                x2="-3"
-                y2="13"
-                className="stroke-[#0F172A] dark:stroke-[#9E9E9E]"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              {/* Willow blade */}
+          {/* Batter & Willow Bat */}
+          <g transform="translate(502, 104)">
+            {/* Pads */}
+            <line x1="-5" y1="-1" x2="-2" y2="-26" className="stroke-white dark:stroke-[#F0F0F0]" strokeWidth="5.8" strokeLinecap="round" />
+            <line x1="6" y1="-1" x2="2" y2="-26" className="stroke-[#E2E8F0] dark:stroke-[#BDBDBD]" strokeWidth="5.4" strokeLinecap="round" />
+            {/* Jersey torso */}
+            <line x1="0" y1="-27" x2="-3" y2="-47" stroke={battingColor} strokeWidth="10.5" strokeLinecap="round" />
+            {/* Helmet + visor */}
+            <circle cx="-4.5" cy="-58" r="6.3" className="fill-[#0F172A] dark:fill-[#F5F5F5]" />
+            <path d="M-10 -58 L-15 -56.5" className="stroke-[#64748B] dark:stroke-[#737373]" strokeWidth="2.2" strokeLinecap="round" />
+            {/* Bat pivoted at hands */}
+            <g transform={`translate(-8, -40) rotate(${s.batAngle})`}>
+              <line x1="0" y1="0" x2="-3" y2="9" className="stroke-[#334155] dark:stroke-[#D4D4D4]" strokeWidth="3.6" strokeLinecap="round" />
+              <line x1="-3" y1="9" x2="-4.5" y2="20" className="stroke-[#0F172A] dark:stroke-[#A3A3A3]" strokeWidth="3.2" strokeLinecap="round" />
               <rect
-                x="-5.6"
-                y="12.5"
-                width="5.2"
-                height="16.5"
-                rx="1.2"
+                x="-8.6"
+                y="19"
+                width="8"
+                height="26"
+                rx="1.8"
                 fill="#C89B65"
                 stroke="#8D6333"
-                strokeWidth="0.7"
+                strokeWidth="1"
               />
             </g>
           </g>
 
-          {/* Pitch bounce ripple */}
-          {s.bounceRipple > 0 && s.bounceRipple < 1 && (
-            <ellipse
-              cx={s.pitchPt.x}
-              cy={s.pitchPt.y + 1.5}
-              rx={3 + s.bounceRipple * 14}
-              ry={1.2 + s.bounceRipple * 3.8}
-              fill="none"
-              className="stroke-white/85 dark:stroke-[#E5E5E5]/60"
-              strokeWidth="1.3"
-              opacity={1 - s.bounceRipple}
-            />
+          {/* Hawk-Eye pitch bounce marker (stays visible gently after bounce) */}
+          {lastBall && s.hasBounced && (
+            <g>
+              <ellipse
+                cx={s.pitchPt.x}
+                cy={s.pitchPt.y + 1}
+                rx="5"
+                ry="2.2"
+                fill={outcome.kind === 'dot' ? '#64748B' : outcomeAccent}
+                opacity="0.7"
+              />
+              {s.bounceRipple < 1 && (
+                <ellipse
+                  cx={s.pitchPt.x}
+                  cy={s.pitchPt.y + 1}
+                  rx={5 + s.bounceRipple * 22}
+                  ry={2 + s.bounceRipple * 6}
+                  fill="none"
+                  className="stroke-white dark:stroke-[#F5F5F5]"
+                  strokeWidth="1.8"
+                  opacity={(1 - s.bounceRipple) * 0.85}
+                />
+              )}
+            </g>
           )}
 
-          {/* Bat contact / stump shatter impact ring */}
+          {/* Bat contact / stump impact burst */}
           {s.impactRipple > 0 && s.impactRipple < 1 && (
             <circle
               cx={s.contactPt.x}
               cy={s.contactPt.y}
-              r={4 + s.impactRipple * 18}
+              r={6 + s.impactRipple * 26}
               fill="none"
               stroke={outcomeAccent}
-              strokeWidth={2.2 * (1 - s.impactRipple * 0.5)}
+              strokeWidth={3 * (1 - s.impactRipple * 0.5)}
               opacity={1 - s.impactRipple}
             />
           )}
 
-          {/* Crisp ball motion tracer trail */}
-          {tracerPath && (
-            <path
-              d={tracerPath}
-              fill="none"
-              stroke={outcome.kind === 'dot' || outcome.kind === 'idle' ? '#DC2626' : outcomeAccent}
-              strokeWidth={outcome.kind === 'six' || outcome.kind === 'four' ? '2.2' : '1.6'}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity="0.52"
-              strokeDasharray={outcome.kind === 'six' ? '4 3' : undefined}
-            />
-          )}
+          {/* Hawk-Eye tapered ribbon ball trail */}
+          {lastBall &&
+            trail.length > 1 &&
+            trail.slice(1).map((pt, idx) => {
+              const prev = trail[idx];
+              const ratio = (idx + 1) / (trail.length - 1);
+              return (
+                <line
+                  key={`${prev.x.toFixed(0)}-${idx}`}
+                  x1={prev.x}
+                  y1={prev.y}
+                  x2={pt.x}
+                  y2={pt.y}
+                  stroke={outcome.kind === 'dot' ? '#DC2626' : outcomeAccent}
+                  strokeWidth={1.2 + ratio * 4.4}
+                  opacity={0.08 + ratio * 0.65}
+                  strokeLinecap="round"
+                />
+              );
+            })}
 
           {/* Leather cricket ball */}
           {lastBall && s.ball.visible && (
@@ -885,42 +919,42 @@ export default function PitchAnimation({
               transform={`translate(${s.ball.x.toFixed(1)}, ${s.ball.y.toFixed(1)})`}
               opacity={s.ball.opacity}
             >
-              <circle r="4.4" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1" />
+              <circle r="6" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.4" />
               <path
-                d="M-2.2 -1.6 Q0 0 2.2 1.6"
+                d="M-3.2 -2.2 Q0 0 3.2 2.2"
                 fill="none"
                 stroke="#FFFFFF"
-                strokeWidth="0.7"
-                opacity="0.9"
+                strokeWidth="1"
+                opacity="0.95"
               />
-            </g>
-          )}
-
-          {/* Floating Outcome Stamp inside clear mid-sky lane */}
-          {lastBall && s.showOutcome && (outcome.kind === 'four' || outcome.kind === 'six' || outcome.kind === 'wicket') && (
-            <g transform="translate(305, 42)" className="animate-row-in">
-              <rect
-                x="-46"
-                y="-12"
-                width="92"
-                height="24"
-                rx="12"
-                fill={outcomeAccent}
-              />
-              <text
-                x="0"
-                y="4"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="11"
-                fontWeight="800"
-                letterSpacing="0.08em"
-              >
-                {outcome.kind === 'wicket' ? 'OUT!' : outcome.kind === 'six' ? 'SIX!' : 'FOUR!'}
-              </text>
             </g>
           )}
         </svg>
+
+        {/* Bold Google-style Outcome Result Card (shown on EVERY ball once delivered) */}
+        {lastBall && s.showOutcome && (
+          <div
+            key={`${ballKey}-result`}
+            className="pointer-events-none absolute inset-x-0 top-2.5 sm:top-3 flex justify-center px-3"
+          >
+            <div
+              className={`animate-row-in inline-flex flex-col items-center rounded-xl border px-4 py-1.5 shadow-md ${getResultCardClasses(
+                outcome.kind
+              )}`}
+            >
+              <span className="text-[13px] sm:text-[15px] font-extrabold leading-tight tracking-[0.06em]">
+                {outcome.headline}
+              </span>
+              <span
+                className={`text-[10.5px] sm:text-[11px] font-medium leading-tight whitespace-nowrap ${getResultSubClasses(
+                  outcome.kind
+                )}`}
+              >
+                {outcome.subline}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
