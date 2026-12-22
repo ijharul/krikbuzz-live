@@ -269,10 +269,13 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (theme === 'dark') {
       root.classList.add('dark');
+      if (metaTheme) metaTheme.setAttribute('content', '#111111');
     } else {
       root.classList.remove('dark');
+      if (metaTheme) metaTheme.setAttribute('content', '#F5F7FA');
     }
     try {
       localStorage.setItem(THEME_KEY, theme);
