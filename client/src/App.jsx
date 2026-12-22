@@ -1206,7 +1206,7 @@ export default function App() {
         onOpenCreateMatch={() => setCreateMatchOpen(true)}
       />
 
-      {/* 3-Column Saxo × ESPNcricinfo Desktop Workspace */}
+      {/* Main 3-column layout on desktop */}
       <main
         id="main-content"
         className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 lg:py-6 pb-12"
@@ -1437,7 +1437,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Quiet Institutional Footer */}
+      {/* Footer */}
       <footer className="border-t kb-divider bg-white dark:bg-[#111111] py-4 px-6 text-center text-xs kb-muted">
         Krikbuzz Live · Independent demo cricket simulator (not affiliated with Cricbuzz or ESPNcricinfo)
       </footer>

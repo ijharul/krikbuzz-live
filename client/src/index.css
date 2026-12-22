@@ -37,7 +37,7 @@
 }
 
 @layer components {
-  /* Institutional Saxo-inspired flat elevated card */
+  /* Base elevated card style */
   .kb-panel {
     @apply bg-white dark:bg-[#1A1A1A] border border-[#E2E8F0] dark:border-[#2E2E2E] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none;
   }

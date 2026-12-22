@@ -663,7 +663,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             />
           )}
 
-          {/* Subtle Saxo-style area fades */}
+          {/* Area fill gradients under worm lines */}
           {inn1Worm.areaPath && <path d={inn1Worm.areaPath} fill={`url(#${grad1Id})`} />}
           {inn2Worm.areaPath && <path d={inn2Worm.areaPath} fill={`url(#${grad2Id})`} />}
 

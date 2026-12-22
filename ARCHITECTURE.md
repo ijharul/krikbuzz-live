@@ -1,74 +1,64 @@
-# Krikbuzz Live — Architecture & Walkthrough Guide
+# Architecture Notes
 
-This document explains how **Krikbuzz Live** works under the hood, focusing directly on the three key questions for the 20-minute AI walkthrough:
+This doc covers the design of Krikbuzz Live and walks through the three main topics for the project walkthrough:
 
-1. How a reconnecting fan gets every missed ball without duplicates or gaps
-2. How we stop the AI from inventing cricket stats
-3. What breaks first at **100,000 concurrent fans** (and how to fix it)
+1. How reconnecting clients get missed balls with no gaps or duplicates
+2. How the AI is stopped from making up cricket stats
+3. What breaks first at 100,000 concurrent fans
 
----
+## 1. Overview
 
-## 1. High-Level Architecture
+Everything runs in one Node.js + Express process that serves the built React app (`client/dist`), REST routes (`/api/*`), WebSocket hub (`/ws`), and the background ball simulator for `demo` (one ball every 2.5 seconds).
 
-Krikbuzz Live runs as **one persistent Node.js + Express server** serving:
-- The built React/Vite frontend (`client/dist`)
-- The REST API (`/api/*`)
-- The WebSocket hub (`/ws`)
-- The continuous demo ball simulator (`demo`, 1 ball every 2.5s)
-
-Keeping everything on one URL means **zero CORS issues**, seamless **same-origin `wss://` WebSocket upgrades**, and straightforward deployment on **Render or Railway** using just `npm install --include=dev && npm run build` and `npm start`.
-
-If you want to scale horizontally (G1), setting `REDIS_URL` switches `pubsub.js` from in-memory local broadcast to **Redis pub/sub** so multiple Node instances share live balls and rate limits.
+Keeping all of them on the same URL keeps deployment simple on Render or Railway with zero CORS setup and native same-origin `wss://` upgrades. Adding `REDIS_URL` turns on Redis pub/sub in `pubsub.js` so multiple Node instances can share live balls and chat rate limits.
 
 ```mermaid
 flowchart TD
-    Fans["Mobile & Desktop Fans (React PWA)"]
-    SW["Service Worker (Offline Scorecard + Wicket Push)"]
-    Server["Node.js + Express + ws Server"]
+    Fans["Web & Mobile Fans (React PWA)"]
+    SW["Service Worker (Offline Cache + Push)"]
+    Server["Node.js + Express + ws"]
 
-    subgraph Services["Core Modules (server/src)"]
-        Sim["ballSimulator.js (2.5s Loop, Monotonic seq)"]
-        Engine["cricketEngine.js (Deterministic Stats)"]
-        Hub["wsHub.js (Replay Buffer + Broadcast)"]
-        PubSub["pubsub.js (Local or Redis Pub/Sub)"]
+    subgraph Core["server/src"]
+        Sim["ballSimulator.js (2.5s loop, monotonic seq)"]
+        Engine["cricketEngine.js (scorecard math)"]
+        Hub["wsHub.js (replay buffer + broadcast)"]
+        PubSub["pubsub.js (local or Redis)"]
     end
 
-    Mongo["MongoDB (Users, Matches, Balls, Predictions, Chat)"]
-    Redis["Redis (Optional — Multi-Instance Pub/Sub)"]
-    LLM["Gemini / Groq / OpenRouter (Async + Fallback)"]
-    Push["Web Push (VAPID, Optional)"]
+    Mongo["MongoDB Atlas"]
+    Redis["Redis (optional)"]
+    LLM["Gemini / Groq / OpenRouter"]
+    Push["Web Push (VAPID)"]
 
     Fans -->|"HTTPS /api + WSS /ws"| Server
     Fans --- SW
     Server --- Sim
     Server --- Hub
-    Sim -->|"Atomic seq + Write"| Mongo
-    Sim -->|"Scorecard Math"| Engine
-    Sim -->|"Publish Event"| PubSub
-    PubSub -.->|"If REDIS_URL set"| Redis
-    Redis -.->|"Fan-out to Other Nodes"| Hub
-    PubSub -->|"Local Fan-out"| Hub
-    Hub <-->|"Missed Ball Replay"| Mongo
-    Sim -.->|"Async Commentary / Summary"| LLM
-    Server -.->|"Ask Q&A + Moderation"| LLM
-    Sim -.->|"Wicket Alerts"| Push
+    Sim -->|"atomic seq + save"| Mongo
+    Sim -->|"compute stats"| Engine
+    Sim -->|"publish"| PubSub
+    PubSub -.->|"if REDIS_URL set"| Redis
+    Redis -.->|"other instances"| Hub
+    PubSub -->|"broadcast"| Hub
+    Hub <-->|"replay seq > since"| Mongo
+    Sim -.->|"async commentary / summary"| LLM
+    Server -.->|"Ask + moderation"| LLM
+    Sim -.->|"throttled wicket alerts"| Push
     Push -.-> SW
 ```
 
-### Graceful Fallbacks When Optional Services Are Off
+Fallback behavior when optional services are missing:
 
-| Optional Service | When Enabled | When Off / Unreachable |
+| Service | When configured | When missing or down |
 | :--- | :--- | :--- |
-| **Redis** (`REDIS_URL`) | Multi-instance pub/sub + distributed rate limits | In-process pub/sub + in-memory rate limiter |
-| **LLM Key** (`GEMINI_API_KEY` etc.) | Grounded AI commentary, Q&A, innings summary, moderation (auto-discovers active Gemini Flash models & rotates on `429`/`5xx`) | Deterministic templates + rule-based moderation |
-| **VAPID Keys** | Wicket Web Push notifications (calm copy, 45s per-match cooldown) | Auto-generates dev VAPID keys locally; falls back cleanly to in-tab browser notifications in prod when unset |
-| **Local MongoDB** (dev only) | Persistent MongoDB / Atlas | `USE_IN_MEMORY_MONGO=true` starts an in-memory DB automatically |
+| Redis (`REDIS_URL`) | Redis pub/sub + distributed rate limiting | In-process events + in-memory rate limiter |
+| LLM key (`GEMINI_API_KEY` etc.) | Grounded commentary, Q&A, summary, secondary moderation (auto-discovers and rotates Flash models on `404`/`429`/`5xx`) | Template responses + rule-based moderation |
+| VAPID keys | Background Web Push notifications (45s cooldown per match) | Auto-generated dev keys locally; in-tab browser notifications in prod when unset |
+| Local MongoDB | Persistent MongoDB or Atlas | `USE_IN_MEMORY_MONGO=true` starts an in-memory DB in dev |
 
----
+## 2. Data Model
 
-## 2. Data Model (MongoDB / Mongoose)
-
-All 7 schemas live in `server/src/db/models.js`:
+Schemas live in `server/src/db/models.js`:
 
 ```mermaid
 erDiagram
@@ -93,7 +83,7 @@ erDiagram
         int oversLimit
         int currentCycle
         int currentInnings "1 | 2"
-        int lastSeq "strictly increasing forever"
+        int lastSeq "always increasing"
         bool isLooping
     }
 
@@ -127,7 +117,7 @@ erDiagram
         string matchId
         ObjectId userId FK
         string userName
-        string text "max 400 chars"
+        string text
         date createdAt
     }
 
@@ -136,116 +126,91 @@ erDiagram
         int cycle
         int innings "1 | 2"
         string headline
-        string[] highlights "3 grounded highlights"
+        string[] highlights "3 highlights"
     }
 ```
 
-### Key Indexes
+Main indexes:
+- `Ball`: `{ matchId: 1, seq: 1 }` unique (blocks duplicate writes, fast `?since=` replay) and `{ matchId: 1, cycle: 1, seq: 1 }` (scopes current match cycle)
+- `Prediction`: `{ matchId: 1, cycle: 1, userId: 1, innings: 1, over: 1 }` unique (prevents double predictions even on concurrent requests) and `{ matchId: 1, status: 1, points: -1 }`
+- `ChatMessage`: `{ matchId: 1, createdAt: -1 }`
+- `InningsSummary`: `{ matchId: 1, cycle: 1, innings: 1 }` unique
 
-| Collection | Index | Why It Exists |
-| :--- | :--- | :--- |
-| `Ball` | `{ matchId: 1, seq: 1 }` (unique) | Prevents duplicate ball writes & makes `seq > since` replay fast |
-| `Ball` | `{ matchId: 1, cycle: 1, seq: 1 }` | Scopes scorecard & Q&A strictly to the current match cycle |
-| `Prediction` | `{ matchId: 1, cycle: 1, userId: 1, innings: 1, over: 1 }` (unique) | Guarantees one prediction per fan per over even on double-clicks/concurrent requests |
-| `Prediction` | `{ matchId: 1, status: 1, points: -1 }` | Fast leaderboard sorting |
-| `ChatMessage` | `{ matchId: 1, createdAt: -1 }` | Fast recent chat history lookup |
-| `InningsSummary` | `{ matchId: 1, cycle: 1, innings: 1 }` (unique) | Guarantees one summary per innings per cycle |
+## 3. Reconnect Replay (`wsHub.js`)
 
----
+If you query MongoDB for missed balls first and only subscribe to live updates after, any ball bowled while that query runs gets skipped.
 
-## 3. Walkthrough 1 — How a Reconnecting Fan Gets Missed Balls
-
-**The tricky bug:** If you query MongoDB for missed balls (`seq > since`) *first* and subscribe to live WebSocket broadcasts *after*, any ball bowled during that database query is **lost forever** (or arrives out of order).
-
-**Our fix (`server/src/ws/wsHub.js`):** Register the socket in `replaying` mode **before** querying MongoDB, buffer live balls in memory while the query runs, send missed balls in order, deduplicate using `highestSentSeq`, drain the buffer, and *then* flip to `live`.
+To avoid that race, `wsHub.js` registers the client in `replaying` mode **before** querying the database:
 
 ```mermaid
 sequenceDiagram
     participant C as Client (wsClient.js)
     participant W as WS Hub (wsHub.js)
-    participant P as Pub/Sub (Local or Redis)
-    participant D as MongoDB (Ball)
+    participant P as Pub/Sub
+    participant D as MongoDB
 
-    Note over C: Drops network at lastSeq = 40
+    Note over C: Drops at lastSeq = 40
     C->>W: Reconnect /ws?matchId=demo&since=40
+    W->>W: Join room in "replaying" mode, liveBuffer = []
 
-    Note over W: 1. Put socket in replaying mode BEFORE DB query
-    W->>W: mode = "replaying", liveBuffer = []
-
-    par Ball arrives mid-replay
-        P-->>W: Live ball seq = 43
-        W->>W: Store seq = 43 in liveBuffer
-    and DB replay query runs
+    par Live ball arrives mid-query
+        P-->>W: ball seq = 43
+        W->>W: Push seq = 43 into liveBuffer
+    and Replay query runs
         W->>D: Ball.find({ matchId: "demo", seq: { $gt: 40 } }).sort({ seq: 1 })
         D-->>W: Balls 41, 42, 43
     end
 
-    Note over W: 2. Send DB replay & track highestSentSeq
-    W-->>C: ball seq=41 (replay: true)
-    W-->>C: ball seq=42 (replay: true)
-    W-->>C: ball seq=43 (replay: true), highestSentSeq = 43
+    W-->>C: ball seq=41, 42, 43 (replay: true), highestSentSeq = 43
     W-->>C: replay_complete (replayedCount: 3, lastSeq: 43)
-
-    Note over W: 3. Drain liveBuffer, drop seq <= highestSentSeq
-    W->>W: Drop duplicate seq=43; flip mode = "live"
-
-    P-->>W: Live ball seq = 44
-    W-->>C: ball seq=44 (live)
+    W->>W: Drain liveBuffer, drop seq <= 43, switch to "live"
+    P-->>W: ball seq = 44
+    W-->>C: ball seq = 44 (live)
 ```
 
-### Why Looping Demo Doesn't Break `since`
+For fresh connections without `since`, `wsHub.js` also coalesces concurrent snapshot builds and caches the serialized JSON for 1s behind a per-match `cacheEpoch` counter. Whenever any ball/chat/summary event fires, the cache invalidates and `cacheEpoch` increments so an older in-flight query cannot overwrite fresh data.
 
-When `demo` finishes innings 2 and restarts, **`currentCycle` increments (`1 → 2 → 3`) while `seq` keeps increasing forever** (e.g., cycle 1 ends at `seq=74`, cycle 2 begins at `seq=75`) via atomic `$inc: { lastSeq: 1 }`. Scoreboards and Q&A filter by `cycle`, so the match cleanly resets to `0/0 (0.0 ov)` while reconnecting clients never get confused by `seq` jumping back to `1`.
+When `demo` loops after innings 2 ends, `currentCycle` increments (`1 -> 2 -> 3`) while `seq` keeps growing forever via atomic `$inc: { lastSeq: 1 }`. Scoreboards filter by `cycle`, so scores reset cleanly while `?since=<seq>` keeps working. Old cycles beyond `RETAIN_CYCLES` (default `3`) are pruned automatically.
 
-Old cycles beyond `RETAIN_CYCLES` (default `3`) are pruned automatically so database size stays bounded over weeks.
+## 4. Keeping AI Answers Grounded (`aiService.js`)
 
----
-
-## 4. Walkthrough 2 — Stopping the AI from Inventing Stats
-
-LLMs are great at phrasing sentences and bad at guaranteed arithmetic. So **JavaScript owns every number; the LLM only writes prose over verified facts.**
+JavaScript calculates every cricket stat. The LLM only turns already-computed facts into readable sentences.
 
 ```mermaid
 flowchart LR
-    Q["Fan Question"] --> Snap["1. Compute Exact Stats (cricketEngine.js)"]
-    Snap --> Gate{"2. Out-of-Scope Check"}
-    Gate -->|"Future winner / weather / salary / unknown player"| Ref["Refuse (refused: true)"]
-    Gate -->|"Answerable from match"| LLM["3. Strict Prompt (JSON Facts Only)"]
-    LLM -->|"No key / timeout / error"| Det["5. Deterministic Answer Fallback"]
-    LLM -->|"Draft reply"| Num{"4. Numeric Verifier"}
-    Num -->|"Every number exists in snapshot"| OK["Return Answer (grounded: true)"]
-    Num -->|"Invented number found"| Det
-    Det --> OK2["Return Verified Answer"]
+    Q["Question"] --> Snap["Compute stats (cricketEngine.js)"]
+    Snap --> Gate{"Out of scope?"}
+    Gate -->|"odds / weather / salary / external players"| Ref["Refuse (refused: true)"]
+    Gate -->|"Match stat"| LLM["LLM prompt (facts JSON only)"]
+    LLM -->|"No key / timeout / error"| Det["Deterministic answer"]
+    LLM -->|"Reply text"| Check{"Every number in allowlist?"}
+    Check -->|"Yes"| OK["Return answer (grounded: true)"]
+    Check -->|"No"| Det
+    Det --> OK
 ```
 
-- **Pre-LLM refusal:** Questions about who will win, weather/pitch, player salaries, career stats, or players not in the match are refused immediately without even calling the LLM.
-- **Post-LLM numeric check:** `verifyNumericGrounding()` extracts every number in the AI's reply and confirms it exists in the computed snapshot/balls allowlist. If the LLM invents `"73"` or `"148.5"`, we discard it and serve the exact deterministic answer instead.
-- **Non-blocking commentary:** Every live ball broadcasts immediately with `commentaryStatus: "pending"`. AI commentary runs in the background afterward and patches the ball via a follow-up `{ type: "commentary" }` WS event — a slow LLM never delays the scoreboard.
-- **Hybrid chat moderation:** Fast rule-based profanity/spam checks run first (zero latency, works even offline/no key), followed by an optional LLM toxicity check (`HTTP 422` when blocked).
+- Out-of-scope questions (win odds, weather, player salaries, past World Cups, unknown players) are refused before hitting any LLM.
+- `verifyNumericGrounding()` pulls every number out of the LLM reply and checks it against the snapshot allowlist. If any number is not in the match data, the reply is discarded and the deterministic template answer is returned instead.
+- Ball commentary runs async off the critical path after each ball is already broadcast over WS.
+- Chat moderation runs a fast rule-based filter first, then calls the LLM for subtler abuse (`422` if blocked).
 
----
+## 5. What Breaks First at 100,000 Fans
 
-## 5. Walkthrough 3 — What Breaks First at 100,000 Fans
+Right now on one Node process, 50 simultaneous clients get each ball in ~20ms locally (`min=17.3ms, max=19.9ms, spread=2.55ms`) and 50/50 with exact replay on Render's free `0.1 vCPU` tier (`p50` 43-129ms after trimming duplicate `overByOver` / `recentBalls` from WS snapshots and cutting unchanged `innings1` tables from innings-2 ball updates).
 
-On one Node.js server, 50 concurrent WebSocket fans receive every ball in **~20ms locally** (`npm test`: `min=17.3ms, max=19.9ms, spread=2.55ms`) and **50/50 connected** on the live Render Free tier (`0.1 vCPU`, `p50` 43–129ms with 0 drops/duplicates). We also added **epoch-guarded coalesced snapshot caching** (300 simultaneous Atlas queries → ~6), trimmed duplicate `overByOver`/`recentBalls` from WS snapshots (`66.4 KB → 35.1 KB`), and omitted unchanged `innings1` tables from innings-2 `ball` events. At **100,000 concurrent fans**, things break in this order:
+At 100,000 concurrent fans, bottlenecks would hit roughly in this order:
 
-| Rank | What Breaks First | Why | How to Fix It |
-| :--- | :--- | :--- | :--- |
-| **1** | **Single-process RAM, file descriptors & WS loop** | 100k sockets hold ~2.5–5 GB of memory and hit OS open-file limits. Calling `ws.send()` 100k times per ball blocks one Node event loop (even though we already call `JSON.stringify()` only once per broadcast!). | Split across ~20 stateless WS gateway servers (5k sockets each), use Redis pub/sub between them, raise OS `ulimit -n`, or adopt `uWebSockets.js` / Go for edge gateways. |
-| **2** | **MongoDB replay thundering herd** | If a deploy/network blip drops 100k fans at once, all 100k reconnect with `?since=` and slam MongoDB with 100k `Ball.find()` queries at the same second. | Keep the last ~500 balls in a **Redis ring buffer / stream** (sub-ms O(1) reads) and add random jitter to client reconnect backoff (already built into `wsClient.js`). |
-| **3** | **Slow mobile clients eating RAM** | Fans on flaky 3G/4G stop reading TCP packets; outbound buffers grow until Node runs out of RAM. | Cap `ws.bufferedAmount` (already enforced via `WS_MAX_BUFFERED_BYTES=1MB`) and drop slow sockets so they catch up cleanly via `?since=`. |
-| **4** | **Redis pub/sub chatter from fan chat** | At 100k fans, chat traffic dwarfs ball updates (`msg/s × gateway count`). | Put **score updates** and **fan chat** on separate pub/sub channels; shard chat by match and batch messages every 150–250ms. |
-| **5** | **Prediction write spikes at over end** | Tens of thousands of fans click Predict right before an over locks, creating Mongo write/index contention. | Buffer predictions through a queue with batched `bulkWrite`, and store live leaderboards in Redis Sorted Sets (`ZINCRBY` / `ZREVRANGE`). |
-| **6** | **`/ask` LLM quota & latency limits** | Viral moments trigger thousands of identical "who is top scorer?" calls per minute. | Cache answers by `(matchId, lastSeq, normalizedQuestion)` for the current ball and fall back gracefully to deterministic answers when rate-limited. |
+1. **Single-process sockets, RAM, and event loop** - 100k open WebSockets take gigabytes of RAM and hit file-descriptor limits, and looping `ws.send()` 100k times blocks one event loop. Fix: run ~20 stateless WS gateway servers connected by Redis pub/sub (or move edge gateways to `uWebSockets.js` / Go).
+2. **Replay storm on MongoDB** - A network blip or deploy dropping 100k clients triggers 100k `?since=` queries at once. Fix: keep the last ~500 balls in a Redis stream/ring buffer and add reconnect jitter (already in `wsClient.js`).
+3. **Slow mobile sockets buffering RAM** - Slow clients stop reading TCP frames and fill outbound memory. Fix: enforce `WS_MAX_BUFFERED_BYTES` (already set to 1 MB) and disconnect slow sockets so they catch up via `?since=`.
+4. **Chat fan-out noise** - Chat volume easily dwarfs ball updates at scale. Fix: separate ball and chat pub/sub channels and batch chat broadcasts every 150-250ms.
+5. **Prediction write spikes before over lock** - Thousands of fans submit picks in the same second. Fix: batch writes through a queue (`bulkWrite`) and track rankings in Redis sorted sets.
+6. **LLM rate limits on `/ask`** - Repeated questions like "top scorer?" hit provider limits fast. Fix: cache answers by `(matchId, lastSeq, normalizedQuestion)` and fall back cleanly to deterministic replies.
 
----
+## 6. Trade-offs
 
-## 6. Key Trade-offs
-
-| Decision | Choice | Why | Trade-off |
-| :--- | :--- | :--- | :--- |
-| **Hosting** | Single Node.js server (Render / Railway) | Persistent WebSockets + continuous 2.5s simulator + same-origin `/api` and `/ws` with zero Docker/Nginx needed. | Single instance unless you add `REDIS_URL` and scale horizontally. |
-| **Database** | MongoDB + Mongoose | Clean document fit for balls, embedded team rosters, and fast `{ matchId, seq }` replay queries; unique indexes prevent duplicates. | Less relational join tooling than Postgres, handled cleanly in `cricketEngine.js`. |
-| **Language** | Plain ES Modules JS + Zod | Zero server build step, easy to read and debug every single line in the walkthrough, runtime request validation at every endpoint. | No compile-time TypeScript checks. |
-| **Commentary** | Async, off critical path | Live score updates stay under 50ms even if Gemini is slow or offline. | Ball briefly displays `pending` before commentary patches in. |
-| **Moderation & Q&A** | Hybrid rules + LLM | Sub-ms safety floor and guaranteed grounded numbers with zero dependency on external LLM uptime. | Conservative number checking can occasionally fall back to templates when an LLM paraphrases creatively. |
+- **One Node server (Render/Railway):** simplest way to host persistent WebSockets, the 2.5s simulator, and the frontend on one URL with no Docker/Nginx. Trade-off: single instance until `REDIS_URL` is added.
+- **MongoDB + Mongoose:** matches embedded teams/rosters and ball replay queries cleanly, with unique indexes preventing duplicates. Trade-off: less relational tooling than Postgres.
+- **Plain ES Modules JS + Zod:** no server compile step, easy to read and explain line by line, with runtime validation on request bodies. Trade-off: no static TypeScript checks.
+- **Async commentary:** keeps live score updates fast even when an LLM is slow or rate-limited. Trade-off: a new ball briefly waits for its commentary patch.
+- **Hybrid rules + LLM:** fast baseline safety and guaranteed numeric accuracy. Trade-off: strict number checking can sometimes reject a valid paraphrased reply and use the template instead.

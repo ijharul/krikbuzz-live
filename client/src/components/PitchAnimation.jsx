@@ -288,7 +288,7 @@ const StaticFieldBackdrop = React.memo(function StaticFieldBackdrop() {
         className="fill-[#DAC39C]/55 dark:fill-[#332D26]/70"
       />
 
-      {/* Faint Hawk-Eye length zone ticks (Short / Good / Full / Yorker) */}
+      {/* Pitch length zone markers (good / full / yorker) */}
       <g className="stroke-[#9E845E]/35 dark:stroke-[#5C5345]/60" strokeWidth="1" strokeDasharray="3 3">
         <line x1="340" y1="81" x2="340" y2="112" />
         <line x1="398" y1="81" x2="398" y2="112" />
@@ -329,7 +329,7 @@ const StaticFieldBackdrop = React.memo(function StaticFieldBackdrop() {
   );
 });
 
-// Pure zero-allocation physics sampler writing into `out`.
+// Updates the reusable `out` object in place to avoid allocations inside the animation loop.
 function sampleDeliveryInto(out, kind, runs, pitchX, pitchY, p) {
   const releaseX = 112;
   const releaseY = 44;
@@ -970,14 +970,14 @@ export default function PitchAnimation({
             />
           </g>
 
-          {/* Pooled Hawk-Eye pitch bounce marker + expanding ring */}
+          {/* Pitch bounce spot and ripple */}
           <ellipse ref={bounceDotRef} cx="392" cy="96" rx="5.5" ry="2.4" fill="#16A34A" opacity="0" />
           <ellipse ref={bounceRingRef} cx="392" cy="96" rx="5" ry="2" fill="none" className="stroke-white dark:stroke-[#F5F5F5]" strokeWidth="1.9" opacity="0" />
 
           {/* Pooled bat / stump impact ring */}
           <circle ref={impactRingRef} cx="482" cy="74" r="6" fill="none" stroke="#16A34A" strokeWidth="3" opacity="0" />
 
-          {/* 3 pooled tapered Hawk-Eye ribbon trail paths */}
+          {/* Three layered trail paths (tail, middle, head) */}
           <path ref={trailTailRef} fill="none" stroke="#16A34A" strokeWidth="2.2" opacity="0.22" strokeLinecap="round" strokeLinejoin="round" />
           <path ref={trailMidRef} fill="none" stroke="#16A34A" strokeWidth="3.8" opacity="0.48" strokeLinecap="round" strokeLinejoin="round" />
           <path ref={trailHeadRef} fill="none" stroke="#16A34A" strokeWidth="5.4" opacity="0.78" strokeLinecap="round" strokeLinejoin="round" />
@@ -989,7 +989,7 @@ export default function PitchAnimation({
           </g>
         </svg>
 
-        {/* Centered Google-style delivery result card (GPU transform/opacity, zero React re-renders) */}
+        {/* Result badge updated directly via ref while animating */}
         <div className="pointer-events-none absolute inset-x-0 top-2.5 sm:top-3 flex justify-center px-3">
           <div
             ref={resultCardRef}
