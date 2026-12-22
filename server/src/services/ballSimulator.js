@@ -534,6 +534,12 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
         },
         { new: true }
       );
+    } else if (matchObj.status === 'scheduled') {
+      updatedMatch = await Match.findOneAndUpdate(
+        { matchId: normalizedMatchId },
+        { $set: { status: 'live' } },
+        { new: true }
+      );
     }
 
     const postSnapshot = computeMatchSnapshot(

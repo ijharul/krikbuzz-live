@@ -85,7 +85,7 @@ const DEMO_MATCHES = [
     oversLimit: env.demoOversLimit,
     maxWickets: 10,
     battingFirst: 'A',
-    status: 'live',
+    status: 'scheduled',
     currentCycle: 1,
     currentInnings: 1,
     lastSeq: 0,
@@ -141,6 +141,75 @@ const DEMO_MATCHES = [
         'Mustafizur Rahman',
         'Ravindra Jadeja',
         'Shardul Thakur'
+      ]
+    }
+  },
+  {
+    matchId: 'eng-sa-demo',
+    title: 'ENG vs SA · T6 Series',
+    shortTitle: 'ENG vs SA',
+    format: 'T6',
+    venue: "Lord's Cricket Ground, London",
+    oversLimit: env.demoOversLimit,
+    maxWickets: 10,
+    battingFirst: 'A',
+    status: 'scheduled',
+    currentCycle: 1,
+    currentInnings: 1,
+    lastSeq: 0,
+    simulatorEnabled: false,
+    simulatorPaused: false,
+    ballIntervalMs: env.demoBallIntervalMs,
+    isLooping: false,
+    teamA: {
+      code: 'ENG',
+      name: 'England',
+      color: '#1E40AF',
+      players: [
+        'Jos Buttler',
+        'Phil Salt',
+        'Will Jacks',
+        'Harry Brook',
+        'Liam Livingstone',
+        'Sam Curran',
+        'Moeen Ali',
+        'Jofra Archer',
+        'Adil Rashid',
+        'Mark Wood',
+        'Reece Topley'
+      ],
+      bowlers: [
+        'Jofra Archer',
+        'Mark Wood',
+        'Reece Topley',
+        'Sam Curran',
+        'Adil Rashid',
+        'Moeen Ali'
+      ]
+    },
+    teamB: {
+      code: 'SA',
+      name: 'South Africa',
+      color: '#059669',
+      players: [
+        'Quinton de Kock',
+        'Reeza Hendricks',
+        'Aiden Markram',
+        'Heinrich Klaasen',
+        'David Miller',
+        'Tristan Stubbs',
+        'Marco Jansen',
+        'Keshav Maharaj',
+        'Kagiso Rabada',
+        'Anrich Nortje',
+        'Tabraiz Shamsi'
+      ],
+      bowlers: [
+        'Kagiso Rabada',
+        'Anrich Nortje',
+        'Marco Jansen',
+        'Keshav Maharaj',
+        'Tabraiz Shamsi'
       ]
     }
   }
