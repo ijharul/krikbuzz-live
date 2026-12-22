@@ -16,7 +16,7 @@ Krikbuzz Live runs as **one persistent Node.js + Express server** serving:
 - The WebSocket hub (`/ws`)
 - The continuous demo ball simulator (`demo`, 1 ball every 2.5s)
 
-Keeping everything on one URL means **zero CORS issues**, seamless **same-origin `wss://` WebSocket upgrades**, and straightforward deployment on **Render or Railway** using just `npm install && npm run build` and `npm start`.
+Keeping everything on one URL means **zero CORS issues**, seamless **same-origin `wss://` WebSocket upgrades**, and straightforward deployment on **Render or Railway** using just `npm install --include=dev && npm run build` and `npm start`.
 
 If you want to scale horizontally (G1), setting `REDIS_URL` switches `pubsub.js` from in-memory local broadcast to **Redis pub/sub** so multiple Node instances share live balls and rate limits.
 
@@ -60,8 +60,8 @@ flowchart TD
 | Optional Service | When Enabled | When Off / Unreachable |
 | :--- | :--- | :--- |
 | **Redis** (`REDIS_URL`) | Multi-instance pub/sub + distributed rate limits | In-process pub/sub + in-memory rate limiter |
-| **LLM Key** (`GEMINI_API_KEY` etc.) | Grounded AI commentary, Q&A, innings summary, moderation | Deterministic templates + rule-based moderation |
-| **VAPID Keys** | Wicket Web Push notifications | Disabled cleanly (`/api/push/public-key` returns `enabled: false`) |
+| **LLM Key** (`GEMINI_API_KEY` etc.) | Grounded AI commentary, Q&A, innings summary, moderation (auto-discovers active Gemini Flash models & rotates on `429`/`5xx`) | Deterministic templates + rule-based moderation |
+| **VAPID Keys** | Wicket Web Push notifications (calm copy, 45s per-match cooldown) | Auto-generates dev VAPID keys locally; falls back cleanly to in-tab browser notifications in prod when unset |
 | **Local MongoDB** (dev only) | Persistent MongoDB / Atlas | `USE_IN_MEMORY_MONGO=true` starts an in-memory DB automatically |
 
 ---
@@ -227,7 +227,7 @@ flowchart LR
 
 ## 5. Walkthrough 3 — What Breaks First at 100,000 Fans
 
-On one Node.js server, 50 concurrent WebSocket fans receive every ball in **~43ms** (measured by `npm test` and `npm run test:load`). At **100,000 concurrent fans**, things break in this order:
+On one Node.js server, 50 concurrent WebSocket fans receive every ball in **~20ms locally** (`npm test`: `min=17.3ms, max=19.9ms, spread=2.55ms`) and **50/50 connected** on the live Render Free tier (`0.1 vCPU`, `p50` 43–129ms with 0 drops/duplicates). We also added **epoch-guarded coalesced snapshot caching** (300 simultaneous Atlas queries → ~6), trimmed duplicate `overByOver`/`recentBalls` from WS snapshots (`66.4 KB → 35.1 KB`), and omitted unchanged `innings1` tables from innings-2 `ball` events. At **100,000 concurrent fans**, things break in this order:
 
 | Rank | What Breaks First | Why | How to Fix It |
 | :--- | :--- | :--- | :--- |

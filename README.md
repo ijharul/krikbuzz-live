@@ -18,7 +18,7 @@ Matches every requirement in the Round 2 brief:
 | :--- | :--- | :--- | :--- |
 | **M1** | Auth & roles (`fan` / `admin`) | Complete | `POST /api/auth/signup` (always sets `role: "fan"`), `POST /api/auth/login`, `GET /api/auth/me`, bcrypt password hashing, JWT Bearer auth, server-side `requireAdmin` middleware. |
 | **M2** | Live feed & accurate scorecard | Complete | Every delivery saved with monotonic `seq`; `cricketEngine.js` computes runs, wickets, legal-ball overs (`X.Y`), run rate, extras, batting/bowling tables, and fall of wickets strictly from stored balls. |
-| **M3** | Realtime WS (<1s) & reconnect replay | Complete | `/ws?matchId=<id>&since=<seq>` using `ws` with pre-serialized broadcasts and a race-free `replaying → live` buffer state machine. Verified at **~43ms max** across 50 concurrent clients. |
+| **M3** | Realtime WS (<1s) & reconnect replay | Complete | `/ws?matchId=<id>&since=<seq>` using `ws` with pre-serialized broadcasts, epoch-guarded coalesced snapshot caching, trimmed delta payloads, and a race-free `replaying → live` buffer state machine. Verified at **~20ms max locally** (`spread=2.55ms`) and **50/50 connected** with exact replay on Render. |
 | **M4** | Predictions & live leaderboard | Complete | Predict next over (`0-5`, `6-10`, `11+`); locked once over starts (`409`); unique index blocks double predictions (`409`); scored after over (`10` exact, `3` adjacent, `0` opposite); live leaderboard pushed over WS. |
 | **M5** | Fan chat (realtime + 5/10s + AI mod) | Complete | Real-time match chat, sliding-window rate limit (`5` msgs / `10s` → HTTP `429` + `Retry-After`), hybrid deterministic + LLM moderation blocking abuse with HTTP `422`. |
 | **M6** | Grounded AI commentary & Q&A | Complete | **(a)** One-line commentary per ball generated *async* off the critical path (never blocks live feed); **(b)** `/ask` answers strictly from computed match data, verifies every number, and refuses unanswerable questions. |
@@ -69,7 +69,7 @@ In a second terminal, start the React frontend (`http://localhost:5173`, automat
 npm run dev:client
 ```
 
-Open **http://localhost:5173**. The `demo` match (`IND vs AUS · T6 Live Demo`), `ipl-demo` match, and dev accounts seed automatically!
+Open **http://localhost:5173**. The 3 seeded matches (`demo` auto-simulating live, `ipl-demo` scheduled, `eng-sa-demo` scheduled) and dev accounts seed automatically!
 
 ### Running 2 Node Instances with Redis Pub/Sub (G1 — Plain Node.js)
 
@@ -106,7 +106,7 @@ Check `http://localhost:4001/api/health` and `http://localhost:4002/api/health` 
 | `DEMO_CYCLE_RESET_MS` | `8000` | Pause after match ends before looping a fresh cycle. |
 | `REDIS_URL` | *(empty)* | Optional Redis URL (e.g. Upstash) for G1 pub/sub & distributed rate limiting. |
 | `LLM_PROVIDER` | `auto` | `auto` \| `gemini` \| `groq` \| `openrouter` \| `fallback`. |
-| `GEMINI_API_KEY` / `GEMINI_MODEL` | *(empty)* / `gemini-2.5-flash` | Google AI Studio key & model. |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | *(empty)* / `gemini-2.5-flash` | Google AI Studio key & model (auto-discovers & rotates active Flash models on `404`/`429`/`5xx`). |
 | `GROQ_API_KEY` / `GROQ_MODEL` | *(empty)* / `llama-3.3-70b-versatile` | Optional Groq credentials. |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | *(empty)* / `google/gemini-2.0-flash-001` | Optional OpenRouter credentials. |
 | `VAPID_PUBLIC_KEY` / `PRIVATE_KEY` / `SUBJECT` | *(empty)* | Optional Web Push keys (`npx web-push generate-vapid-keys`). |
@@ -209,4 +209,4 @@ Honest breakdown of where AI helped vs. where plain deterministic code was delib
 | **WebSocket replay** | Helped review buffering order and Mermaid sequence diagram. | Contract test disconnects mid-match, bowls wide + wicket, reconnects with `?since=`, checks zero duplicates/gaps. | **100% deterministic** state machine (`replaying → liveBuffer → live`) with monotonic `seq`. |
 | **Runtime Q&A (`/ask`)** | Gemini/Groq/OpenRouter phrases answers over a verified JSON snapshot. | Pre-LLM refusal gate + post-LLM numeric check + unit tests for out-of-scope refusals. | Falls back to deterministic template answers if no key, timeout, or any unverified number appears. |
 | **Runtime chat moderation** | Secondary LLM check for subtle harassment/toxicity. | Tested HTTP `422` block path and HTTP `429` (`5/10s`) rate limit. | Fast rule-based blocklist runs *first* before calling any LLM. |
-| **Ball commentary & summaries** | Async commentary & 3-highlight innings summary off the critical path. | Verified live WS balls broadcast immediately (~43ms across 50 fans) without waiting on LLM. | Template commentary fallback keeps the feed lively even without an API key. |
+| **Ball commentary & summaries** | Async commentary & 3-highlight innings summary off the critical path. | Verified live WS balls broadcast immediately (~20ms local / 50-client replay PASS on Render) without waiting on LLM. | Template commentary fallback keeps the feed lively even without an API key or during free-tier `429` bursts. |
