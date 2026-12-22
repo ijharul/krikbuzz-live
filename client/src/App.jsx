@@ -1436,8 +1436,6 @@ export default function App() {
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authModalMode}
-        match={match}
-        snapshot={snapshot}
         onClose={() => setAuthModalOpen(false)}
         onLogin={handleLogin}
         onSignup={handleSignup}
