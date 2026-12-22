@@ -1,6 +1,10 @@
 # Krikbuzz Live
 
+**Live Demo:** https://krikbuzz-live-m67k.onrender.com
+
 **Real-time AI cricket match centre** delivering low-latency ball-by-ball WebSocket broadcasts, race-free reconnect replay, grounded AI match Q&A, async commentary, live over predictions, moderated fan chat, and an offline-capable PWA with wicket push alerts.
+
+> *Independent student demo project using a simulated cricket feed — not affiliated with Cricbuzz or ESPNcricinfo.*
 
 Built on **React 18 · Vite · Tailwind CSS · Node.js · Express · `ws` · MongoDB (Mongoose) · optional Redis pub/sub** — runs as one simple Node.js app (no Docker or Nginx needed!).
 
@@ -18,10 +22,10 @@ Matches every requirement in the Round 2 brief:
 | **M4** | Predictions & live leaderboard | Complete | Predict next over (`0-5`, `6-10`, `11+`); locked once over starts (`409`); unique index blocks double predictions (`409`); scored after over (`10` exact, `3` adjacent, `0` opposite); live leaderboard pushed over WS. |
 | **M5** | Fan chat (realtime + 5/10s + AI mod) | Complete | Real-time match chat, sliding-window rate limit (`5` msgs / `10s` → HTTP `429` + `Retry-After`), hybrid deterministic + LLM moderation blocking abuse with HTTP `422`. |
 | **M6** | Grounded AI commentary & Q&A | Complete | **(a)** One-line commentary per ball generated *async* off the critical path (never blocks live feed); **(b)** `/ask` answers strictly from computed match data, verifies every number, and refuses unanswerable questions. |
-| **M7** | Product quality & accessibility | Complete | 3-column desktop workspace (`Matches/Views/Live Metrics` rail + hero stage + `Predict/Chat/Ask` rail) & responsive mobile tabs; Light + Midnight Slate Dark themes; SVG flags, winner celebration confetti & POTM, End-of-Over bands, Manhattan/Worm graphs, Key Moments, H2H matchups, optional Web Audio SFX, Fan Profile popover, Admin Create Match modal, keyboard shortcuts (`1–4`, `T`, `M`), loading/empty/error states, ARIA labels & `aria-live="polite"`. |
+| **M7** | Product quality & accessibility | Complete | 3-column desktop workspace (`Matches/Views/Live Metrics` rail + hero stage + `Predict/Chat/Ask` rail) & responsive mobile tabs; Light + pure-neutral Carbon Dark themes; unified 3-stumps logo/favicon, SVG flags, live bat-and-ball pitch animation (zero React re-renders/frame), clean centered Sign in/Sign up modal, winner celebration confetti & POTM, End-of-Over bands, Manhattan/Worm graphs, Key Moments, H2H matchups, optional Web Audio SFX, Fan Profile popover, Admin Create Match modal, keyboard shortcuts (`1–4`, `T`, `M`), loading/empty/error states, ARIA labels & `aria-live="polite"`. |
 | **G1** | Scale WS across 2 instances (Redis) | Complete | Built-in `pubsub.js` using `ioredis` when `REDIS_URL` is set — run 2 Node servers (`PORT=4001 ENABLE_SIMULATOR=true` and `PORT=4002 ENABLE_SIMULATOR=false`) sharing the same MongoDB & Redis! |
 | **G2** | AI innings summary (3 highlights) | Complete | Generated & persisted when an innings ends, broadcast over WS, and displayed in `InningsSummaryCard`. |
-| **Bonus 1** | Push notifications for wickets | Complete | Web Push via `web-push` + VAPID keys (`/api/push/*`) + Service Worker `push` listener; disables gracefully when keys are unset. |
+| **Bonus 1** | Push notifications for wickets | Complete | Web Push via `web-push` + VAPID keys (`/api/push/*`) + Service Worker `push` listener with a 45s per-match cooldown and calm non-spammy copy; auto-generates dev VAPID keys locally and falls back cleanly to in-tab browser notifications when VAPID env vars are unset. |
 | **Bonus 2** | Offline PWA scorecard | Complete | `manifest.webmanifest`, generated `192×192` & `512×512` icons, `sw.js` caching app shell + latest scorecard API response, plus `localStorage` offline banner fallback. |
 | **Bonus 3** | Voice "Ask the match" | Complete | Web Speech API microphone input (`SpeechRecognition`) with pulsing listening indicator, auto-send toggle, and `speechSynthesis` read-aloud button on AI answers. |
 
@@ -174,7 +178,7 @@ Both **Render** and **Railway** deploy plain Node.js directly:
 1. Push this repo to a **public GitHub repository**.
 2. Create a free **MongoDB Atlas** M0 cluster and copy your `mongodb+srv://...` connection string.
 3. In **Render** (**New → Web Service → Runtime: Node**) or **Railway** (**New Project → Deploy from GitHub**):
-   - **Build Command:** `npm install && npm run build`
+   - **Build Command:** `npm install --include=dev && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/api/health`
 4. Add these **Environment Variables** in the dashboard:

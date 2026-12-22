@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'krikbuzz-static-v1';
+const STATIC_CACHE = 'krikbuzz-static-v2';
 const API_CACHE = 'krikbuzz-api-v1';
 
 const APP_SHELL = [
@@ -126,11 +126,11 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Wicket Push Notifications
+// Wicket Push Notifications (calm copy, no aggressive vibration/renotify spam)
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'WICKET! — Krikbuzz Live',
-    body: 'A wicket just fell! Tap to view the live broadcast.',
+    title: 'Wicket update · Krikbuzz Live',
+    body: 'A wicket fell in your followed match.',
     url: '/',
     tag: 'krikbuzz-wicket'
   };
@@ -138,12 +138,25 @@ self.addEventListener('push', (event) => {
   if (event.data) {
     try {
       const parsed = event.data.json();
+      let safeUrl = '/';
+      if (parsed.url) {
+        try {
+          const resolved = new URL(parsed.url, self.location.origin);
+          if (resolved.origin === self.location.origin) {
+            safeUrl = resolved.pathname + resolved.search;
+          }
+        } catch {
+          safeUrl = '/';
+        }
+      } else if (parsed.matchId) {
+        safeUrl = `/?match=${encodeURIComponent(parsed.matchId)}`;
+      }
       payload = {
         ...payload,
         ...parsed,
         title: parsed.title || payload.title,
         body: parsed.body || parsed.message || payload.body,
-        url: parsed.url || (parsed.matchId ? `/?match=${encodeURIComponent(parsed.matchId)}` : '/')
+        url: safeUrl
       };
     } catch {
       const text = event.data.text();
@@ -157,8 +170,8 @@ self.addEventListener('push', (event) => {
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       tag: payload.tag || 'krikbuzz-wicket',
-      renotify: true,
-      vibrate: [160, 80, 160],
+      renotify: false,
+      requireInteraction: false,
       data: { url: payload.url }
     })
   );

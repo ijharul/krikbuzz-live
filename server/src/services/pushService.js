@@ -85,23 +85,36 @@ export async function removeSubscription(endpoint) {
   return PushSubscription.deleteOne({ endpoint });
 }
 
+const PUSH_COOLDOWN_MS = 45_000;
+const lastPushAt = new Map();
+
 export async function sendWicketPush(match, ball) {
   if (!pushEnabled || !match?.matchId || !ball?.isWicket) {
     return { sent: 0, pruned: 0 };
+  }
+
+  // Throttle repeated wicket notifications on looping demo matches so browsers
+  // never flag rapid alerts as notification spam.
+  const now = Date.now();
+  const prev = lastPushAt.get(match.matchId) || 0;
+  if (now - prev < PUSH_COOLDOWN_MS) {
+    return { sent: 0, pruned: 0, throttled: true };
   }
 
   const subscriptions = await PushSubscription.find({ matchId: match.matchId }).lean();
   if (subscriptions.length === 0) {
     return { sent: 0, pruned: 0 };
   }
+  lastPushAt.set(match.matchId, now);
 
   const dismissed = ball.dismissedPlayer || ball.striker;
   const payload = JSON.stringify({
-    title: `WICKET! ${match.shortTitle}`,
-    body: `${dismissed} ${ball.wicketType || 'out'} off ${ball.bowler} — ${ball.battingTeam} ${ball.teamRuns}/${ball.teamWickets} (${ball.oversText})`,
+    title: `Wicket update · ${match.shortTitle}`,
+    body: `${dismissed} (${ball.wicketType || 'out'}) off ${ball.bowler} — ${ball.battingTeam} ${ball.teamRuns}/${ball.teamWickets} (${ball.oversText})`,
     matchId: match.matchId,
+    url: `/?match=${encodeURIComponent(match.matchId)}`,
     seq: ball.seq,
-    tag: `wicket-${match.matchId}-${ball.seq}`
+    tag: `wicket-${match.matchId}`
   });
 
   const expiredEndpoints = [];

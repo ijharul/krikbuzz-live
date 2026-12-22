@@ -240,8 +240,9 @@ function buildDelivery(outcomeKey, { striker, nonStriker, bowler, bowlingTeam })
   }
 }
 
-export function buildCompactScorecard(snapshot) {
+export function buildCompactScorecard(snapshot, { compactCompletedInnings1 = false } = {}) {
   const cur = snapshot.current;
+  const omitInn1Tables = compactCompletedInnings1 && cur.innings === 2 && snapshot.innings1?.isComplete;
   return {
     matchId: snapshot.matchId,
     status: snapshot.status,
@@ -281,22 +282,35 @@ export function buildCompactScorecard(snapshot) {
     winner: snapshot.winner,
     resultText: snapshot.resultText,
     innings1: snapshot.innings1
-      ? {
-          innings: 1,
-          battingTeam: snapshot.innings1.battingTeam.code,
-          bowlingTeam: snapshot.innings1.bowlingTeam.code,
-          runs: snapshot.innings1.runs,
-          wickets: snapshot.innings1.wickets,
-          legalBalls: snapshot.innings1.legalBalls,
-          overs: snapshot.innings1.overs,
-          runRate: snapshot.innings1.runRate,
-          extras: snapshot.innings1.extras,
-          extrasBreakdown: snapshot.innings1.extrasBreakdown,
-          batting: snapshot.innings1.batting,
-          bowling: snapshot.innings1.bowling,
-          fallOfWickets: snapshot.innings1.fallOfWickets,
-          isComplete: snapshot.innings1.isComplete
-        }
+      ? omitInn1Tables
+        ? {
+            innings: 1,
+            battingTeam: snapshot.innings1.battingTeam.code,
+            bowlingTeam: snapshot.innings1.bowlingTeam.code,
+            runs: snapshot.innings1.runs,
+            wickets: snapshot.innings1.wickets,
+            legalBalls: snapshot.innings1.legalBalls,
+            overs: snapshot.innings1.overs,
+            runRate: snapshot.innings1.runRate,
+            extras: snapshot.innings1.extras,
+            isComplete: snapshot.innings1.isComplete
+          }
+        : {
+            innings: 1,
+            battingTeam: snapshot.innings1.battingTeam.code,
+            bowlingTeam: snapshot.innings1.bowlingTeam.code,
+            runs: snapshot.innings1.runs,
+            wickets: snapshot.innings1.wickets,
+            legalBalls: snapshot.innings1.legalBalls,
+            overs: snapshot.innings1.overs,
+            runRate: snapshot.innings1.runRate,
+            extras: snapshot.innings1.extras,
+            extrasBreakdown: snapshot.innings1.extrasBreakdown,
+            batting: snapshot.innings1.batting,
+            bowling: snapshot.innings1.bowling,
+            fallOfWickets: snapshot.innings1.fallOfWickets,
+            isComplete: snapshot.innings1.isComplete
+          }
       : null,
     innings2: snapshot.innings2
       ? {
@@ -560,7 +574,7 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
       updatedBalls,
       existingSummaries
     );
-    const scorecard = buildCompactScorecard(postSnapshot);
+    const scorecard = buildCompactScorecard(postSnapshot, { compactCompletedInnings1: true });
 
     // Broadcast the ball immediately without awaiting any LLM call
     await publishMatchEvent(normalizedMatchId, {

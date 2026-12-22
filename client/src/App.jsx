@@ -677,8 +677,18 @@ export default function App() {
             setInningsSummaries([]);
           }
           const sc = payload.scorecard;
+          const prevScorecard = latestStateRef.current.scorecard;
+          const prevSnap = latestStateRef.current.snapshot || {};
+          const mergedInn1 = sc?.innings1
+            ? !sc.innings1.batting && (prevScorecard?.innings1?.batting || prevSnap.innings1?.batting)
+              ? { ...(prevScorecard?.innings1 || prevSnap.innings1), ...sc.innings1 }
+              : sc.innings1
+            : sc
+              ? sc.innings1
+              : prevSnap.innings1;
           if (sc) {
-            setScorecard(sc);
+            const mergedSc = mergedInn1 && sc.innings1 ? { ...sc, innings1: mergedInn1 } : sc;
+            setScorecard(mergedSc);
             // Keep SidebarNav match quote cards live without extra fetches
             setMatches((prev) =>
               prev.map((m) =>
@@ -687,7 +697,7 @@ export default function App() {
                       ...m,
                       status: sc.status || m.status,
                       currentInnings: sc.currentInnings || m.currentInnings,
-                      scorecard: sc
+                      scorecard: mergedSc
                     }
                   : m
               )
@@ -707,7 +717,6 @@ export default function App() {
           const currentOverBalls = Array.isArray(sc?.currentOverBalls)
             ? sc.currentOverBalls
             : undefined;
-          const prevSnap = latestStateRef.current.snapshot || {};
           const nextSnap = {
             ...prevSnap,
             currentInnings,
@@ -731,7 +740,7 @@ export default function App() {
             requiredRunRate: sc?.requiredRunRate ?? null,
             currentOverBalls: currentOverBalls ?? prevSnap.currentOverBalls,
             thisOver: currentOverBalls ?? prevSnap.thisOver,
-            innings1: sc ? sc.innings1 : prevSnap.innings1,
+            innings1: mergedInn1,
             innings2: sc ? sc.innings2 : prevSnap.innings2,
             status: sc?.status ?? prevSnap.status,
             winner: sc?.winner ?? null,
@@ -791,7 +800,7 @@ export default function App() {
           if (!payload.replay) {
             if (payload.isWicket) {
               if (soundEnabledRef.current) playCricketSound('wicket');
-              const wicketTitle = `WICKET! ${payload.battingTeam}`;
+              const wicketTitle = `Wicket update · ${payload.battingTeam}`;
               const wicketBody = `${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`;
               pushToast(
                 `Wicket! ${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`,
@@ -1430,7 +1439,7 @@ export default function App() {
 
       {/* Quiet Institutional Footer */}
       <footer className="border-t kb-divider bg-white dark:bg-[#111111] py-4 px-6 text-center text-xs kb-muted">
-        Krikbuzz Live · Real-time cricket scores, commentary &amp; scorecard
+        Krikbuzz Live · Independent demo cricket simulator (not affiliated with Cricbuzz or ESPNcricinfo)
       </footer>
 
       <AuthModal
