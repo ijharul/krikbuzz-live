@@ -1,7 +1,28 @@
 import React, { useId, useMemo, useState } from 'react';
-import { BarChart3 } from 'lucide-react';
-import { computeGraphData, getTeamColor } from '../lib/cricketStats.js';
+import { Award, BarChart3, Flame, Target, Zap } from 'lucide-react';
+import { computeGraphData, computeKeyMoments, getTeamColor } from '../lib/cricketStats.js';
 import TeamFlag from './TeamFlag.jsx';
+
+function shortPlayerName(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return '—';
+  if (clean.length <= 16) return clean;
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}. ${parts[parts.length - 1]}`;
+  }
+  return clean;
+}
+
+function formatWicketLabel(wicketType, bowler) {
+  const raw = String(wicketType || 'out').trim().toLowerCase().replace(/_/g, ' ');
+  const typeText =
+    raw === 'runout' ? 'run out' : raw === 'hitwicket' ? 'hit wicket' : raw;
+  if (!bowler) return typeText;
+  if (typeText === 'bowled') return `b ${bowler}`;
+  if (typeText === 'run out') return `run out · ${bowler}`;
+  return `${typeText} · b ${bowler}`;
+}
 
 function getNiceYMax(value, step = 4, floor = 12) {
   if (value <= floor) return floor;
@@ -107,7 +128,7 @@ function buildSmoothPoints(rawPoints) {
   return { path: cmds.join(' '), lastPt: rawPoints[n - 1] };
 }
 
-export default function MatchGraphs({ balls = [], match = null }) {
+export default function MatchGraphs({ balls = [], match = null, scorecard = null }) {
   const uid = useId().replace(/:/g, '');
   const [hoveredManhattanOver, setHoveredManhattanOver] = useState(null);
   const [hoveredWormOver, setHoveredWormOver] = useState(null);
@@ -115,6 +136,11 @@ export default function MatchGraphs({ balls = [], match = null }) {
   const { inn1, inn2, oversLimit, breakdown } = useMemo(
     () => computeGraphData(balls, match),
     [balls, match]
+  );
+
+  const moments = useMemo(
+    () => computeKeyMoments(balls, match, scorecard),
+    [balls, match, scorecard]
   );
 
   const hasData = Boolean(inn1 || inn2);
@@ -732,7 +758,246 @@ export default function MatchGraphs({ balls = [], match = null }) {
         </svg>
       </section>
 
-      {/* 3. Scoring Breakdown */}
+      {/* 3. Key Moments & Match Leaders */}
+      {moments && (
+        <section
+          aria-label="Key moments and match leaders"
+          className="kb-panel overflow-hidden"
+        >
+          <div className="kb-header-row px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+              Key Moments &amp; Match Leaders
+            </h2>
+            <span className="text-xs kb-muted tabular">
+              {moments.totalWickets} {moments.totalWickets === 1 ? 'wicket' : 'wickets'} ·{' '}
+              {moments.totalBoundaries}{' '}
+              {moments.totalBoundaries === 1 ? 'boundary' : 'boundaries'}
+            </span>
+          </div>
+
+          <div className="p-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* Biggest Over */}
+            <div
+              className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0"
+              title={
+                moments.biggestOver?.bowler
+                  ? `${moments.biggestOver.battingTeam || ''} Over ${moments.biggestOver.over} vs ${moments.biggestOver.bowler}`.trim()
+                  : undefined
+              }
+            >
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
+                <Flame
+                  className="h-3.5 w-3.5 shrink-0 text-[#D97706] dark:text-[#E9C46A]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">Biggest Over</span>
+              </div>
+              {moments.biggestOver ? (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] tabular leading-tight">
+                    {moments.biggestOver.runs} runs
+                    {moments.biggestOver.wickets > 0 && (
+                      <span className="ml-1.5 text-xs font-semibold text-[#DC2626] dark:text-[#F87171]">
+                        · {moments.biggestOver.wickets}W
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] kb-secondary tabular min-w-0">
+                    {moments.biggestOver.battingTeam && (
+                      <TeamFlag
+                        code={moments.biggestOver.battingTeam}
+                        color={getTeamColor(moments.biggestOver.battingTeam, match)}
+                        size="xs"
+                      />
+                    )}
+                    <span className="truncate">
+                      {moments.biggestOver.battingTeam
+                        ? `${moments.biggestOver.battingTeam} · `
+                        : ''}
+                      Ov {moments.biggestOver.over}
+                      {moments.biggestOver.bowler
+                        ? ` (${shortPlayerName(moments.biggestOver.bowler)})`
+                        : ''}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold kb-muted tabular leading-tight">
+                    —
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] kb-muted">No overs yet</div>
+                </>
+              )}
+            </div>
+
+            {/* Top Batter */}
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
+                <Award
+                  className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#5B9BFF]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">Top Batter</span>
+              </div>
+              {moments.topBatter ? (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0052CC] dark:text-[#5B9BFF] tabular leading-tight">
+                    {moments.topBatter.runs ?? 0}({moments.topBatter.balls ?? 0})
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] min-w-0">
+                    {moments.topBatter.team && (
+                      <TeamFlag
+                        code={moments.topBatter.team}
+                        color={getTeamColor(moments.topBatter.team, match)}
+                        size="xs"
+                      />
+                    )}
+                    <span
+                      className="truncate font-medium text-[#0F172A] dark:text-[#EEF2F6]"
+                      title={moments.topBatter.name}
+                    >
+                      {shortPlayerName(moments.topBatter.name)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold kb-muted tabular leading-tight">
+                    —
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] kb-muted">Awaiting scorecard</div>
+                </>
+              )}
+            </div>
+
+            {/* Best Bowler */}
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
+                <Target
+                  className="h-3.5 w-3.5 shrink-0 text-[#0F6E4A] dark:text-[#5FD3A8]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">Best Bowler</span>
+              </div>
+              {moments.topBowler ? (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F6E4A] dark:text-[#5FD3A8] tabular leading-tight">
+                    {moments.topBowler.wickets ?? 0}/{moments.topBowler.runsConceded ?? 0}
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] min-w-0">
+                    {moments.topBowler.team && (
+                      <TeamFlag
+                        code={moments.topBowler.team}
+                        color={getTeamColor(moments.topBowler.team, match)}
+                        size="xs"
+                      />
+                    )}
+                    <span
+                      className="truncate font-medium text-[#0F172A] dark:text-[#EEF2F6]"
+                      title={moments.topBowler.name}
+                    >
+                      {shortPlayerName(moments.topBowler.name)}
+                    </span>
+                    <span className="kb-muted tabular shrink-0">
+                      ({moments.topBowler.overs || '0.0'})
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mt-1.5 text-[18px] font-bold kb-muted tabular leading-tight">
+                    —
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] kb-muted">Awaiting scorecard</div>
+                </>
+              )}
+            </div>
+
+            {/* Boundaries */}
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
+                <Zap
+                  className="h-3.5 w-3.5 shrink-0 text-[#5B4BC4] dark:text-[#A598F2]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">Boundaries</span>
+              </div>
+              <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] tabular leading-tight">
+                {moments.totalBoundaries}
+              </div>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] tabular">
+                <span className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+                  {moments.fourCount}×4
+                </span>
+                <span className="kb-muted" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-semibold text-[#5B4BC4] dark:text-[#A598F2]">
+                  {moments.sixCount}×6
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {moments.wickets.length > 0 && (
+            <div className="border-t kb-divider">
+              <div className="px-5 py-2.5 bg-[#F8FAFC]/70 dark:bg-[#172136]/60 border-b kb-divider flex items-center justify-between gap-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
+                  Wickets Timeline
+                </h3>
+                <span className="text-[11px] kb-muted tabular">
+                  {moments.totalWickets > moments.wickets.length
+                    ? `Latest ${moments.wickets.length} of ${moments.totalWickets}`
+                    : `${moments.totalWickets} fallen`}
+                </span>
+              </div>
+              <ul
+                aria-label="Wickets timeline"
+                className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40]"
+              >
+                {moments.wickets.map((w, idx) => (
+                  <li
+                    key={w.seq ?? `${w.innings}-${w.overLabel}-${idx}`}
+                    className="px-5 py-2.5 flex items-center gap-3 hover:bg-[#F8FAFC] dark:hover:bg-[#172136]/50 transition-colors"
+                  >
+                    <span className="w-8 shrink-0 text-[12px] font-semibold kb-muted tabular">
+                      {w.overLabel}
+                    </span>
+                    <span
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] dark:bg-[#E14A4A] text-white text-[10px] font-bold leading-none"
+                      aria-hidden="true"
+                    >
+                      W
+                    </span>
+                    <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[12.5px] leading-snug">
+                      <span className="sr-only">Wicket:</span>
+                      <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                        {w.batter || 'Batter'}
+                      </span>
+                      <span className="text-[12px] kb-muted">
+                        {formatWicketLabel(w.wicketType, w.bowler)}
+                      </span>
+                    </div>
+                    <div className="shrink-0 flex items-center gap-1.5 text-[12px] font-semibold tabular text-[#0F172A] dark:text-[#EEF2F6]">
+                      {w.team && (
+                        <TeamFlag
+                          code={w.team}
+                          color={getTeamColor(w.team, match)}
+                          size="xs"
+                        />
+                      )}
+                      <span>{w.score}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 4. Scoring Breakdown */}
       <section aria-label="Scoring breakdown" className="kb-panel p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b kb-divider">
           <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">

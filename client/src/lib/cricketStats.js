@@ -443,3 +443,111 @@ export function isOnHatTrick(balls = [], match = null) {
   return null;
 }
 
+// Head-to-head matchup stats strictly from recorded deliveries in this match cycle.
+export function computeBatterVsBowler(balls = [], strikerName, bowlerName, match = null) {
+  if (!strikerName || !bowlerName) return null;
+  const sorted = getCycleBalls(balls, match);
+  let runs = 0;
+  let ballsFaced = 0;
+  let fours = 0;
+  let sixes = 0;
+  let dots = 0;
+  let dismissals = 0;
+
+  for (const b of sorted) {
+    if (b.striker !== strikerName || b.bowler !== bowlerName) continue;
+    if (b.extraType === 'wide') continue;
+    ballsFaced += 1;
+    const bat = Number(b.runsBat || 0);
+    runs += bat;
+    if (bat === 4) fours += 1;
+    else if (bat === 6) sixes += 1;
+    else if (bat === 0 && !b.isWicket) dots += 1;
+    if (b.isWicket && b.dismissedPlayer === strikerName && b.wicketType !== 'runout') {
+      dismissals += 1;
+    }
+  }
+
+  if (ballsFaced === 0) return null;
+  return {
+    striker: strikerName,
+    bowler: bowlerName,
+    runs,
+    balls: ballsFaced,
+    fours,
+    sixes,
+    dots,
+    dismissals,
+    strikeRate: ballsFaced > 0 ? Math.round((runs * 10000) / ballsFaced) / 100 : 0
+  };
+}
+
+// Key moments summary strictly from recorded deliveries & scorecard.
+export function computeKeyMoments(balls = [], match = null, scorecard = null) {
+  const sorted = getCycleBalls(balls, match);
+  if (sorted.length === 0) return null;
+
+  const overMap = computeOverSummaries(sorted, match);
+  let biggestOver = null;
+  for (const ov of overMap.values()) {
+    if (!biggestOver || ov.runs > biggestOver.runs) {
+      biggestOver = ov;
+    }
+  }
+
+  const wickets = sorted
+    .filter((b) => b.isWicket)
+    .map((b) => ({
+      seq: b.seq,
+      innings: b.innings,
+      overLabel: `${Math.max(0, Number(b.over || 1) - 1)}.${Number(b.ballInOver || 0)}`,
+      batter: b.dismissedPlayer || b.striker,
+      bowler: b.bowler,
+      wicketType: b.wicketType || 'out',
+      team: b.battingTeam,
+      score: `${b.teamRuns ?? 0}/${b.teamWickets ?? 0}`
+    }));
+
+  const boundaries = sorted.filter((b) => Number(b.runsBat) === 4 || Number(b.runsBat) === 6);
+  const sixCount = sorted.filter((b) => Number(b.runsBat) === 6).length;
+  const fourCount = sorted.filter((b) => Number(b.runsBat) === 4).length;
+
+  let topBatter = null;
+  let topBowler = null;
+  for (const inn of [scorecard?.innings1, scorecard?.innings2]) {
+    if (!inn) continue;
+    const batTeam = typeof inn.battingTeam === 'object' ? inn.battingTeam?.code : inn.battingTeam;
+    const bowlTeam = typeof inn.bowlingTeam === 'object' ? inn.bowlingTeam?.code : inn.bowlingTeam;
+    if (Array.isArray(inn.batting)) {
+      for (const p of inn.batting) {
+        if (!topBatter || Number(p.runs || 0) > Number(topBatter.runs || 0)) {
+          topBatter = { ...p, team: batTeam };
+        }
+      }
+    }
+    if (Array.isArray(inn.bowling)) {
+      for (const bw of inn.bowling) {
+        const w = Number(bw.wickets || 0);
+        const r = Number(bw.runsConceded || 0);
+        const bestW = Number(topBowler?.wickets || 0);
+        const bestR = Number(topBowler?.runsConceded ?? Infinity);
+        if (!topBowler || w > bestW || (w === bestW && r < bestR)) {
+          topBowler = { ...bw, team: bowlTeam };
+        }
+      }
+    }
+  }
+
+  return {
+    biggestOver,
+    wickets: wickets.slice(-6).reverse(),
+    totalWickets: wickets.length,
+    totalBoundaries: boundaries.length,
+    sixCount,
+    fourCount,
+    topBatter,
+    topBowler
+  };
+}
+
+

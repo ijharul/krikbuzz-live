@@ -169,6 +169,14 @@ export function simulateMatch(id, payload = {}) {
   });
 }
 
+export function createMatch(payload) {
+  return apiRequest('/api/matches', {
+    method: 'POST',
+    auth: true,
+    body: payload
+  });
+}
+
 export function fetchPushPublicKey() {
   return apiRequest('/api/push/public-key');
 }

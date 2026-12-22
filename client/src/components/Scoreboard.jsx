@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, RefreshCw, Share2, Trophy } from 'lucide-react';
 import TeamFlag from './TeamFlag.jsx';
 import {
+  computeBatterVsBowler,
   computeCurrentPartnership,
   computePlayerOfTheMatch,
   computeWinProbability,
@@ -448,6 +449,9 @@ export default function Scoreboard({
       snapshot?.current?.bowler,
     bowlingTable
   );
+
+  const matchup = computeBatterVsBowler(balls, striker?.name, bowler?.name, match);
+  const hasH2H = Boolean(matchup && matchup.balls > 0);
 
   const thisOverBalls =
     scorecard?.current?.currentOverBalls ??
@@ -933,54 +937,98 @@ export default function Scoreboard({
         </div>
 
         {(hasActiveCrease || partnership.balls > 0 || partnership.runs > 0) && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs kb-secondary tabular">
-            {(partnership.balls > 0 || partnership.runs > 0) && (
-              <span className="lg:hidden">
-                P&apos;ship{' '}
-                <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
-                  {partnership.runs}({partnership.balls})
-                </strong>
-                {hasActiveCrease && (
-                  <span className="ml-2 text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </span>
-            )}
-
-            {(striker?.name || nonStriker?.name) && (
-              <span>
-                {striker?.name && (
-                  <span title={`${striker.name} · SR ${formatStrikeRate(striker)}`}>
-                    <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
-                      {shortPlayerName(striker.name)}*
-                    </strong>{' '}
-                    {striker.runs ?? 0}({striker.balls ?? 0})
-                  </span>
-                )}
-                {striker?.name && nonStriker?.name ? ', ' : ''}
-                {nonStriker?.name && (
-                  <span title={`${nonStriker.name} · SR ${formatStrikeRate(nonStriker)}`}>
-                    {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
-                  </span>
-                )}
-              </span>
-            )}
-
-            {bowler?.name && (
-              <>
-                {(striker?.name || nonStriker?.name) && (
-                  <span className="text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-                <span title={`${bowler.name} · Econ ${formatEconomy(bowler)}`}>
-                  <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
-                    {shortPlayerName(bowler.name)}
-                  </span>{' '}
-                  {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-{bowler.wickets ?? 0}
+          <div className="flex flex-col lg:items-end gap-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs kb-secondary tabular">
+              {(partnership.balls > 0 || partnership.runs > 0) && (
+                <span className="lg:hidden">
+                  P&apos;ship{' '}
+                  <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                    {partnership.runs}({partnership.balls})
+                  </strong>
+                  {hasActiveCrease && (
+                    <span className="ml-2 text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
                 </span>
-              </>
+              )}
+
+              {(striker?.name || nonStriker?.name) && (
+                <span>
+                  {striker?.name && (
+                    <span title={`${striker.name} · SR ${formatStrikeRate(striker)}`}>
+                      <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                        {shortPlayerName(striker.name)}*
+                      </strong>{' '}
+                      {striker.runs ?? 0}({striker.balls ?? 0})
+                    </span>
+                  )}
+                  {striker?.name && nonStriker?.name ? ', ' : ''}
+                  {nonStriker?.name && (
+                    <span title={`${nonStriker.name} · SR ${formatStrikeRate(nonStriker)}`}>
+                      {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
+                    </span>
+                  )}
+                </span>
+              )}
+
+              {bowler?.name && (
+                <>
+                  {(striker?.name || nonStriker?.name) && (
+                    <span className="text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <span title={`${bowler.name} · Econ ${formatEconomy(bowler)}`}>
+                    <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
+                      {shortPlayerName(bowler.name)}
+                    </span>{' '}
+                    {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-{bowler.wickets ?? 0}
+                  </span>
+                </>
+              )}
+            </div>
+
+            {hasH2H && (
+              <div
+                className="flex flex-wrap items-center lg:justify-end gap-x-1 text-[11px] leading-snug kb-muted tabular"
+                title={`${shortPlayerName(matchup.striker)} vs ${shortPlayerName(matchup.bowler)} in this match`}
+              >
+                <span className="text-[10px] font-semibold uppercase tracking-[0.06em]">
+                  H2H
+                </span>
+                <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  {matchup.runs}({matchup.balls})
+                </strong>
+                <span>
+                  (SR {Math.round(matchup.strikeRate)}
+                  {matchup.fours > 0 && (
+                    <>
+                      {' · '}
+                      <span className="font-medium text-[#0052CC] dark:text-[#5B9BFF]">
+                        {matchup.fours}×4
+                      </span>
+                    </>
+                  )}
+                  {matchup.sixes > 0 && (
+                    <>
+                      {' · '}
+                      <span className="font-medium text-[#5B4BC4] dark:text-[#A598F2]">
+                        {matchup.sixes}×6
+                      </span>
+                    </>
+                  )}
+                  {matchup.dismissals > 0 && (
+                    <>
+                      {' · '}
+                      <span className="font-semibold text-[#DC2626] dark:text-[#F87171]">
+                        {matchup.dismissals}W
+                      </span>
+                    </>
+                  )}
+                  )
+                </span>
+              </div>
             )}
           </div>
         )}

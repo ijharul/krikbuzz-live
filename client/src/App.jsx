@@ -19,8 +19,10 @@ import FanChat from './components/FanChat.jsx';
 import AskMatch from './components/AskMatch.jsx';
 import AdminBar from './components/AdminBar.jsx';
 import AuthModal from './components/AuthModal.jsx';
+import CreateMatchModal from './components/CreateMatchModal.jsx';
 import {
   askMatch,
+  createMatch,
   fetchBallsSince,
   fetchChat,
   fetchLeaderboard,
@@ -49,6 +51,11 @@ import {
   subscribeToWicketPush,
   unsubscribeFromWicketPush
 } from './lib/pushClient.js';
+import {
+  getSoundPref,
+  playCricketSound,
+  setSoundPref
+} from './lib/soundEngine.js';
 
 const MAX_BALLS = 200;
 const MAX_CHAT = 120;
@@ -227,9 +234,13 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
+  const [createMatchOpen, setCreateMatchOpen] = useState(false);
 
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => getSoundPref());
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
 
   const [mobileTab, setMobileTab] = useState('live');
   const [desktopLeftTab, setDesktopLeftTab] = useState('live');
@@ -268,6 +279,52 @@ export default function App() {
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      setSoundPref(next);
+      return next;
+    });
+  }, []);
+
+  // Global keyboard shortcuts: 1-4 switch views, T toggles theme, M toggles sound
+  useEffect(() => {
+    const viewOrder = ['live', 'scorecard', 'graphs', 'squads'];
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (e.key >= '1' && e.key <= '4') {
+        const nextView = viewOrder[Number(e.key) - 1];
+        if (nextView) {
+          setDesktopLeftTab(nextView);
+          setMobileTab(nextView);
+        }
+        return;
+      }
+      const lower = e.key.toLowerCase();
+      if (lower === 't') {
+        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+      } else if (lower === 'm') {
+        setSoundEnabled((prev) => {
+          const next = !prev;
+          setSoundPref(next);
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const pushToast = useCallback((message, tone = 'info', durationMs = 3800) => {
@@ -720,17 +777,24 @@ export default function App() {
 
           if (!payload.replay) {
             if (payload.isWicket) {
+              if (soundEnabledRef.current) playCricketSound('wicket');
               pushToast(
                 `Wicket! ${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`,
                 'wicket',
                 4200
               );
             } else if (payload.eventTag === 'SIX') {
+              if (soundEnabledRef.current) playCricketSound('six');
               pushToast(
                 `Six! ${payload.striker} off ${payload.bowler}`,
                 'six',
                 2800
               );
+            } else if (payload.eventTag === 'FOUR') {
+              if (soundEnabledRef.current) playCricketSound('four');
+            }
+            if (payload.eventTag === 'MATCH_END' && soundEnabledRef.current) {
+              playCricketSound('win');
             }
           }
           return;
@@ -983,6 +1047,46 @@ export default function App() {
     document.title = `${match.shortTitle || match.title} · Krikbuzz Live`;
   }, [match, scorecard, snapshot]);
 
+  const handleCreateMatch = useCallback(
+    async (payload) => {
+      const res = await createMatch(payload);
+      const created = res?.match;
+      const newId = created?.id || created?.matchId;
+      const listRes = await fetchMatches().catch(() => null);
+      if (Array.isArray(listRes?.matches)) {
+        setMatches(listRes.matches);
+      } else if (created) {
+        setMatches((prev) => [...prev, created]);
+      }
+      setCreateMatchOpen(false);
+      if (newId) {
+        setActiveMatchId(newId);
+        saveLastMatchId(newId);
+        const url = new URL(window.location.href);
+        url.searchParams.set('match', newId);
+        window.history.replaceState({}, '', url.toString());
+      }
+      pushToast(`Created live match: ${created?.shortTitle || payload.shortTitle}`, 'info', 3500);
+      return res;
+    },
+    [pushToast]
+  );
+
+  const userStats = useMemo(() => {
+    if (!user?.id || !Array.isArray(leaderboard)) return null;
+    const entry = leaderboard.find(
+      (row) => String(row?.userId || row?.id) === String(user.id)
+    );
+    return entry || {
+      rank: null,
+      points: 0,
+      exactHits: 0,
+      adjacentHits: 0,
+      totalPredictions: 0,
+      scoredPredictions: 0
+    };
+  }, [user, leaderboard]);
+
   const lastBall = useMemo(() => {
     if (balls.length === 0) return null;
     const candidate = balls[0];
@@ -1015,11 +1119,15 @@ export default function App() {
         replayCount={replayCount}
         isOffline={isOffline}
         user={user}
+        userStats={userStats}
         onOpenAuth={handleOpenAuth}
         onLogout={handleLogout}
+        onOpenCreateMatch={() => setCreateMatchOpen(true)}
         pushEnabled={pushEnabled}
         pushBusy={pushBusy}
         onTogglePush={handleTogglePush}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
         onRefresh={handleManualRefresh}
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -1061,6 +1169,7 @@ export default function App() {
         match={match}
         busy={adminBusy}
         onSimulate={handleSimulate}
+        onOpenCreateMatch={() => setCreateMatchOpen(true)}
       />
 
       {/* 3-Column Saxo × ESPNcricinfo Desktop Workspace */}
@@ -1201,7 +1310,7 @@ export default function App() {
                 desktopLeftTab === 'graphs' ? 'lg:block' : 'lg:hidden'
               }`}
             >
-              <MatchGraphs balls={balls} match={match} />
+              <MatchGraphs balls={balls} match={match} scorecard={scorecard} />
             </div>
 
             {/* Squads & Match Info */}
@@ -1305,6 +1414,12 @@ export default function App() {
         onClose={() => setAuthModalOpen(false)}
         onLogin={handleLogin}
         onSignup={handleSignup}
+      />
+
+      <CreateMatchModal
+        isOpen={createMatchOpen}
+        onClose={() => setCreateMatchOpen(false)}
+        onCreate={handleCreateMatch}
       />
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
