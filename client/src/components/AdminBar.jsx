@@ -40,7 +40,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
       aria-label="Match controls for admin"
       className="w-full bg-[#FFFBEB] dark:bg-[#1E1E1E] border-b border-amber-200 dark:border-[#333333]"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0">
           <SlidersHorizontal
             className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300"

@@ -128,7 +128,7 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#0F2942] dark:bg-[#141414] border-b border-[#0B1F33] dark:border-[#262626]">
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-[50px] flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+      <div className="w-full px-3 sm:px-6 lg:px-8 h-[50px] flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
         {/* Left: Brand Mark + Live Status */}
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 select-none">

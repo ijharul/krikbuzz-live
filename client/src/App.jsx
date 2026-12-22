@@ -999,7 +999,7 @@ export default function App() {
           role="alert"
           className="border-b border-amber-300 dark:border-[#333333] bg-[#FFFBEB] dark:bg-[#1E1E1E] text-[#92400E] dark:text-amber-200"
         >
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
+          <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
               <WifiOff className="h-4 w-4 shrink-0" />
               <span className="truncate">
@@ -1033,7 +1033,7 @@ export default function App() {
 
       {/* Unified Seamless Hero Scoreboard + Tab Bar Band (Zero Box-Soup!) */}
       <div className="w-full bg-white dark:bg-[#161616] border-b border-gray-200 dark:border-[#262626]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <Scoreboard
             match={match}
             scorecard={scorecard}
@@ -1047,7 +1047,7 @@ export default function App() {
 
         {/* Single Horizontal Underline Tab Strip seated flush on hero bottom edge */}
         <div className="border-t border-gray-100 dark:border-[#242424]">
-          <div className="max-w-7xl mx-auto px-2 sm:px-6">
+          <div className="w-full px-2 sm:px-6 lg:px-8">
             {/* Mobile / Tablet Scrollable Tabs */}
             <nav
               role="tablist"
@@ -1153,7 +1153,7 @@ export default function App() {
 
       <main
         id="main-content"
-        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-10"
+        className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 pb-10"
       >
         {/* Explicit Error State */}
         {matchError && !match && !scorecard && (

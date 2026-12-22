@@ -42,7 +42,7 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
       aria-label="Live matches"
       className="w-full bg-[#162333] dark:bg-[#0A0A0A] border-b border-black/20 dark:border-[#242424]"
     >
-      <div className="max-w-7xl mx-auto px-2 sm:px-6 flex items-center overflow-x-auto no-scrollbar divide-x divide-white/10 h-[36px]">
+      <div className="w-full px-2 sm:px-6 lg:px-8 flex items-center overflow-x-auto no-scrollbar divide-x divide-white/10 h-[36px]">
         {matches.map((match) => {
           const id = match.id || match.matchId;
           const isActive = id === activeMatchId;
