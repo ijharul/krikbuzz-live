@@ -762,7 +762,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                         <div className="text-xs font-bold leading-none">{preset.format}</div>
                         <div
                           className={`mt-1 text-[10px] leading-none tabular ${
-                            active ? 'text-white/85' : 'kb-muted'
+                            active ? 'text-white/85 dark:text-[#111111]/75' : 'kb-muted'
                           }`}
                         >
                           {preset.oversLimit} ov

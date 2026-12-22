@@ -80,7 +80,7 @@ export function getBallBadgeStyle(ball) {
   if (ball.eventTag === 'FOUR' || batRuns === 4) {
     return {
       text: '4',
-      cls: 'bg-[#0052CC] text-white dark:bg-[#F5F5F5] dark:text-white'
+      cls: 'bg-[#0052CC] text-white dark:bg-[#F5F5F5] dark:text-[#111111]'
     };
   }
   const total = Number(ball.totalRuns ?? batRuns);
