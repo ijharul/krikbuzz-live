@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Bell,
   BellOff,
+  ChevronDown,
   Loader2,
   LogOut,
   Moon,
@@ -31,68 +32,81 @@ function getStatusConfig(wsStatus, isOffline) {
     return {
       key: 'offline',
       label: 'Offline',
-      dotClass: 'bg-gray-300',
+      dotClass: 'bg-[#94A3B8]',
       pulse: false,
       spin: false,
-      pillClass: 'bg-black/25 text-white/90'
-    };
-  }
-  if (wsStatus === 'live') {
-    return {
-      key: 'live',
-      label: 'Live',
-      dotClass: 'bg-[#FF4D4F]',
-      pulse: true,
-      spin: false,
-      pillClass: 'bg-black/15 text-white'
+      pillClass:
+        'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
     };
   }
   if (wsStatus === 'replaying') {
     return {
       key: 'replaying',
       label: 'Syncing…',
-      dotClass: 'bg-white',
+      dotClass: 'bg-[#0052CC] dark:bg-[#5B9BFF]',
       pulse: false,
       spin: true,
-      pillClass: 'bg-black/20 text-white'
+      pillClass:
+        'bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856]'
     };
   }
   if (wsStatus === 'reconnecting') {
     return {
       key: 'reconnecting',
       label: 'Reconnecting…',
-      dotClass: 'bg-[#FBBF24]',
+      dotClass: 'bg-[#D97706] dark:bg-[#E9C46A]',
       pulse: true,
       spin: false,
-      pillClass: 'bg-black/20 text-amber-50'
+      pillClass:
+        'bg-[#FFFBEB] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#E9C46A] dark:border-[#4A3F25]'
     };
   }
   return {
     key: 'connecting',
-    label: 'Connecting…',
-    dotClass: 'bg-white/75',
+    label: 'Syncing…',
+    dotClass: 'bg-[#64748B] dark:bg-[#8E9FB8]',
     pulse: true,
     spin: false,
-    pillClass: 'bg-black/15 text-white/90'
+    pillClass:
+      'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
   };
 }
 
 function BrandMark() {
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    <span
+      className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-md bg-[#0B1B32] dark:bg-[#1D63FF]"
       aria-hidden="true"
-      className="shrink-0"
     >
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="#E11D48" />
-      <path d="M8 7.5V16.5M12 7.5V16.5M16 7.5V16.5" stroke="white" strokeWidth="1.9" strokeLinecap="round" />
-      <path d="M7.2 7.5H16.8" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M4.5 3.75V12.5M8 3.75V12.5M11.5 3.75V12.5"
+          stroke="white"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M3.75 3.75H7.15M8.85 3.75H12.25"
+          stroke="white"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
   );
+}
+
+function getMatchShortLabel(match) {
+  if (match?.shortTitle) return match.shortTitle;
+  const a = match?.teamA?.code || 'TMA';
+  const b = match?.teamB?.code || 'TMB';
+  return `${a} vs ${b}`;
 }
 
 export default function Header({
@@ -113,11 +127,6 @@ export default function Header({
   theme = 'light',
   onToggleTheme
 }) {
-  // Keep signature compatible with match-aware callers (switcher lives in MatchStrip).
-  void matches;
-  void activeMatchId;
-  void onSelectMatch;
-
   const status = getStatusConfig(wsStatus, isOffline);
   const showReplayPill = replayCount > 0 && wsStatus === 'live' && !isOffline;
   const showConnectionBadge = isOffline || wsStatus !== 'live';
@@ -127,44 +136,58 @@ export default function Header({
     seqNumber > 0 ? `Stream seq #${seqNumber}` : `Connection status: ${status.label}`;
   const isDark = theme === 'dark';
 
+  const ghostBtn =
+    'relative flex h-8 w-8 items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors disabled:opacity-50 disabled:cursor-wait';
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0F2942] dark:bg-[#141414] border-b border-[#0B1F33] dark:border-[#262626]">
-      <div className="w-full px-3 sm:px-6 lg:px-8 h-[52px] flex items-center justify-between gap-3 min-w-0">
-        {/* Left: Brand Mark + Clean Inline Match Switcher (no duplicate MatchStrip bar!) */}
-        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+    <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#0C1220] border-b border-[#E2E8F0] dark:border-[#1E2A40]">
+      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 h-14 flex items-center justify-between gap-3 min-w-0">
+        {/* Left: Brand Mark + Desktop Breadcrumb + Mobile Match Selector + Non-live Sync Status */}
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-2 shrink-0 select-none">
             <BrandMark />
-            <span className="text-[17px] sm:text-[18px] font-bold tracking-tight text-white leading-none">
+            <span className="text-[17px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none">
               Krikbuzz
             </span>
           </div>
 
+          <div className="hidden lg:flex items-center gap-3 shrink-0" aria-hidden="true">
+            <span className="h-4 w-px bg-[#E2E8F0] dark:bg-[#233048]" />
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#8E9FB8] tracking-tight">
+              Live Match Centre
+            </span>
+          </div>
+
+          {/* Mobile compact match switcher (replaces extra ticker bar) */}
           {Array.isArray(matches) && matches.length > 0 && (
-            <nav aria-label="Matches" className="hidden md:flex items-center gap-1 min-w-0">
-              {matches.map((m) => {
-                const id = m.id || m.matchId;
-                const active = id === activeMatchId;
-                const label = m.shortTitle || `${m.teamA?.code || 'A'} vs ${m.teamB?.code || 'B'}`;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onSelectMatch?.(id)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
-                      active
-                        ? 'bg-white/15 text-white'
-                        : 'text-white/65 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </nav>
+            <div className="relative lg:hidden min-w-0 max-w-[148px] sm:max-w-[190px]">
+              <select
+                aria-label="Select match"
+                value={activeMatchId || ''}
+                onChange={(e) => onSelectMatch?.(e.target.value)}
+                className="w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#131C2E] pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#334566] transition-colors"
+              >
+                {matches.map((m) => {
+                  const id = m.id || m.matchId;
+                  return (
+                    <option
+                      key={id}
+                      value={id}
+                      className="bg-white dark:bg-[#131C2E] text-[#0F172A] dark:text-[#EEF2F6]"
+                    >
+                      {getMatchShortLabel(m)}
+                    </option>
+                  );
+                })}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#8E9FB8]"
+                aria-hidden="true"
+              />
+            </div>
           )}
 
-          {/* Only show status badge in header when syncing / offline / reconnecting (single LIVE badge stays on scoreboard!) */}
+          {/* Connection status badge ONLY when not normal 'live', or brief post-reconnect replay chip */}
           {(showConnectionBadge || showReplayPill) && (
             <div className="flex items-center gap-2 min-w-0">
               {showConnectionBadge && (
@@ -175,18 +198,30 @@ export default function Header({
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0 ${status.pillClass}`}
                 >
                   {status.spin ? (
-                    <Loader2 className="h-3 w-3 animate-spin text-white shrink-0" aria-hidden="true" />
+                    <Loader2 className="h-3 w-3 animate-spin shrink-0" aria-hidden="true" />
                   ) : (
-                    <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} aria-hidden="true" />
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${status.dotClass} ${
+                        status.pulse ? 'animate-pulse' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
                   )}
-                  <span>{status.label}</span>
+                  <span className="hidden sm:inline">{status.label}</span>
+                  <span className="sm:hidden sr-only">{status.label}</span>
                 </span>
               )}
 
               {showReplayPill && (
                 <span
-                  className="hidden sm:inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium tabular text-white whitespace-nowrap animate-toast-in"
-                  title={`Synced ${replayCount} missed deliveries after reconnect`}
+                  role="status"
+                  aria-live="polite"
+                  className="hidden sm:inline-flex items-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856] px-2.5 py-0.5 text-[11px] font-semibold tabular whitespace-nowrap animate-toast-in"
+                  title={
+                    seqNumber > 0
+                      ? `Synced ${replayCount} missed deliveries · Stream seq #${seqNumber}`
+                      : `Synced ${replayCount} missed deliveries after reconnect`
+                  }
                 >
                   Synced +{replayCount}
                 </span>
@@ -196,14 +231,14 @@ export default function Header({
         </div>
 
         {/* Right: Utility Icons & Auth */}
-        <nav aria-label="Header actions" className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+        <nav aria-label="Header actions" className="flex items-center gap-1 shrink-0">
           {onRefresh && (
             <button
               type="button"
               onClick={onRefresh}
               aria-label="Refresh match"
               title="Refresh match"
-              className="hidden sm:flex h-8 w-8 items-center justify-center rounded-md text-white/90 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-white"
+              className={`hidden sm:flex ${ghostBtn}`}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -217,10 +252,10 @@ export default function Header({
               aria-pressed={pushEnabled}
               aria-label={pushEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
               title={pushEnabled ? 'Wicket alerts on' : 'Enable wicket alerts'}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:outline-white disabled:opacity-60 disabled:cursor-wait ${
+              className={`${ghostBtn} ${
                 pushEnabled
-                  ? 'bg-white/20 text-white hover:bg-white/25'
-                  : 'text-white/90 hover:text-white hover:bg-white/15'
+                  ? 'bg-[#EFF4FC] text-[#0052CC] hover:bg-[#E1ECFC] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:hover:bg-[#22304A]'
+                  : ''
               }`}
             >
               {pushBusy ? (
@@ -229,7 +264,7 @@ export default function Header({
                 <>
                   <Bell className="h-4 w-4" aria-hidden="true" />
                   <span
-                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#FBBF24]"
+                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF]"
                     aria-hidden="true"
                   />
                 </>
@@ -245,7 +280,7 @@ export default function Header({
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               title={isDark ? 'Light mode' : 'Dark mode'}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-white/90 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-white"
+              className={ghostBtn}
             >
               {isDark ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
@@ -255,23 +290,26 @@ export default function Header({
             </button>
           )}
 
-          <span className="hidden sm:inline-block h-4 w-px bg-white/25 mx-1 shrink-0" aria-hidden="true" />
+          <span
+            className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0] dark:bg-[#233048] mx-1.5 shrink-0"
+            aria-hidden="true"
+          />
 
           {user ? (
             <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold text-white shrink-0"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856] text-[11px] font-bold shrink-0"
                   aria-hidden="true"
                 >
                   {getInitials(user.name, user.email)}
                 </span>
                 <div className="hidden sm:flex items-baseline gap-1.5 leading-none">
-                  <span className="text-xs font-semibold text-white max-w-[96px] truncate">
+                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6] max-w-[96px] truncate">
                     {getFirstName(user.name, user.email)}
                   </span>
                   {isAdmin && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#E9C46A]">
                       Admin
                     </span>
                   )}
@@ -282,17 +320,16 @@ export default function Header({
                 onClick={onLogout}
                 aria-label="Sign out"
                 title="Sign out"
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-white whitespace-nowrap"
+                className={ghostBtn}
               >
-                <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden md:inline">Sign out</span>
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => onOpenAuth?.('login')}
-              className="inline-flex items-center rounded-full border border-white/75 px-3 py-1 text-xs font-semibold text-white hover:bg-white/15 transition-colors focus-visible:outline-white whitespace-nowrap"
+              className="kb-btn-primary inline-flex items-center rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap"
             >
               Sign in
             </button>

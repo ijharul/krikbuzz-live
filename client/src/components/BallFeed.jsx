@@ -66,54 +66,54 @@ function getEventKeyword(ball) {
   if (isSixBall(ball)) {
     return {
       text: 'SIX',
-      cls: 'font-bold text-[#6D28D9] dark:text-[#D4D4D4]'
+      cls: 'font-bold text-[#5B4BC4] dark:text-[#A598F2]'
     };
   }
   if (isFourBall(ball)) {
     return {
       text: 'FOUR',
-      cls: 'font-bold text-[#1D4ED8] dark:text-white'
+      cls: 'font-bold text-[#0052CC] dark:text-[#5B9BFF]'
     };
   }
   if (ball?.extraType === 'wide') {
     const runs = Number(ball.extras || 1);
     return {
       text: runs > 1 ? `Wide +${runs - 1}` : 'Wide',
-      cls: 'font-semibold text-[#92400E] dark:text-[#E5E5E5]'
+      cls: 'font-semibold text-[#92400E] dark:text-[#E9C46A]'
     };
   }
   if (ball?.extraType === 'noball') {
     const bat = Number(ball.runsBat || 0);
     return {
       text: bat > 0 ? `No ball +${bat}` : 'No ball',
-      cls: 'font-semibold text-[#92400E] dark:text-[#E5E5E5]'
+      cls: 'font-semibold text-[#92400E] dark:text-[#E9C46A]'
     };
   }
   if (ball?.label) {
     return {
       text: ball.label,
-      cls: 'font-medium text-gray-900 dark:text-gray-100'
+      cls: 'font-medium text-[#0F172A] dark:text-[#EEF2F6]'
     };
   }
   const total = Number(ball?.totalRuns ?? 0);
   return {
     text: total === 0 ? 'no run' : total === 1 ? '1 run' : `${total} runs`,
-    cls: 'font-medium text-gray-900 dark:text-gray-100'
+    cls: 'font-medium text-[#0F172A] dark:text-[#EEF2F6]'
   };
 }
 
 function FeedSkeleton() {
   return (
-    <div className="divide-y divide-gray-100 dark:divide-[#262C34]" aria-hidden="true">
+    <div className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40]" aria-hidden="true">
       {[0, 1, 2, 3, 4].map((idx) => (
-        <div key={idx} className="px-4 py-3.5 flex items-start gap-3">
-          <div className="w-14 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
-            <div className="h-3 w-8 rounded skeleton-shimmer" />
-            <div className="h-6 w-6 rounded-full skeleton-shimmer" />
+        <div key={idx} className="px-5 py-4 flex items-start gap-4">
+          <div className="w-12 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
+            <div className="h-3 w-7 rounded skeleton-shimmer" />
+            <div className="h-[26px] w-[26px] rounded-full skeleton-shimmer" />
           </div>
-          <div className="flex-1 space-y-2 pt-0.5">
-            <div className="h-3.5 w-3/4 rounded skeleton-shimmer" />
-            <div className="h-3.5 w-full rounded skeleton-shimmer" />
+          <div className="flex-1 space-y-2.5 pt-0.5">
+            <div className="h-3.5 w-3/5 rounded skeleton-shimmer" />
+            <div className="h-3.5 w-11/12 rounded skeleton-shimmer" />
           </div>
         </div>
       ))}
@@ -121,25 +121,26 @@ function FeedSkeleton() {
   );
 }
 
-function OverSummaryStrip({ summary }) {
+function OverSummaryBand({ summary }) {
   const runsText = summary.runs === 1 ? '1 run' : `${summary.runs} runs`;
   const teamLabel = summary.battingTeam ? `${summary.battingTeam} ` : '';
   const rrText = Number(summary.runRate || 0).toFixed(2);
-  const wicketsText = summary.wickets > 0 ? ` · ${summary.wickets} wkt${summary.wickets > 1 ? 's' : ''}` : '';
+  const wicketsText =
+    summary.wickets > 0 ? ` (${summary.wickets} wkt${summary.wickets > 1 ? 's' : ''})` : '';
 
   return (
     <div
-      className="cb-over-summary px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
-      aria-label={`End of over ${summary.over}: ${runsText}, ${teamLabel}${summary.totalTeamRuns} for ${summary.totalTeamWickets}`}
+      className="kb-over-band px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+      aria-label={`End of over ${summary.over}: ${runsText}${wicketsText}, ${teamLabel}${summary.totalTeamRuns} for ${summary.totalTeamWickets}, run rate ${rrText}`}
     >
-      <div className="text-xs sm:text-[13px] text-[#1E3A8A] dark:text-[#D4D4D4] leading-snug">
-        <span className="font-bold text-[#1E3A8A] dark:text-[#E5E5E5] tabular">
+      <div className="text-[13px] leading-snug text-[#1E3A5F] dark:text-[#C5D6EE]">
+        <span className="font-bold text-[#0B2D66] dark:text-[#EEF2F6] tabular">
           End of Over {summary.over}
         </span>
-        <span className="mx-1.5 text-[#2563EB]/60 dark:text-[#E5E5E5]/40" aria-hidden="true">
+        <span className="mx-2 text-[#0052CC]/35 dark:text-[#5B9BFF]/40" aria-hidden="true">
           ·
         </span>
-        <span className="font-semibold tabular text-gray-800 dark:text-gray-100">
+        <span className="font-semibold tabular text-[#0F172A] dark:text-[#EEF2F6]">
           {runsText}
         </span>
         {wicketsText ? (
@@ -147,19 +148,19 @@ function OverSummaryStrip({ summary }) {
             {wicketsText}
           </span>
         ) : null}
-        <span className="mx-1.5 text-[#2563EB]/60 dark:text-[#E5E5E5]/40" aria-hidden="true">
+        <span className="mx-2 text-[#0052CC]/35 dark:text-[#5B9BFF]/40" aria-hidden="true">
           ·
         </span>
-        <span className="font-bold tabular text-gray-900 dark:text-white">
+        <span className="font-bold tabular text-[#0F172A] dark:text-[#EEF2F6]">
           {teamLabel}
           {summary.totalTeamRuns}/{summary.totalTeamWickets}
         </span>{' '}
-        <span className="text-[11px] sm:text-xs font-medium tabular text-gray-600 dark:text-gray-300">
-          (RR: {rrText})
+        <span className="text-xs font-medium tabular kb-secondary">
+          (RR {rrText})
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         <div className="flex items-center gap-1" aria-label={`Over ${summary.over} deliveries`}>
           {summary.balls.map((overBall, idx) => {
             const badge = getBallBadgeStyle(overBall);
@@ -168,8 +169,8 @@ function OverSummaryStrip({ summary }) {
               <span
                 key={getBallIdentity(overBall, idx)}
                 title={`${formatOverLabel(overBall)} · ${overBall.label || badge.text}`}
-                className={`h-5 inline-flex items-center justify-center rounded-full font-bold tabular leading-none ${
-                  isWideText ? 'px-1.5 text-[9px]' : 'w-5 text-[10px]'
+                className={`h-[22px] inline-flex items-center justify-center rounded-full font-bold tabular leading-none ${
+                  isWideText ? 'px-1.5 min-w-[22px] text-[9px]' : 'w-[22px] text-[10px]'
                 } ${badge.cls}`}
               >
                 {badge.text}
@@ -178,7 +179,7 @@ function OverSummaryStrip({ summary }) {
           })}
         </div>
         {summary.bowler && (
-          <span className="text-xs font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
+          <span className="text-xs font-semibold text-[#334155] dark:text-[#C5D0DF] whitespace-nowrap">
             {summary.bowler}
           </span>
         )}
@@ -264,7 +265,7 @@ export default function BallFeed({
   return (
     <section
       aria-label="Ball-by-ball commentary"
-      className="cb-card overflow-hidden"
+      className="kb-panel overflow-hidden"
     >
       {/* Polite screen-reader live announcement for newest delivery */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -273,16 +274,16 @@ export default function BallFeed({
           : ''}
       </div>
 
-      {/* Top Header & Filter Tabs */}
-      <div className="cb-section-bar px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="py-2.5 text-sm font-bold text-gray-900 dark:text-gray-100">
+      {/* Top Header & Segmented Filter Tabs */}
+      <div className="kb-header-row px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
           Commentary
         </h2>
 
         <div
           role="tablist"
           aria-label="Filter commentary deliveries"
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"
+          className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#EEF2F6]/80 dark:bg-[#0F1729] p-0.5 overflow-x-auto no-scrollbar max-w-full"
         >
           {FILTERS.map((item, idx) => {
             const active = filter === item.id;
@@ -301,16 +302,18 @@ export default function BallFeed({
                 tabIndex={active ? 0 : -1}
                 onClick={() => onFilterChange?.(item.id)}
                 onKeyDown={(e) => handleFilterKeyDown(e, idx)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   active
-                    ? 'border-[#2563EB] text-[#1D4ED8] dark:text-white'
-                    : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                    ? 'bg-white dark:bg-[#1E2B44] text-[#0052CC] dark:text-[#5B9BFF] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none'
+                    : 'text-[#475569] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
-                  className={`tabular text-[11px] ${
-                    active ? 'text-[#1D4ED8]/80 dark:text-white/80' : 'text-gray-400 dark:text-gray-500'
+                  className={`tabular text-[11px] font-semibold ${
+                    active
+                      ? 'text-[#0052CC]/75 dark:text-[#5B9BFF]/80'
+                      : 'text-[#64748B] dark:text-[#6E82A0]'
                   }`}
                 >
                   {count}
@@ -330,30 +333,30 @@ export default function BallFeed({
         {loading && orderedBalls.length === 0 ? (
           <FeedSkeleton />
         ) : orderedBalls.length === 0 ? (
-          <div className="px-4 py-12 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#222222] text-gray-400 dark:text-gray-500">
+          <div className="px-5 py-14 text-center">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1A253B] kb-muted">
               <Inbox className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
               No deliveries yet
             </h3>
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
+            <p className="mt-1 text-[13px] kb-muted max-w-xs mx-auto leading-relaxed">
               Ball-by-ball commentary will appear here as soon as the first delivery is bowled.
             </p>
           </div>
         ) : filteredBalls.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          <div className="px-5 py-12 text-center">
+            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
               No {filter} recorded yet
             </p>
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-[13px] kb-muted tabular">
               Showing 0 of {orderedBalls.length} deliveries.
             </p>
             {onFilterChange && (
               <button
                 type="button"
                 onClick={() => onFilterChange('all')}
-                className="mt-3 inline-flex items-center rounded-md border border-gray-300 dark:border-[#383838] bg-white dark:bg-[#222222] px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-white hover:bg-gray-50 dark:hover:bg-[#2A2A2A] transition-colors"
+                className="mt-4 inline-flex items-center rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-white dark:bg-[#1A253B] px-3.5 py-2 text-xs font-semibold text-[#0052CC] dark:text-[#5B9BFF] hover:bg-[#F8FAFC] dark:hover:bg-[#22304C] transition-colors"
               >
                 Show all deliveries
               </button>
@@ -367,6 +370,8 @@ export default function BallFeed({
               const keyword = getEventKeyword(ball);
               const isWideText = badge.text.length > 2;
               const isLatest = index === 0 && ball.seq === orderedBalls[0]?.seq;
+              const isWicket = isWicketBall(ball);
+              const commentaryText = typeof ball.commentary === 'string' ? ball.commentary.trim() : '';
               const completedSummary =
                 filter === 'all'
                   ? overEndSummaryByBall.get(ball) ||
@@ -380,19 +385,25 @@ export default function BallFeed({
               return (
                 <li
                   key={ballKey}
-                  className={isLatest ? 'animate-row-in' : ''}
+                  className={`group ${isLatest ? 'animate-row-in' : ''}`}
                 >
-                  {completedSummary && <OverSummaryStrip summary={completedSummary} />}
+                  {completedSummary && <OverSummaryBand summary={completedSummary} />}
 
-                  <div className="px-4 py-3.5 border-b border-gray-100 dark:border-[#262626] flex items-start gap-3 hover:bg-gray-50/70 dark:hover:bg-[#242424] transition-colors">
-                    {/* Left Column: Over.Ball & 24px Flat Pill */}
-                    <div className="w-14 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
-                      <span className="text-xs font-bold tabular text-gray-800 dark:text-gray-200 leading-none">
+                  <div
+                    className={`px-5 py-4 border-b border-[#EEF1F5] dark:border-[#1E2A40] group-last:border-b-0 flex items-start gap-4 transition-colors ${
+                      isWicket
+                        ? 'bg-[#FEF2F2]/45 dark:bg-[#24161C]/45 hover:bg-[#FEF2F2]/75 dark:hover:bg-[#2B1B22]/55'
+                        : 'hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70'
+                    }`}
+                  >
+                    {/* Left Column: Over.Ball & 26px Circular Flat Pill */}
+                    <div className="w-12 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
+                      <span className="text-[12px] font-bold tabular text-[#0F172A] dark:text-[#EEF2F6] leading-none">
                         {overLabel}
                       </span>
                       <span
-                        className={`h-6 inline-flex items-center justify-center rounded-full font-bold tabular leading-none ${
-                          isWideText ? 'px-1.5 text-[9px] min-w-[24px]' : 'w-6 text-[11px]'
+                        className={`h-[26px] inline-flex items-center justify-center rounded-full font-bold tabular leading-none ${
+                          isWideText ? 'px-1.5 min-w-[26px] text-[9.5px]' : 'w-[26px] text-[11px]'
                         } ${badge.cls}`}
                         aria-label={`Outcome ${ball.label || badge.text}`}
                       >
@@ -400,24 +411,24 @@ export default function BallFeed({
                       </span>
                     </div>
 
-                    {/* Right Column: Lead + Semantic Keyword + Commentary */}
-                    <div className="flex-1 min-w-0 text-[13px] sm:text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                    {/* Right Column: Editorial Lead + Typographic Outcome + Commentary */}
+                    <div className="flex-1 min-w-0 text-[14px] leading-relaxed text-[#475569] dark:text-[#C5D0DF]">
                       <p>
-                        <span className="font-semibold text-gray-900 dark:text-gray-100">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
                           {ball.bowler} to {ball.striker},
                         </span>{' '}
                         <span className={keyword.cls}>{keyword.text}</span>
-                        {ball.commentary ? (
-                          <span className="text-gray-700 dark:text-gray-300">
+                        {commentaryText ? (
+                          <span>
                             {', '}
-                            {ball.commentary}
+                            {commentaryText}
                           </span>
                         ) : null}
                       </p>
 
-                      {!ball.commentary && ball.commentaryStatus === 'pending' && (
+                      {!commentaryText && ball.commentaryStatus === 'pending' && (
                         <div
-                          className="mt-1.5 h-3 w-2/3 max-w-sm rounded skeleton-shimmer"
+                          className="mt-2 h-3.5 w-3/5 max-w-sm rounded skeleton-shimmer"
                           aria-label="Commentary pending"
                         />
                       )}

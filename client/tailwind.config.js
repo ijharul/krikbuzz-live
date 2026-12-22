@@ -5,18 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        turf: {
-          DEFAULT: '#2563EB',
-          dark: '#1D4ED8',
-          deep: '#1E3A8A',
-          soft: '#EFF6FF'
-        },
-        canvas: '#F4F6F9',
-        charcoal: {
-          bg: '#0F0F0F',
-          surface: '#181818',
-          muted: '#222222',
-          border: '#2A2A2A'
+        saxo: {
+          navy: '#0B1B32',
+          accent: '#0052CC',
+          accentHover: '#003E99',
+          accentDark: '#5B9BFF',
+          canvas: '#F5F7FA',
+          darkCanvas: '#0C1220',
+          darkSurface: '#131C2E',
+          darkElevated: '#1A253B',
+          darkBorder: '#233048'
         }
       },
       fontFamily: {
@@ -27,12 +25,12 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(-4px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
         },
-        'score-tick': {
-          '0%': { backgroundColor: 'rgba(37, 99, 235, 0.16)' },
+        'cell-flash': {
+          '0%': { backgroundColor: 'rgba(0, 82, 204, 0.14)' },
           '100%': { backgroundColor: 'transparent' }
         },
         'toast-in': {
-          '0%': { opacity: '0', transform: 'translateY(-6px)' },
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
         },
         shimmer: {
@@ -41,9 +39,9 @@ export default {
         }
       },
       animation: {
-        'row-in': 'row-in 0.22s ease-out',
-        'score-tick': 'score-tick 0.9s ease-out',
-        'toast-in': 'toast-in 0.18s ease-out',
+        'row-in': 'row-in 0.2s ease-out',
+        'cell-flash': 'cell-flash 0.65s ease-out',
+        'toast-in': 'toast-in 0.2s ease-out',
         shimmer: 'shimmer 1.6s linear infinite'
       }
     }

@@ -105,19 +105,19 @@ function getStatusDisplay(status) {
     case 'innings_break':
       return {
         label: 'INNINGS BREAK',
-        cls: 'text-[#B45309] dark:text-[#D4D4D4]',
+        cls: 'text-[#B45309] dark:text-[#E9C46A]',
         dot: false
       };
     case 'completed':
       return {
         label: 'COMPLETED',
-        cls: 'text-[#1D4ED8] dark:text-white',
+        cls: 'text-[#0052CC] dark:text-[#5B9BFF]',
         dot: false
       };
     default:
       return {
-        label: 'SCHEDULED',
-        cls: 'text-gray-500 dark:text-gray-400',
+        label: 'IDLE',
+        cls: 'text-[#64748B] dark:text-[#8E9FB8]',
         dot: false
       };
   }
@@ -135,43 +135,49 @@ function hasInningsStarted(inn) {
 
 function ScoreboardSkeleton() {
   return (
-    <section aria-label="Loading scoreboard" className="cb-card overflow-hidden">
-      <div className="cb-section-bar px-4 py-2.5 flex items-center justify-between gap-3">
-        <div className="h-3.5 w-56 rounded skeleton-shimmer" />
-        <div className="h-3.5 w-16 rounded skeleton-shimmer" />
+    <section
+      aria-label="Loading scoreboard"
+      className="kb-panel overflow-hidden p-5 sm:p-6"
+    >
+      <div className="flex items-center justify-between gap-3 mb-5 min-h-[24px]">
+        <div className="h-3.5 w-48 rounded skeleton-shimmer" />
+        <div className="h-5 w-20 rounded-md skeleton-shimmer" />
       </div>
-      <div className="px-4 py-4 space-y-4">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="h-7 w-9 rounded skeleton-shimmer" />
-              <div className="h-5 w-32 rounded skeleton-shimmer" />
-            </div>
-            <div className="h-6 w-28 rounded skeleton-shimmer" />
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-md skeleton-shimmer shrink-0" />
+            <div className="h-4 w-28 sm:w-36 rounded skeleton-shimmer" />
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="h-7 w-9 rounded skeleton-shimmer" />
-              <div className="h-5 w-28 rounded skeleton-shimmer" />
-            </div>
-            <div className="h-6 w-24 rounded skeleton-shimmer" />
-          </div>
+          <div className="h-8 w-28 rounded skeleton-shimmer" />
         </div>
-        <div className="h-4 w-72 max-w-full rounded skeleton-shimmer" />
-        <div className="space-y-1.5 pt-1">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-md skeleton-shimmer shrink-0" />
+            <div className="h-4 w-24 sm:w-32 rounded skeleton-shimmer" />
+          </div>
+          <div className="h-6 w-24 rounded skeleton-shimmer" />
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="h-4 w-64 max-w-full rounded skeleton-shimmer" />
+        <div className="w-full md:w-[220px] space-y-1.5">
           <div className="flex justify-between">
-            <div className="h-3 w-20 rounded skeleton-shimmer" />
-            <div className="h-3 w-24 rounded skeleton-shimmer" />
+            <div className="h-3 w-14 rounded skeleton-shimmer" />
+            <div className="h-3 w-14 rounded skeleton-shimmer" />
           </div>
           <div className="h-1.5 w-full rounded-full skeleton-shimmer" />
         </div>
       </div>
-      <div className="border-t cb-divider px-4 py-2.5 flex items-center justify-between gap-3">
+
+      <div className="pt-4 mt-4 border-t kb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
-          <div className="h-3 w-14 rounded skeleton-shimmer" />
-          <div className="h-6 w-6 rounded-full skeleton-shimmer" />
-          <div className="h-6 w-6 rounded-full skeleton-shimmer" />
-          <div className="h-6 w-6 rounded-full skeleton-shimmer" />
+          <div className="h-3 w-16 rounded skeleton-shimmer mr-1" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-6 w-6 rounded-full skeleton-shimmer" />
+          ))}
         </div>
         <div className="h-3.5 w-52 rounded skeleton-shimmer" />
       </div>
@@ -377,13 +383,11 @@ export default function Scoreboard({
     snapshot?.currentOverBalls ??
     [];
 
-  // Build stacked scorelines (always 1st innings on top, 2nd innings underneath).
   const inn1Runs = Number(inn1?.runs ?? (currentInningsNum === 1 ? runs : 0));
   const inn1Wickets = Number(inn1?.wickets ?? (currentInningsNum === 1 ? wickets : 0));
   const inn1Overs = String(inn1?.overs ?? (currentInningsNum === 1 ? oversText : '0.0'));
 
-  const inn2Started =
-    currentInningsNum === 2 || hasInningsStarted(inn2);
+  const inn2Started = currentInningsNum === 2 || hasInningsStarted(inn2);
   const inn2Runs = Number(inn2?.runs ?? (currentInningsNum === 2 ? runs : 0));
   const inn2Wickets = Number(inn2?.wickets ?? (currentInningsNum === 2 ? wickets : 0));
   const inn2Overs = String(inn2?.overs ?? (currentInningsNum === 2 ? oversText : '0.0'));
@@ -426,14 +430,9 @@ export default function Scoreboard({
   const secondPct = winProbRaw ? 100 - firstPct : 50;
 
   const eventTag = lastBall?.eventTag || (lastBall?.isWicket ? 'WICKET' : null);
-  const showEventBanner =
+  const showEventChip =
     eventTag === 'WICKET' || eventTag === 'SIX' || eventTag === 'FOUR';
 
-  const title =
-    match?.title ||
-    match?.shortTitle ||
-    snapshot?.shortTitle ||
-    `${firstTeam.code} vs ${secondTeam.code}`;
   const venue = match?.venue || snapshot?.venue || '';
 
   const srAnnouncement = lastBall
@@ -443,206 +442,221 @@ export default function Scoreboard({
   const hasActiveCrease = Boolean(striker?.name || nonStriker?.name || bowler?.name);
 
   return (
-    <section aria-label="Live match scoreboard" className="w-full">
+    <section
+      aria-label="Live match scoreboard"
+      className="kb-panel overflow-hidden p-5 sm:p-6"
+    >
       {/* Screen reader live score announcer */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
       </div>
 
-      {/* Main Horizontal Score Row — generous spacing, zero crowding */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 py-5">
-        {/* Left: Team Scores + Situation */}
-        <div className="min-w-0 space-y-3">
-          {/* Quiet venue + single LIVE status */}
-          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-neutral-400">
+      {/* Top quiet row: single authoritative status + format/venue + reserved event chip slot */}
+      <div className="flex items-center justify-between gap-3 mb-4 min-h-[24px]">
+        <div className="flex items-center gap-2.5 min-w-0 text-xs kb-muted">
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.06em] uppercase whitespace-nowrap shrink-0 ${statusDisplay.cls}`}
+          >
+            {statusDisplay.dot && (
+              <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#DC2626] dark:bg-[#E14A4A] opacity-75 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#DC2626] dark:bg-[#E14A4A]" />
+              </span>
+            )}
+            {statusDisplay.label}
+          </span>
+          <span className="truncate">
+            {match?.format || 'T6'}
+            {venue ? ` · ${venue}` : ''}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {showEventChip && (
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase whitespace-nowrap ${statusDisplay.cls}`}
-            >
-              {statusDisplay.dot && (
-                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75 animate-ping" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                </span>
-              )}
-              {statusDisplay.label}
-            </span>
-            <span>{match?.format || 'T6'}{venue ? ` · ${venue}` : ''}</span>
-            {onRefresh && (
-              <button
-                type="button"
-                onClick={onRefresh}
-                aria-label="Sync scoreboard"
-                className="ml-auto rounded p-1 text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white transition-colors lg:hidden"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-
-          {/* Scores — airy side-by-side layout */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline gap-3 sm:gap-10">
-            {/* 1st Innings */}
-            <div className="flex items-center justify-between sm:justify-start gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
-                  style={{ backgroundColor: firstTeam.color }}
-                >
-                  {firstTeam.code}
-                </span>
-                <span
-                  className={`text-[15px] truncate ${
-                    firstRowHighlighted
-                      ? 'font-semibold text-gray-900 dark:text-white'
-                      : 'font-normal text-gray-500 dark:text-neutral-400'
-                  }`}
-                >
-                  {firstTeam.name}
-                </span>
-              </div>
-              <div
-                key={currentInningsNum === 1 ? `i1-${inn1Runs}-${inn1Wickets}` : 'i1-done'}
-                className={`tabular whitespace-nowrap rounded px-1 ${
-                  currentInningsNum === 1 && !isCompleted ? 'animate-score-tick' : ''
-                }`}
-              >
-                <span
-                  className={
-                    firstRowHighlighted
-                      ? 'text-2xl sm:text-[26px] font-bold text-gray-900 dark:text-white tracking-tight'
-                      : 'text-lg font-semibold text-gray-500 dark:text-neutral-400'
-                  }
-                >
-                  {inn1Runs}/{inn1Wickets}
-                </span>
-                <span className="ml-1.5 text-xs text-gray-500 dark:text-neutral-500">
-                  ({inn1Overs})
-                </span>
-              </div>
-            </div>
-
-            {/* 2nd Innings */}
-            <div className="flex items-center justify-between sm:justify-start gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
-                  style={{ backgroundColor: secondTeam.color }}
-                >
-                  {secondTeam.code}
-                </span>
-                <span
-                  className={`text-[15px] truncate ${
-                    secondRowHighlighted && inn2Started
-                      ? 'font-semibold text-gray-900 dark:text-white'
-                      : 'font-normal text-gray-500 dark:text-neutral-400'
-                  }`}
-                >
-                  {secondTeam.name}
-                </span>
-              </div>
-              {inn2Started ? (
-                <div
-                  key={currentInningsNum === 2 ? `i2-${inn2Runs}-${inn2Wickets}` : 'i2-done'}
-                  className={`tabular whitespace-nowrap rounded px-1 ${
-                    currentInningsNum === 2 && !isCompleted ? 'animate-score-tick' : ''
-                  }`}
-                >
-                  <span
-                    className={
-                      secondRowHighlighted
-                        ? 'text-2xl sm:text-[26px] font-bold text-gray-900 dark:text-white tracking-tight'
-                        : 'text-lg font-semibold text-gray-500 dark:text-neutral-400'
-                    }
-                  >
-                    {inn2Runs}/{inn2Wickets}
-                  </span>
-                  <span className="ml-1.5 text-xs text-gray-500 dark:text-neutral-500">
-                    ({inn2Overs})
-                  </span>
-                </div>
-              ) : (
-                <span className="text-xs italic text-gray-400 dark:text-neutral-500">
-                  Yet to bat
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Situation / Result + Inline Event Callout */}
-          <div className="flex flex-wrap items-center gap-3 text-[13px] leading-snug tabular">
-            {isCompleted ? (
-              <span className="font-semibold text-[#1D4ED8] dark:text-white">
-                {resultText || 'Match completed'}
-              </span>
-            ) : isBreak ? (
-              <span className="font-semibold text-[#B45309] dark:text-neutral-200">
-                Innings break
-                {target !== null ? (
-                  <span className="font-medium text-gray-600 dark:text-neutral-400">
-                    {' '}· {secondTeam.code} need {target} in {oversLimit} ov
-                  </span>
-                ) : null}
-              </span>
-            ) : currentInningsNum === 2 && target !== null ? (
-              <p>
-                <span className="font-semibold text-[#B91C1C] dark:text-[#F87171]">
-                  {battingTeam.code} need {requiredRuns ?? 0} in {remainingBalls ?? 0} balls
-                </span>
-                <span className="text-gray-500 dark:text-neutral-400">
-                  {' '}· RRR {formatRate(requiredRunRate)} · CRR {formatRate(runRate)}
-                </span>
-              </p>
-            ) : (
-              <p>
-                <span className="font-semibold text-[#1D4ED8] dark:text-white">
-                  {battingTeam.code} batting
-                </span>
-                <span className="text-gray-500 dark:text-neutral-400">
-                  {' '}· CRR {formatRate(runRate)}
-                  {projectedScore !== null ? ` · Projected ${projectedScore}` : ''}
-                </span>
-              </p>
-            )}
-
-            {showEventBanner && (
-              <span
-                key={lastBall?.seq ?? eventTag}
-                className={`animate-row-in inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold tracking-wide ${
-                  eventTag === 'WICKET'
-                    ? 'bg-[#DC2626] text-white'
-                    : eventTag === 'SIX'
-                      ? 'bg-[#6D28D9] text-white'
-                      : 'bg-[#1D4ED8] text-white'
-                }`}
-              >
-                {eventTag === 'WICKET'
-                  ? `OUT · ${shortPlayerName(lastBall?.dismissedPlayer || lastBall?.striker)}`
+              key={lastBall?.seq ?? eventTag}
+              className={`animate-row-in inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wide leading-tight whitespace-nowrap ${
+                eventTag === 'WICKET'
+                  ? 'bg-[#DC2626] dark:bg-[#E14A4A] text-white'
                   : eventTag === 'SIX'
-                    ? `SIX · ${shortPlayerName(lastBall?.striker)}`
-                    : `FOUR · ${shortPlayerName(lastBall?.striker)}`}
-              </span>
-            )}
+                    ? 'bg-[#5B4BC4] dark:bg-[#6E60D3] text-white'
+                    : 'bg-[#0052CC] dark:bg-[#2F72E8] text-white'
+              }`}
+            >
+              {eventTag === 'WICKET'
+                ? `OUT · ${shortPlayerName(lastBall?.dismissedPlayer || lastBall?.striker)}`
+                : eventTag === 'SIX'
+                  ? `SIX · ${shortPlayerName(lastBall?.striker)}`
+                  : `FOUR · ${shortPlayerName(lastBall?.striker)}`}
+            </span>
+          )}
+
+          {onRefresh && !showEventChip && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              aria-label="Sync scoreboard"
+              className="sm:hidden flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Middle main matchup zone: spacious 2-row score display */}
+      <div className="space-y-3.5">
+        {/* Team 1 */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className={`inline-flex h-8 ${
+                firstTeam.code.length > 3 ? 'min-w-[32px] px-1.5' : 'w-8'
+              } items-center justify-center rounded-md text-[10px] font-bold tracking-tight text-white shrink-0`}
+              style={{ backgroundColor: firstTeam.color }}
+              aria-hidden="true"
+            >
+              {firstTeam.code}
+            </span>
+            <span
+              className={`text-[16px] truncate leading-snug ${
+                firstRowHighlighted
+                  ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                  : 'font-medium kb-secondary'
+              }`}
+            >
+              {firstTeam.name}
+            </span>
+          </div>
+
+          <div
+            key={currentInningsNum === 1 ? `i1-${inn1Runs}-${inn1Wickets}` : 'i1-done'}
+            className={`tabular whitespace-nowrap rounded px-1 -mr-1 ${
+              currentInningsNum === 1 && !isCompleted ? 'animate-cell-flash' : ''
+            }`}
+          >
+            <span
+              className={
+                firstRowHighlighted
+                  ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none'
+                  : 'text-[20px] font-semibold kb-muted leading-none'
+              }
+            >
+              {inn1Runs}/{inn1Wickets}
+            </span>
+            <span className="ml-2 text-xs sm:text-[13px] font-medium kb-muted">
+              ({inn1Overs} ov)
+            </span>
           </div>
         </div>
 
-        {/* Right: Sleek Compact Win Probability Meter */}
+        {/* Team 2 */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className={`inline-flex h-8 ${
+                secondTeam.code.length > 3 ? 'min-w-[32px] px-1.5' : 'w-8'
+              } items-center justify-center rounded-md text-[10px] font-bold tracking-tight text-white shrink-0`}
+              style={{ backgroundColor: secondTeam.color }}
+              aria-hidden="true"
+            >
+              {secondTeam.code}
+            </span>
+            <span
+              className={`text-[16px] truncate leading-snug ${
+                secondRowHighlighted && inn2Started
+                  ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                  : 'font-medium kb-secondary'
+              }`}
+            >
+              {secondTeam.name}
+            </span>
+          </div>
+
+          {inn2Started ? (
+            <div
+              key={currentInningsNum === 2 ? `i2-${inn2Runs}-${inn2Wickets}` : 'i2-done'}
+              className={`tabular whitespace-nowrap rounded px-1 -mr-1 ${
+                currentInningsNum === 2 && !isCompleted ? 'animate-cell-flash' : ''
+              }`}
+            >
+              <span
+                className={
+                  secondRowHighlighted
+                    ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none'
+                    : 'text-[20px] font-semibold kb-muted leading-none'
+                }
+              >
+                {inn2Runs}/{inn2Wickets}
+              </span>
+              <span className="ml-2 text-xs sm:text-[13px] font-medium kb-muted">
+                ({inn2Overs} ov)
+              </span>
+            </div>
+          ) : (
+            <span className="text-sm italic kb-muted whitespace-nowrap">
+              Yet to bat
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Situation / Equation row + compact Win Probability bar */}
+      <div className="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="text-sm leading-snug tabular min-w-0">
+          {isCompleted ? (
+            <p className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+              {resultText || 'Match completed'}
+            </p>
+          ) : isBreak ? (
+            <p>
+              <span className="font-semibold text-[#B45309] dark:text-[#E9C46A]">
+                Innings break
+              </span>
+              {target !== null ? (
+                <span className="kb-muted">
+                  {' '}· {secondTeam.code} need {target} runs in {oversLimit} ov
+                </span>
+              ) : null}
+            </p>
+          ) : currentInningsNum === 2 && target !== null ? (
+            <p>
+              <span className="font-semibold text-[#DC2626] dark:text-[#F87171]">
+                {battingTeam.code} need {requiredRuns ?? 0} runs in {remainingBalls ?? 0} balls
+              </span>
+              <span className="kb-muted">
+                {' '}· RRR {formatRate(requiredRunRate)}
+              </span>
+            </p>
+          ) : (
+            <p>
+              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                {battingTeam.code} batting
+              </span>
+              <span className="kb-muted">
+                {projectedScore !== null ? ` · Projected ${projectedScore}` : ` · CRR ${formatRate(runRate)}`}
+              </span>
+            </p>
+          )}
+        </div>
+
         {winProbRaw && (
-          <div className="w-full md:w-[240px] shrink-0 space-y-2">
-            <div className="flex items-center justify-between text-xs leading-none tabular">
-              <span className="font-semibold text-gray-700 dark:text-neutral-200">
+          <div className="w-full md:w-[220px] shrink-0 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] leading-none tabular">
+              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
                 {firstTeam.code} {firstPct}%
               </span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400 dark:text-neutral-500">
+              <span className="text-[10px] font-medium uppercase tracking-wider kb-muted">
                 Win Prob
               </span>
-              <span className="font-semibold text-gray-700 dark:text-neutral-200">
+              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
                 {secondTeam.code} {secondPct}%
               </span>
             </div>
             <div
               role="img"
               aria-label={`Win probability: ${firstTeam.code} ${firstPct} percent, ${secondTeam.code} ${secondPct} percent`}
-              className="flex h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#2E2E2E]"
+              className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-[#233048]"
             >
               <div
                 className="h-full transition-[width] duration-500 ease-out"
@@ -657,21 +671,23 @@ export default function Scoreboard({
         )}
       </div>
 
-      {/* Roomy Single-Line Over & Crease Strip */}
-      <div className="py-3 border-t cb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+      {/* Hairline footer: This Over pills + Active batters & bowler */}
+      <div className="pt-4 mt-4 border-t kb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400 shrink-0 mr-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted shrink-0">
             This Over
           </span>
           {Array.isArray(thisOverBalls) && thisOverBalls.length > 0 ? (
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {thisOverBalls.map((ball, idx) => {
                 const { text, cls } = getBallBadgeStyle(ball);
                 return (
                   <span
                     key={ball.seq ?? `${idx}-${text}`}
-                    title={`${ball.oversText || ''}`}
-                    className={`inline-flex h-6 min-w-[24px] px-1.5 items-center justify-center rounded-full tabular text-[11px] font-bold leading-none ${cls}`}
+                    title={ball.oversText ? `Over ${ball.oversText}` : ''}
+                    className={`inline-flex h-6 ${
+                      text.length > 2 ? 'min-w-[24px] px-1.5' : 'w-6'
+                    } items-center justify-center rounded-full tabular text-[11px] font-bold leading-none ${cls}`}
                   >
                     {text}
                   </span>
@@ -679,46 +695,54 @@ export default function Scoreboard({
               })}
             </div>
           ) : (
-            <span className="text-xs text-gray-400 dark:text-neutral-500">
-              Waiting for first ball
-            </span>
+            <span className="text-xs kb-muted">Waiting for first ball</span>
           )}
         </div>
 
         {(hasActiveCrease || partnership.balls > 0 || partnership.runs > 0) && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-gray-600 dark:text-neutral-400 tabular">
-            <span>
-              P&apos;ship{' '}
-              <strong className="font-semibold text-gray-900 dark:text-neutral-100">
-                {partnership.runs}({partnership.balls})
-              </strong>
-            </span>
-            {(striker?.name || nonStriker?.name) && (
-              <>
-                <span className="text-gray-300 dark:text-neutral-700" aria-hidden="true">·</span>
-                <span>
-                  {striker?.name && (
-                    <span title={striker.name}>
-                      <strong className="font-semibold text-gray-900 dark:text-neutral-100">
-                        {shortPlayerName(striker.name)}*
-                      </strong>{' '}
-                      {striker.runs ?? 0}({striker.balls ?? 0})
-                    </span>
-                  )}
-                  {striker?.name && nonStriker?.name ? ', ' : ''}
-                  {nonStriker?.name && (
-                    <span title={nonStriker.name}>
-                      {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
-                    </span>
-                  )}
-                </span>
-              </>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs kb-secondary tabular">
+            {(partnership.balls > 0 || partnership.runs > 0) && (
+              <span className="lg:hidden">
+                P&apos;ship{' '}
+                <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  {partnership.runs}({partnership.balls})
+                </strong>
+                {hasActiveCrease && (
+                  <span className="ml-2 text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+              </span>
             )}
+
+            {(striker?.name || nonStriker?.name) && (
+              <span>
+                {striker?.name && (
+                  <span title={striker.name}>
+                    <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                      {shortPlayerName(striker.name)}*
+                    </strong>{' '}
+                    {striker.runs ?? 0}({striker.balls ?? 0})
+                  </span>
+                )}
+                {striker?.name && nonStriker?.name ? ', ' : ''}
+                {nonStriker?.name && (
+                  <span title={nonStriker.name}>
+                    {shortPlayerName(nonStriker.name)} {nonStriker.runs ?? 0}({nonStriker.balls ?? 0})
+                  </span>
+                )}
+              </span>
+            )}
+
             {bowler?.name && (
               <>
-                <span className="text-gray-300 dark:text-neutral-700" aria-hidden="true">·</span>
+                {(striker?.name || nonStriker?.name) && (
+                  <span className="text-[#CBD5E1] dark:text-[#334566]" aria-hidden="true">
+                    ·
+                  </span>
+                )}
                 <span title={bowler.name}>
-                  <span className="text-gray-800 dark:text-neutral-200 font-medium">
+                  <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
                     {shortPlayerName(bowler.name)}
                   </span>{' '}
                   {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-{bowler.wickets ?? 0}

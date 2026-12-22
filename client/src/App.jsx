@@ -6,7 +6,7 @@ import {
   X
 } from 'lucide-react';
 import Header from './components/Header.jsx';
-import MatchStrip from './components/MatchStrip.jsx';
+import SidebarNav from './components/SidebarNav.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
 import InningsSummaryCard from './components/InningsSummaryCard.jsx';
 import BallFeed from './components/BallFeed.jsx';
@@ -123,30 +123,30 @@ function ToastStack({ toasts, onDismiss }) {
   if (!toasts.length) return null;
   return (
     <div
-      className="fixed top-14 lg:top-auto lg:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.5rem)] max-w-xs sm:max-w-sm pointer-events-none"
+      className="fixed top-16 lg:top-auto lg:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 w-[calc(100vw-1.5rem)] max-w-xs sm:max-w-sm pointer-events-none"
       aria-live="polite"
       aria-atomic="false"
     >
       {toasts.map((toast) => {
         const accentClass =
           toast.tone === 'error' || toast.tone === 'wicket'
-            ? 'border-l-[#DC2626]'
+            ? 'border-l-[#DC2626] dark:border-l-[#F87171]'
             : toast.tone === 'warning'
-              ? 'border-l-[#D97706]'
+              ? 'border-l-[#D97706] dark:border-l-[#FBBF24]'
               : toast.tone === 'six'
-                ? 'border-l-[#6D28D9]'
-                : 'border-l-[#2563EB]';
+                ? 'border-l-[#5B4BC4] dark:border-l-[#A78BFA]'
+                : 'border-l-[#0052CC] dark:border-l-[#5B9BFF]';
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto animate-toast-in bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#2A2A2A] border-l-4 ${accentClass} rounded-md px-3 py-2 shadow-md flex items-start gap-2 text-xs sm:text-[13px] text-[#111827] dark:text-[#F1F1F1]`}
+            className={`pointer-events-auto animate-toast-in kb-panel border-l-[3px] ${accentClass} px-3.5 py-2.5 shadow-lg flex items-start gap-2.5 text-xs sm:text-[13px] text-[#0F172A] dark:text-[#EEF2F6]`}
           >
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="shrink-0 rounded p-0.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+              className="shrink-0 rounded p-0.5 text-[#64748B] hover:text-[#0F172A] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] transition-colors"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />
@@ -608,7 +608,7 @@ export default function App() {
           const sc = payload.scorecard;
           if (sc) {
             setScorecard(sc);
-            // Keep MatchStrip ticker live without extra fetches
+            // Keep SidebarNav match quote cards live without extra fetches
             setMatches((prev) =>
               prev.map((m) =>
                 (m.id || m.matchId) === activeMatchId
@@ -958,15 +958,15 @@ export default function App() {
   }, [balls, match?.currentCycle]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F4F6F9] dark:bg-[#0F0F0F] text-[#111827] dark:text-[#F1F1F1]">
+    <div className="min-h-dvh flex flex-col bg-[#F5F7FA] dark:bg-[#0C1220] text-[#0F172A] dark:text-[#EEF2F6]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg kb-btn-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
       >
         Skip to live scoreboard
       </a>
 
-      {/* Classic Cricbuzz Turf Green Top Bar */}
+      {/* Single Authoritative 56px Top Bar */}
       <Header
         matches={matches}
         activeMatchId={activeMatchId}
@@ -986,20 +986,11 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-      {/* MatchStrip only shown on mobile (<md); on desktop match pills live cleanly inside Header */}
-      <div className="md:hidden">
-        <MatchStrip
-          matches={matches}
-          activeMatchId={activeMatchId}
-          onSelectMatch={handleSelectMatch}
-        />
-      </div>
-
       {/* Offline PWA Banner */}
       {isOffline && (
         <div
           role="alert"
-          className="border-b border-amber-300 dark:border-[#333333] bg-[#FFFBEB] dark:bg-[#1E1E1E] text-[#92400E] dark:text-amber-200"
+          className="border-b border-[#F5D08A] dark:border-[#4A3F25] bg-[#FEF3C7] dark:bg-[#232018] text-[#92400E] dark:text-[#E9C46A]"
         >
           <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
@@ -1017,7 +1008,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleManualRefresh}
-              className="shrink-0 rounded border border-amber-400 dark:border-amber-700 bg-white dark:bg-transparent px-2.5 py-1 text-xs font-medium hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors"
+              className="shrink-0 rounded-md border border-[#E5B869] dark:border-[#5C4E2E] bg-white/80 dark:bg-transparent px-2.5 py-1 text-xs font-medium hover:bg-white dark:hover:bg-white/5 transition-colors"
             >
               Retry
             </button>
@@ -1033,28 +1024,68 @@ export default function App() {
         onSimulate={handleSimulate}
       />
 
-      {/* Unified Seamless Hero Scoreboard + Tab Bar Band (Zero Box-Soup!) */}
-      <div className="w-full bg-white dark:bg-[#161616] border-b border-gray-200 dark:border-[#262626]">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <Scoreboard
-            match={match}
-            scorecard={scorecard}
-            snapshot={snapshot}
-            balls={balls}
-            lastBall={lastBall}
-            loading={loadingMatch}
-            onRefresh={handleManualRefresh}
-          />
-        </div>
+      {/* 3-Column Saxo × ESPNcricinfo Desktop Workspace */}
+      <main
+        id="main-content"
+        className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 lg:py-6 pb-12"
+      >
+        {/* Explicit Error State */}
+        {matchError && !match && !scorecard && (
+          <div
+            role="alert"
+            className="mb-5 kb-panel border-l-[3px] border-l-[#DC2626] p-6 text-center"
+          >
+            <AlertTriangle className="h-6 w-6 text-[#DC2626] dark:text-[#F87171] mx-auto mb-2" />
+            <h2 className="text-base font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+              Could not load match
+            </h2>
+            <p className="mt-1 text-sm kb-secondary max-w-md mx-auto">
+              {matchError}
+            </p>
+            <button
+              type="button"
+              onClick={() => loadMatchData(activeMatchId)}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg kb-btn-primary px-4 py-2 text-sm font-semibold"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
+          </div>
+        )}
 
-        {/* Single Horizontal Underline Tab Strip seated flush on hero bottom edge */}
-        <div className="border-t border-gray-100 dark:border-[#242424]">
-          <div className="w-full px-2 sm:px-6 lg:px-8">
-            {/* Mobile / Tablet Scrollable Tabs */}
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+          {/* LEFT WORKSPACE SIDEBAR (Desktop only) */}
+          <div className="hidden lg:block w-[232px] xl:w-[248px] shrink-0 sticky top-[80px]">
+            <SidebarNav
+              matches={matches}
+              activeMatchId={activeMatchId}
+              onSelectMatch={handleSelectMatch}
+              activeTab={desktopLeftTab}
+              onSelectTab={setDesktopLeftTab}
+              snapshot={snapshot}
+              scorecard={scorecard}
+              match={match}
+              balls={balls}
+            />
+          </div>
+
+          {/* CENTER MATCH STAGE */}
+          <div className="flex-1 min-w-0 w-full flex flex-col gap-5">
+            <Scoreboard
+              match={match}
+              scorecard={scorecard}
+              snapshot={snapshot}
+              balls={balls}
+              lastBall={lastBall}
+              loading={loadingMatch}
+              onRefresh={handleManualRefresh}
+            />
+
+            {/* Mobile Scrollable Tab Strip (right below Scoreboard) */}
             <nav
               role="tablist"
               aria-label="Match sections"
-              className="lg:hidden flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0"
+              className="lg:hidden flex items-center gap-1 overflow-x-auto no-scrollbar border-b kb-divider -mx-1 px-1"
             >
               {MOBILE_ALL_TABS.map(({ id, label }) => {
                 const active = mobileTab === id;
@@ -1067,15 +1098,15 @@ export default function App() {
                     onClick={() => setMobileTab(id)}
                     className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
                       active
-                        ? 'text-[#2563EB] dark:text-white'
-                        : 'text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-neutral-100'
+                        ? 'text-[#0052CC] dark:text-[#5B9BFF]'
+                        : 'text-[#64748B] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
                     }`}
                   >
                     {label}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-2 bottom-0 h-[2px] bg-[#2563EB] dark:bg-white"
+                        className="absolute inset-x-2 bottom-0 h-[2px] bg-[#0052CC] dark:bg-[#5B9BFF]"
                       />
                     )}
                   </button>
@@ -1083,108 +1114,6 @@ export default function App() {
               })}
             </nav>
 
-            {/* Desktop Split Tabs Aligned With 8/4 Columns */}
-            <div className="hidden lg:grid lg:grid-cols-12 gap-6 items-center">
-              <div
-                role="tablist"
-                aria-label="Match views"
-                className="lg:col-span-8 flex items-center gap-1"
-              >
-                {DESKTOP_MAIN_TABS.map(({ id, label }) => {
-                  const active = desktopLeftTab === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setDesktopLeftTab(id)}
-                      className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
-                        active
-                          ? 'text-[#2563EB] dark:text-white'
-                          : 'text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-neutral-100'
-                      }`}
-                    >
-                      {label}
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-2 bottom-0 h-[2px] bg-[#2563EB] dark:bg-white"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Fan features"
-                className="lg:col-span-4 grid grid-cols-3"
-              >
-                {DESKTOP_RAIL_TABS.map(({ id, label }) => {
-                  const active = desktopRightTab === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setDesktopRightTab(id)}
-                      className={`relative py-2.5 text-[13px] font-semibold transition-colors ${
-                        active
-                          ? 'text-[#2563EB] dark:text-white'
-                          : 'text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-neutral-100'
-                      }`}
-                    >
-                      {label}
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-4 bottom-0 h-[2px] bg-[#2563EB] dark:bg-white"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <main
-        id="main-content"
-        className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 pb-10"
-      >
-        {/* Explicit Error State */}
-        {matchError && !match && !scorecard && (
-          <div
-            role="alert"
-            className="mb-5 cb-card border-red-300 dark:border-[#333333] p-6 text-center"
-          >
-            <AlertTriangle className="h-6 w-6 text-[#DC2626] mx-auto mb-2" />
-            <h2 className="text-base font-bold text-[#111827] dark:text-white">
-              Could not load match
-            </h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-neutral-400 max-w-md mx-auto">
-              {matchError}
-            </p>
-            <button
-              type="button"
-              onClick={() => loadMatchData(activeMatchId)}
-              className="mt-4 inline-flex items-center gap-2 rounded bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Try again
-            </button>
-          </div>
-        )}
-
-        {/* Spacious 2-Column Editorial Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT MAIN COLUMN (8 cols on desktop) */}
-          <div className="lg:col-span-8 flex flex-col gap-4 min-w-0">
             {/* Collapsible Innings Summary Strip */}
             {inningsSummaries.length > 0 && (
               <div
@@ -1226,7 +1155,7 @@ export default function App() {
               />
             </div>
 
-            {/* Match Graphs (Manhattan + The Worm + Scoring Breakdown) */}
+            {/* Match Graphs */}
             <div
               className={`${mobileTab === 'graphs' ? 'block' : 'hidden'} ${
                 desktopLeftTab === 'graphs' ? 'lg:block' : 'lg:hidden'
@@ -1245,8 +1174,34 @@ export default function App() {
             </div>
           </div>
 
-          {/* RIGHT STICKY INTERACTIVE RAIL (4 cols on desktop) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-[64px] flex flex-col gap-4 min-w-0">
+          {/* RIGHT STICKY ENGAGEMENT RAIL */}
+          <aside className="w-full lg:w-[344px] xl:w-[376px] shrink-0 lg:sticky lg:top-[80px] flex flex-col gap-4 min-w-0">
+            {/* Clean Segmented Rail Switcher (Desktop only) */}
+            <div
+              role="tablist"
+              aria-label="Fan features"
+              className="hidden lg:grid grid-cols-3 p-1 rounded-xl bg-[#E9EDF3] dark:bg-[#131C2E] border border-[#E2E8F0] dark:border-[#233048]"
+            >
+              {DESKTOP_RAIL_TABS.map(({ id, label }) => {
+                const active = desktopRightTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setDesktopRightTab(id)}
+                    className={`py-2 rounded-lg text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-white dark:bg-[#1E2C45] text-[#0F172A] dark:text-[#EEF2F6] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
+                        : 'text-[#64748B] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Predictions + Leaderboard */}
             <div
@@ -1299,9 +1254,9 @@ export default function App() {
         </div>
       </main>
 
-      {/* Subtle Editorial Footer */}
-      <footer className="border-t border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#181818] py-4 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
-        Krikbuzz Live · Real-time cricket scores, scorecard &amp; commentary · Updates via WebSockets
+      {/* Quiet Institutional Footer */}
+      <footer className="border-t kb-divider bg-white dark:bg-[#0C1220] py-4 px-6 text-center text-xs kb-muted">
+        Krikbuzz Live · Real-time cricket scores, commentary &amp; scorecard
       </footer>
 
       <AuthModal
