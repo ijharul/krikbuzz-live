@@ -8,9 +8,25 @@ import { subscribeMatchEvents } from '../services/pubsub.js';
 
 const MAX_NON_BALL_BUFFER = 500;
 const MAX_LIVE_BALL_BUFFER = 1000;
+const SNAPSHOT_CACHE_TTL_MS = 1000;
+const MATCH_CACHE_TTL_MS = 5000;
 
 /** @type {Map<string, Set<object>>} */
 const rooms = new Map();
+/** @type {Map<string, { expiresAt: number, lastSeq: number, serialized: string }>} */
+const snapshotCache = new Map();
+/** @type {Map<string, Promise<{ lastSeq: number, serialized: string } | null>>} */
+const snapshotInFlight = new Map();
+/** @type {Map<string, number>} */
+const matchCacheEpoch = new Map();
+/** @type {Map<string, { expiresAt: number, match: object }>} */
+const matchLookupCache = new Map();
+
+function invalidateMatchCache(matchId) {
+  matchCacheEpoch.set(matchId, (matchCacheEpoch.get(matchId) || 0) + 1);
+  snapshotCache.delete(matchId);
+  snapshotInFlight.delete(matchId);
+}
 
 let wss = null;
 let attachedServer = null;
@@ -158,59 +174,75 @@ async function replayMissedBalls(client, since) {
   drainBuffersAndGoLive(client);
 }
 
+async function buildSerializedSnapshot(matchId) {
+  const now = Date.now();
+  const cached = snapshotCache.get(matchId);
+  if (cached && cached.expiresAt > now) {
+    return cached;
+  }
+
+  let pending = snapshotInFlight.get(matchId);
+  if (!pending) {
+    const startEpoch = matchCacheEpoch.get(matchId) || 0;
+    pending = (async () => {
+      const freshMatch = await Match.findOne({ matchId }).lean();
+      if (!freshMatch) return null;
+
+      const [cycleBalls, summaryDocs, recentChatDocs, leaderboard, latestBall] = await Promise.all([
+        Ball.find({ matchId, cycle: freshMatch.currentCycle }).sort({ seq: 1 }).lean(),
+        InningsSummary.find({ matchId, cycle: freshMatch.currentCycle }).sort({ innings: 1 }).lean(),
+        ChatMessage.find({ matchId }).sort({ createdAt: -1, _id: -1 }).limit(50).lean(),
+        getLeaderboard(matchId),
+        Ball.findOne({ matchId }).sort({ seq: -1 }).select('seq').lean()
+      ]);
+
+      const inningsSummaries = summaryDocs.map(serializeSummary);
+      const snapshot = computeMatchSnapshot(freshMatch, cycleBalls, inningsSummaries);
+      const scorecard = buildCompactScorecard(snapshot);
+      const recentBalls = cycleBalls.slice(-30).map(serializeBall);
+      const recentChat = recentChatDocs.reverse().map(serializeChat);
+
+      const highestCycleSeq = cycleBalls.length ? cycleBalls[cycleBalls.length - 1].seq : 0;
+      const lastSeq = cycleBalls.length ? highestCycleSeq : (latestBall?.seq ?? 0);
+
+      const entry = {
+        expiresAt: Date.now() + SNAPSHOT_CACHE_TTL_MS,
+        lastSeq,
+        serialized: JSON.stringify({
+          type: 'snapshot',
+          matchId,
+          lastSeq,
+          scorecard,
+          snapshot,
+          recentBalls,
+          recentChat,
+          leaderboard: Array.isArray(leaderboard) ? leaderboard : [],
+          inningsSummaries
+        })
+      };
+      if ((matchCacheEpoch.get(matchId) || 0) === startEpoch) {
+        snapshotCache.set(matchId, entry);
+      }
+      return entry;
+    })().finally(() => {
+      if (snapshotInFlight.get(matchId) === pending) {
+        snapshotInFlight.delete(matchId);
+      }
+    });
+    snapshotInFlight.set(matchId, pending);
+  }
+
+  return pending;
+}
+
 async function sendInitialSnapshot(client) {
-  const freshMatch = await Match.findOne({ matchId: client.matchId }).lean();
-  if (!freshMatch || client.closed || client.ws.readyState !== WebSocket.OPEN) {
+  const entry = await buildSerializedSnapshot(client.matchId);
+  if (!entry || client.closed || client.ws.readyState !== WebSocket.OPEN) {
     return;
   }
 
-  const [cycleBalls, summaryDocs, recentChatDocs, leaderboard, latestBall] = await Promise.all([
-    Ball.find({ matchId: client.matchId, cycle: freshMatch.currentCycle })
-      .sort({ seq: 1 })
-      .lean(),
-    InningsSummary.find({ matchId: client.matchId, cycle: freshMatch.currentCycle })
-      .sort({ innings: 1 })
-      .lean(),
-    ChatMessage.find({ matchId: client.matchId })
-      .sort({ createdAt: -1, _id: -1 })
-      .limit(50)
-      .lean(),
-    getLeaderboard(client.matchId),
-    Ball.findOne({ matchId: client.matchId }).sort({ seq: -1 }).select('seq').lean()
-  ]);
-
-  if (client.closed || client.ws.readyState !== WebSocket.OPEN) {
-    return;
-  }
-
-  const inningsSummaries = summaryDocs.map(serializeSummary);
-  const snapshot = computeMatchSnapshot(freshMatch, cycleBalls, inningsSummaries);
-  const scorecard = buildCompactScorecard(snapshot);
-  const recentBalls = cycleBalls.slice(-30).map(serializeBall);
-  const recentChat = recentChatDocs.reverse().map(serializeChat);
-
-  // Use the highest seq actually represented in the queried snapshot data so any
-  // concurrent ball arriving in liveBuffer is never skipped or duplicated.
-  const highestCycleSeq = cycleBalls.length ? cycleBalls[cycleBalls.length - 1].seq : 0;
-  const lastSeq = cycleBalls.length ? highestCycleSeq : (latestBall?.seq ?? 0);
-
-  client.highestSentSeq = lastSeq;
-
-  safeSend(
-    client,
-    JSON.stringify({
-      type: 'snapshot',
-      matchId: client.matchId,
-      lastSeq,
-      scorecard,
-      snapshot,
-      recentBalls,
-      recentChat,
-      leaderboard: Array.isArray(leaderboard) ? leaderboard : [],
-      inningsSummaries
-    })
-  );
-
+  client.highestSentSeq = entry.lastSeq;
+  safeSend(client, entry.serialized);
   drainBuffersAndGoLive(client);
 }
 
@@ -221,6 +253,9 @@ function handlePubSubEvent(arg1, arg2) {
 
   const matchId = String((isTwoArg ? arg1 : event.matchId) || '').trim().toLowerCase();
   if (!matchId) return;
+
+  // Keep coalesced initial snapshots fresh on every match mutation
+  invalidateMatchCache(matchId);
 
   const room = rooms.get(matchId);
   if (!room || room.size === 0) return;
@@ -337,7 +372,15 @@ async function handleConnection(ws, _req, url) {
 
   let match;
   try {
-    match = await Match.findOne({ matchId }).select('matchId currentCycle lastSeq').lean();
+    const cachedMatch = matchLookupCache.get(matchId);
+    if (cachedMatch && cachedMatch.expiresAt > Date.now()) {
+      match = cachedMatch.match;
+    } else {
+      match = await Match.findOne({ matchId }).select('matchId currentCycle lastSeq').lean();
+      if (match) {
+        matchLookupCache.set(matchId, { expiresAt: Date.now() + MATCH_CACHE_TTL_MS, match });
+      }
+    }
   } catch (err) {
     console.error(`[ws] Match lookup failed for ${matchId}:`, err?.message);
     if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
@@ -519,6 +562,10 @@ export async function closeWsHub() {
     }
   }
   rooms.clear();
+  snapshotCache.clear();
+  snapshotInFlight.clear();
+  matchCacheEpoch.clear();
+  matchLookupCache.clear();
 
   if (wss) {
     const serverToClose = wss;

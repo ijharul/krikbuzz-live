@@ -44,14 +44,24 @@ export function getActiveProvider() {
   return { provider: 'fallback', model: 'deterministic', configured: false };
 }
 
+let geminiCooldownUntil = 0;
+
 async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
+  if (Date.now() < geminiCooldownUntil) return null;
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const generationConfig = {
+    temperature,
+    maxOutputTokens: maxTokens
+  };
+  // Gemini 2.5 models enable thinking by default; disable it for fast short outputs
+  // so thinking tokens never consume maxOutputTokens or stall commentary.
+  if (/^gemini-2\.5-/i.test(model)) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
   const body = {
     contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-    generationConfig: {
-      temperature,
-      maxOutputTokens: maxTokens
-    }
+    generationConfig
   };
   if (systemPrompt) {
     body.systemInstruction = { parts: [{ text: systemPrompt }] };
@@ -67,7 +77,15 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     signal
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    if (res.status === 429) {
+      geminiCooldownUntil = Date.now() + 30_000;
+      console.warn('[llm] gemini rate limited (429); backing off 30s');
+    } else {
+      console.warn(`[llm] gemini HTTP ${res.status} for model ${model}`);
+    }
+    return null;
+  }
   const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts
     ?.map((part) => part?.text || '')
