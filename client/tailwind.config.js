@@ -13,10 +13,10 @@ export default {
         },
         canvas: '#F4F6F9',
         charcoal: {
-          bg: '#121417',
-          surface: '#1B1F24',
-          muted: '#232830',
-          border: '#2D333B'
+          bg: '#0F0F0F',
+          surface: '#181818',
+          muted: '#222222',
+          border: '#2A2A2A'
         }
       },
       fontFamily: {

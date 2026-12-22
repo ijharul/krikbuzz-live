@@ -142,7 +142,7 @@ export default function AuthModal({
         aria-modal="true"
         aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl animate-toast-in dark:border-[#2D333B] dark:bg-[#1B1F24]"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl animate-toast-in dark:border-[#2A2A2A] dark:bg-[#181818]"
       >
         <div className="h-1 w-full bg-[#2563EB]" aria-hidden="true" />
 
@@ -168,7 +168,7 @@ export default function AuthModal({
             type="button"
             onClick={() => onClose?.()}
             aria-label="Close authentication modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#232830] dark:hover:text-gray-200"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#242424] dark:hover:text-gray-200"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -186,7 +186,7 @@ export default function AuthModal({
             onClick={() => switchMode('login')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               !isSignup
-                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#2563EB]'
+                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-white'
                 : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
@@ -199,7 +199,7 @@ export default function AuthModal({
             onClick={() => switchMode('signup')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               isSignup
-                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#2563EB]'
+                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-white'
                 : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
@@ -212,7 +212,7 @@ export default function AuthModal({
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-200"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800/60 dark:bg-[#1E1E1E] dark:text-red-200"
             >
               <AlertCircle
                 className="h-4 w-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400"
@@ -245,7 +245,7 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder="Your name"
-                  className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                  className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2A2A2A] dark:bg-[#0F0F0F] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
               </div>
             )}
@@ -270,7 +270,7 @@ export default function AuthModal({
                   if (error) setError('');
                 }}
                 placeholder="you@example.com"
-                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2A2A2A] dark:bg-[#0F0F0F] dark:text-gray-100 dark:placeholder:text-gray-500"
               />
             </div>
 
@@ -295,13 +295,13 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
-                  className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                  className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2A2A2A] dark:bg-[#0F0F0F] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#232830] dark:hover:text-gray-200"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-[#242424] dark:hover:text-gray-200"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />

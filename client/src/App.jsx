@@ -140,7 +140,7 @@ function ToastStack({ toasts, onDismiss }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto animate-toast-in bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] border-l-4 ${accentClass} rounded-md px-3 py-2 shadow-md flex items-start gap-2 text-xs sm:text-[13px] text-[#111827] dark:text-[#E5E7EB]`}
+            className={`pointer-events-auto animate-toast-in bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#2A2A2A] border-l-4 ${accentClass} rounded-md px-3 py-2 shadow-md flex items-start gap-2 text-xs sm:text-[13px] text-[#111827] dark:text-[#F1F1F1]`}
           >
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
@@ -958,7 +958,7 @@ export default function App() {
   }, [balls, match?.currentCycle]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F4F6F9] dark:bg-[#121417] text-[#111827] dark:text-[#E5E7EB]">
+    <div className="min-h-dvh flex flex-col bg-[#F4F6F9] dark:bg-[#0F0F0F] text-[#111827] dark:text-[#F1F1F1]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -997,7 +997,7 @@ export default function App() {
       {isOffline && (
         <div
           role="alert"
-          className="border-b border-amber-300 dark:border-amber-800 bg-[#FFFBEB] dark:bg-[#262112] text-[#92400E] dark:text-amber-200"
+          className="border-b border-amber-300 dark:border-[#333333] bg-[#FFFBEB] dark:bg-[#1E1E1E] text-[#92400E] dark:text-amber-200"
         >
           <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
@@ -1039,7 +1039,7 @@ export default function App() {
         {matchError && !match && !scorecard && (
           <div
             role="alert"
-            className="mb-4 cb-card border-red-300 dark:border-red-900 p-6 text-center"
+            className="mb-4 cb-card border-red-300 dark:border-[#333333] p-6 text-center"
           >
             <AlertTriangle className="h-6 w-6 text-[#DC2626] mx-auto mb-2" />
             <h2 className="text-base font-bold text-[#111827] dark:text-white">
@@ -1073,7 +1073,7 @@ export default function App() {
         </div>
 
         {/* Mobile / Tablet Single Horizontal Underline Tab Bar (Authentic Cricbuzz / ESPNcricinfo) */}
-        <div className="lg:hidden sticky top-[50px] z-30 -mx-3 px-3 mb-3 bg-white dark:bg-[#1B1F24] border-y border-gray-200 dark:border-[#2D333B] overflow-x-auto no-scrollbar">
+        <div className="lg:hidden sticky top-[50px] z-30 -mx-3 px-3 mb-3 bg-white dark:bg-[#181818] border-y border-gray-200 dark:border-[#2A2A2A] overflow-x-auto no-scrollbar">
           <nav
             role="tablist"
             aria-label="Match sections"
@@ -1090,7 +1090,7 @@ export default function App() {
                   onClick={() => setMobileTab(id)}
                   className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                      ? 'text-[#2563EB] dark:text-white'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                   }`}
                 >
@@ -1098,7 +1098,7 @@ export default function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
+                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-white"
                     />
                   )}
                 </button>
@@ -1112,7 +1112,7 @@ export default function App() {
           {/* LEFT MAIN COLUMN (8 cols on desktop) */}
           <div className="lg:col-span-8 flex flex-col gap-3 min-w-0">
             {/* Desktop Underline Tabs */}
-            <div className="hidden lg:block bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] rounded-lg px-2">
+            <div className="hidden lg:block bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#2A2A2A] rounded-lg px-2">
               <div
                 role="tablist"
                 aria-label="Match views"
@@ -1129,7 +1129,7 @@ export default function App() {
                       onClick={() => setDesktopLeftTab(id)}
                       className={`relative px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
                         active
-                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                          ? 'text-[#2563EB] dark:text-white'
                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                       }`}
                     >
@@ -1137,7 +1137,7 @@ export default function App() {
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
+                          className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-white"
                         />
                       )}
                     </button>
@@ -1209,7 +1209,7 @@ export default function App() {
           {/* RIGHT STICKY INTERACTIVE RAIL (4 cols on desktop) */}
           <aside className="lg:col-span-4 lg:sticky lg:top-[62px] flex flex-col gap-3 min-w-0">
             {/* Desktop Rail Tabs */}
-            <div className="hidden lg:block bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] rounded-lg px-2">
+            <div className="hidden lg:block bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#2A2A2A] rounded-lg px-2">
               <div
                 className="grid grid-cols-3"
                 role="tablist"
@@ -1226,7 +1226,7 @@ export default function App() {
                       onClick={() => setDesktopRightTab(id)}
                       className={`relative py-3 text-sm font-semibold transition-colors ${
                         active
-                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                          ? 'text-[#2563EB] dark:text-white'
                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                       }`}
                     >
@@ -1234,7 +1234,7 @@ export default function App() {
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
+                          className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-white"
                         />
                       )}
                     </button>
@@ -1295,7 +1295,7 @@ export default function App() {
       </main>
 
       {/* Subtle Editorial Footer */}
-      <footer className="border-t border-gray-200 dark:border-[#2D333B] bg-white dark:bg-[#1B1F24] py-4 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
+      <footer className="border-t border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#181818] py-4 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
         Krikbuzz Live · Real-time cricket scores, scorecard &amp; commentary · Updates via WebSockets
       </footer>
 

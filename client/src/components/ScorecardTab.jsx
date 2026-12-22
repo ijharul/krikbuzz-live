@@ -152,7 +152,7 @@ export default function ScorecardTab({
   if (inningsList.length === 0) {
     return (
       <section className="cb-card px-4 py-12 text-center" aria-label="Scorecard">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#232830] text-gray-400 dark:text-gray-500">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#222222] text-gray-400 dark:text-gray-500">
           <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -197,7 +197,7 @@ export default function ScorecardTab({
       {isOffline && (
         <div
           role="status"
-          className="flex items-center gap-2 border-b border-amber-200 dark:border-[#5C461B] bg-amber-50 dark:bg-[#2B2212] px-4 py-2 text-xs text-amber-900 dark:text-amber-200"
+          className="flex items-center gap-2 border-b border-amber-200 dark:border-[#383838] bg-amber-50 dark:bg-[#1E1E1E] px-4 py-2 text-xs text-amber-900 dark:text-amber-200"
         >
           <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
           <span>
@@ -208,7 +208,7 @@ export default function ScorecardTab({
       )}
 
       {/* Underline Innings Tabs */}
-      <div className="border-b border-gray-200 dark:border-[#2D333B] px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white dark:bg-[#1B1F24]">
+      <div className="border-b border-gray-200 dark:border-[#2A2A2A] px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white dark:bg-[#181818]">
         <div
           role="tablist"
           aria-label="Select innings scorecard"
@@ -235,7 +235,7 @@ export default function ScorecardTab({
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={`py-3 text-xs sm:text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   isSelected
-                    ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#60A5FA]'
+                    ? 'border-[#2563EB] text-[#1D4ED8] dark:text-white'
                     : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
@@ -314,13 +314,13 @@ export default function ScorecardTab({
                   return (
                     <tr
                       key={row?.name || idx}
-                      className="hover:bg-gray-50 dark:hover:bg-[#232830]/55 transition-colors"
+                      className="hover:bg-gray-50 dark:hover:bg-[#242424] transition-colors"
                     >
                       <td className="py-2.5 pl-4 pr-3 align-top">
                         <div className="font-semibold text-gray-900 dark:text-gray-100 leading-tight">
                           {row?.name || 'Batter'}
                           {isStriker ? (
-                            <span className="ml-0.5 text-[#2563EB] dark:text-[#60A5FA]" title="On strike">
+                            <span className="ml-0.5 text-[#2563EB] dark:text-white" title="On strike">
                               *
                             </span>
                           ) : null}
@@ -328,7 +328,7 @@ export default function ScorecardTab({
                         <div
                           className={`mt-0.5 text-[11px] leading-tight ${
                             isNotOut
-                              ? 'text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
+                              ? 'text-[#1D4ED8] dark:text-white font-medium'
                               : 'text-gray-500 dark:text-gray-400'
                           }`}
                         >
@@ -356,7 +356,7 @@ export default function ScorecardTab({
               )}
 
               {/* Extras Row */}
-              <tr className="border-t border-gray-200 dark:border-[#2D333B] text-[13px]">
+              <tr className="border-t border-gray-200 dark:border-[#2A2A2A] text-[13px]">
                 <td className="py-2.5 pl-4 pr-3 font-medium text-gray-700 dark:text-gray-300">
                   Extras
                 </td>
@@ -373,7 +373,7 @@ export default function ScorecardTab({
               </tr>
 
               {/* Total Row */}
-              <tr className="bg-[#F7F9FA] dark:bg-[#232830] border-y border-gray-200 dark:border-[#2D333B] text-[13px] sm:text-sm">
+              <tr className="bg-[#F7F9FA] dark:bg-[#222222] border-y border-gray-200 dark:border-[#2A2A2A] text-[13px] sm:text-sm">
                 <td className="py-3 pl-4 pr-3 font-bold text-gray-900 dark:text-white">
                   Total
                 </td>
@@ -392,7 +392,7 @@ export default function ScorecardTab({
 
         {/* Yet to bat */}
         {yetToBat.length > 0 && (
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2D333B] text-xs leading-relaxed">
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2A2A2A] text-xs leading-relaxed">
             <span className="font-semibold text-gray-900 dark:text-gray-100 mr-2">
               Yet to bat
             </span>
@@ -404,7 +404,7 @@ export default function ScorecardTab({
 
         {/* Fall of Wickets */}
         {fallOfWickets.length > 0 && (
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2D333B]">
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-[#2A2A2A]">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
               Fall of Wickets
             </h3>
@@ -465,7 +465,7 @@ export default function ScorecardTab({
                   return (
                     <tr
                       key={row?.name || idx}
-                      className="hover:bg-gray-50 dark:hover:bg-[#232830]/55 transition-colors"
+                      className="hover:bg-gray-50 dark:hover:bg-[#242424] transition-colors"
                     >
                       <td className="py-2.5 pl-4 pr-3 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
                         {row?.name || 'Bowler'}

@@ -125,7 +125,7 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
   return (
     <nav
       aria-label="Live matches"
-      className="w-full bg-[#162333] dark:bg-[#0B0D10] border-b border-black/25 dark:border-[#1E232A]"
+      className="w-full bg-[#162333] dark:bg-[#0A0A0A] border-b border-black/25 dark:border-[#262626]"
     >
       <div className="max-w-7xl mx-auto px-0 sm:px-6">
         <div className="flex items-stretch overflow-x-auto no-scrollbar divide-x divide-white/10">
@@ -152,7 +152,7 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
                 onClick={() => onSelectMatch?.(id)}
                 className={`relative shrink-0 min-w-[205px] max-w-[250px] px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB] ${
                   isActive
-                    ? 'bg-[#1E3046] dark:bg-[#171B22] text-white'
+                    ? 'bg-[#1E3046] dark:bg-[#1E1E1E] text-white'
                     : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
                 }`}
               >

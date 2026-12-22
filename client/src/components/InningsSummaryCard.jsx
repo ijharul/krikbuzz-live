@@ -52,7 +52,7 @@ export default function InningsSummaryCard({ summaries = [] }) {
                       key={`${innNum}-hl-${hIdx}`}
                       className="flex items-start gap-2 text-xs sm:text-[13px] text-gray-700 dark:text-gray-300 leading-relaxed"
                     >
-                      <span className="font-bold tabular text-[#1D4ED8] dark:text-[#60A5FA] shrink-0">
+                      <span className="font-bold tabular text-[#1D4ED8] dark:text-white shrink-0">
                         {hIdx + 1}.
                       </span>
                       <span>{item}</span>

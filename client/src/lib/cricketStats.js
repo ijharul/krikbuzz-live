@@ -37,7 +37,7 @@ export function getBallBadgeStyle(ball) {
   if (!ball) {
     return {
       text: '·',
-      cls: 'bg-gray-200 text-gray-700 dark:bg-[#2B313A] dark:text-gray-300'
+      cls: 'bg-gray-200 text-gray-700 dark:bg-[#2B2B2B] dark:text-gray-300'
     };
   }
   if (ball.isWicket || ball.eventTag === 'WICKET') {
@@ -46,25 +46,25 @@ export function getBallBadgeStyle(ball) {
   if (ball.extraType === 'wide') {
     return {
       text: ball.extras > 1 ? `Wd+${ball.extras - 1}` : 'Wd',
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#3A2E14] dark:text-[#FCD34D] dark:border-[#6B5016]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#282828] dark:text-[#E5E5E5] dark:border-[#404040]'
     };
   }
   if (ball.extraType === 'noball') {
     return {
       text: ball.runsBat > 0 ? `Nb+${ball.runsBat}` : 'Nb',
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#3A2E14] dark:text-[#FCD34D] dark:border-[#6B5016]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#282828] dark:text-[#E5E5E5] dark:border-[#404040]'
     };
   }
   if (ball.extraType === 'bye') {
     return {
       text: `${ball.totalRuns || ball.extras || 0}B`,
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#3A2E14] dark:text-[#FCD34D] dark:border-[#6B5016]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#282828] dark:text-[#E5E5E5] dark:border-[#404040]'
     };
   }
   if (ball.extraType === 'legbye') {
     return {
       text: `${ball.totalRuns || ball.extras || 0}Lb`,
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#3A2E14] dark:text-[#FCD34D] dark:border-[#6B5016]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] dark:bg-[#282828] dark:text-[#E5E5E5] dark:border-[#404040]'
     };
   }
   const batRuns = Number(ball.runsBat ?? ball.totalRuns ?? 0);
@@ -78,12 +78,12 @@ export function getBallBadgeStyle(ball) {
   if (total === 0) {
     return {
       text: '0',
-      cls: 'bg-gray-200 text-gray-700 dark:bg-[#2B313A] dark:text-gray-300'
+      cls: 'bg-gray-200 text-gray-700 dark:bg-[#2B2B2B] dark:text-gray-300'
     };
   }
   return {
     text: String(total),
-    cls: 'bg-[#DCFCE7] text-[#166534] dark:bg-[#193529] dark:text-[#86EFAC]'
+    cls: 'bg-[#DCFCE7] text-[#166534] dark:bg-[#262626] dark:text-[#E5E5E5]'
   };
 }
 

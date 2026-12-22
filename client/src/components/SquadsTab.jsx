@@ -5,9 +5,9 @@ import { getTeamColor } from '../lib/cricketStats.js';
 function getStatusLabel(status) {
   switch (status) {
     case 'live':
-      return { text: 'Live', cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' };
+      return { text: 'Live', cls: 'text-[#1D4ED8] dark:text-white' };
     case 'innings_break':
-      return { text: 'Innings Break', cls: 'text-[#B45309] dark:text-[#FCD34D]' };
+      return { text: 'Innings Break', cls: 'text-[#B45309] dark:text-[#E5E5E5]' };
     case 'completed':
       return { text: 'Completed', cls: 'text-gray-600 dark:text-gray-400' };
     default:
@@ -66,7 +66,7 @@ function TeamSquadCard({ team, match }) {
             return (
               <li
                 key={`${team?.code || 'team'}-${player}-${idx}`}
-                className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-[#232830]/55 transition-colors"
+                className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-[#242424] transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-5 text-xs font-medium tabular text-gray-400 dark:text-gray-500 shrink-0 text-right">
@@ -79,8 +79,8 @@ function TeamSquadCard({ team, match }) {
                 <span
                   className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold border ${
                     isBowler
-                      ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#162235] dark:text-[#93C5FD] dark:border-[#263B59]'
-                      : 'bg-gray-100 text-gray-600 border-gray-200 dark:bg-[#232830] dark:text-gray-300 dark:border-[#2D333B]'
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#222222] dark:text-[#E5E5E5] dark:border-[#333333]'
+                      : 'bg-gray-100 text-gray-600 border-gray-200 dark:bg-[#222222] dark:text-gray-300 dark:border-[#2A2A2A]'
                   }`}
                 >
                   {isBowler ? 'Bowler' : 'Bat'}
@@ -100,7 +100,7 @@ export default function SquadsTab({ match }) {
   if (!match || !hasTeams) {
     return (
       <section aria-label="Playing XIs" className="cb-card px-4 py-12 text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#232830] text-gray-400 dark:text-gray-500">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#222222] text-gray-400 dark:text-gray-500">
           <Users className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -124,7 +124,7 @@ export default function SquadsTab({ match }) {
         className="cb-card px-4 py-3 flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-[13px]">
-          <span className="inline-flex items-center rounded border border-gray-200 dark:border-[#2D333B] bg-[#F7F9FA] dark:bg-[#232830] px-2 py-0.5 text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase">
+          <span className="inline-flex items-center rounded border border-gray-200 dark:border-[#2A2A2A] bg-[#F7F9FA] dark:bg-[#222222] px-2 py-0.5 text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase">
             {match.format || 'T6'}
           </span>
           {match.venue && (

@@ -105,13 +105,13 @@ function getStatusDisplay(status) {
     case 'innings_break':
       return {
         label: 'INNINGS BREAK',
-        cls: 'text-[#B45309] dark:text-[#FBBF24]',
+        cls: 'text-[#B45309] dark:text-[#D4D4D4]',
         dot: false
       };
     case 'completed':
       return {
         label: 'COMPLETED',
-        cls: 'text-[#1D4ED8] dark:text-[#60A5FA]',
+        cls: 'text-[#1D4ED8] dark:text-white',
         dot: false
       };
     default:
@@ -474,7 +474,7 @@ export default function Scoreboard({
               type="button"
               onClick={onRefresh}
               aria-label="Sync scoreboard"
-              className="rounded p-1 text-gray-500 hover:text-gray-800 hover:bg-gray-200/70 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-[#2D333B] transition-colors lg:hidden"
+              className="rounded p-1 text-gray-500 hover:text-gray-800 hover:bg-gray-200/70 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-[#2A2A2A] transition-colors lg:hidden"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -488,10 +488,10 @@ export default function Scoreboard({
           key={lastBall?.seq ?? eventTag}
           className={`animate-row-in px-4 py-1.5 border-b cb-divider border-l-4 flex items-center justify-between gap-3 text-xs font-semibold ${
             eventTag === 'WICKET'
-              ? 'border-l-[#DC2626] bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#2A1517] dark:text-[#FCA5A5]'
+              ? 'border-l-[#DC2626] bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#1E1E1E] dark:text-[#F87171]'
               : eventTag === 'SIX'
-                ? 'border-l-[#6D28D9] bg-[#F5F3FF] text-[#5B21B6] dark:bg-[#221B35] dark:text-[#C4B5FD]'
-                : 'border-l-[#1D4ED8] bg-[#EFF6FF] text-[#1E40AF] dark:bg-[#152238] dark:text-[#93C5FD]'
+                ? 'border-l-[#6D28D9] bg-[#F5F3FF] text-[#5B21B6] dark:bg-[#1E1E1E] dark:text-[#E5E5E5]'
+                : 'border-l-[#1D4ED8] bg-[#EFF6FF] text-[#1E40AF] dark:bg-[#1E1E1E] dark:text-[#E5E5E5]'
           }`}
         >
           <span className="truncate">
@@ -618,11 +618,11 @@ export default function Scoreboard({
         {/* Result / Situation Line */}
         <p className="text-[13px] sm:text-sm leading-snug tabular">
           {isCompleted ? (
-            <span className="font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
+            <span className="font-semibold text-[#1D4ED8] dark:text-white">
               {resultText || 'Match completed'}
             </span>
           ) : isBreak ? (
-            <span className="font-semibold text-[#B45309] dark:text-[#FBBF24]">
+            <span className="font-semibold text-[#B45309] dark:text-[#D4D4D4]">
               Innings break
               {target !== null ? (
                 <span className="font-medium text-gray-700 dark:text-gray-300">
@@ -643,7 +643,7 @@ export default function Scoreboard({
             </>
           ) : (
             <>
-              <span className="font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
+              <span className="font-semibold text-[#1D4ED8] dark:text-white">
                 {battingTeam.code} batting
               </span>
               <span className="text-gray-600 dark:text-gray-300 font-medium">
@@ -682,7 +682,7 @@ export default function Scoreboard({
             <div
               role="img"
               aria-label={`Win probability: ${firstTeam.code} ${firstPct} percent, ${secondTeam.code} ${secondPct} percent`}
-              className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#2D333B]"
+              className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#303030]"
             >
               <div
                 className="h-full transition-[width] duration-500 ease-out"
@@ -698,7 +698,7 @@ export default function Scoreboard({
       </div>
 
       {/* Bottom Compact Strip: This Over + Partnership / Crease */}
-      <div className="border-t cb-divider bg-[#F7F9FA] dark:bg-[#171B21] px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+      <div className="border-t cb-divider bg-[#F7F9FA] dark:bg-[#1C1C1C] px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 shrink-0">
             This Over:

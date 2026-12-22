@@ -33,12 +33,12 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
   };
 
   const neutralBtn =
-    'inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-[#3A414B] bg-white dark:bg-[#232830] px-2.5 py-1 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#2D333B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
+    'inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-[#383838] bg-white dark:bg-[#222222] px-2.5 py-1 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#2A2A2A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
 
   return (
     <section
       aria-label="Match controls for admin"
-      className="w-full bg-[#FFFBEB] dark:bg-[#262112] border-b border-amber-200 dark:border-amber-900/60"
+      className="w-full bg-[#FFFBEB] dark:bg-[#1E1E1E] border-b border-amber-200 dark:border-[#333333]"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0">
@@ -71,7 +71,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             type="button"
             disabled={busy}
             onClick={() => handleAction({ forcedOutcome: 'wicket' })}
-            className="inline-flex items-center justify-center rounded-md border border-red-300 dark:border-red-800/80 bg-white dark:bg-[#2A1517] px-2.5 py-1 text-xs font-semibold text-[#B91C1C] dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center justify-center rounded-md border border-red-300 dark:border-red-800/80 bg-white dark:bg-[#1E1E1E] px-2.5 py-1 text-xs font-semibold text-[#B91C1C] dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             Wicket
           </button>
@@ -80,7 +80,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             type="button"
             disabled={busy}
             onClick={() => handleAction({ forcedOutcome: 'six' })}
-            className="inline-flex items-center justify-center rounded-md border border-violet-300 dark:border-violet-800/80 bg-white dark:bg-[#221B35] px-2.5 py-1 text-xs font-semibold tabular text-[#6D28D9] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-md border border-violet-300 dark:border-violet-800/80 bg-white dark:bg-[#1E1E1E] px-2.5 py-1 text-xs font-semibold tabular text-[#6D28D9] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             6
           </button>
@@ -89,7 +89,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             type="button"
             disabled={busy}
             onClick={() => handleAction({ forcedOutcome: 'four' })}
-            className="inline-flex items-center justify-center rounded-md border border-blue-300 dark:border-blue-800/80 bg-white dark:bg-[#152238] px-2.5 py-1 text-xs font-semibold tabular text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-md border border-blue-300 dark:border-blue-800/80 bg-white dark:bg-[#1E1E1E] px-2.5 py-1 text-xs font-semibold tabular text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             4
           </button>
@@ -130,7 +130,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             type="button"
             disabled={busy}
             onClick={() => handleAction({ action: isPaused ? 'resume' : 'pause' })}
-            className="inline-flex items-center gap-1 rounded-md border border-amber-400/80 dark:border-amber-700 bg-white dark:bg-[#2F2713] px-2.5 py-1 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-[#3B3117] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-md border border-amber-400/80 dark:border-amber-700 bg-white dark:bg-[#222222] px-2.5 py-1 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-[#3B3117] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {isPaused ? (
               <>
@@ -152,7 +152,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
               confirmReset
                 ? 'border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                : 'border-red-300 dark:border-red-800/70 bg-white dark:bg-[#2A1517] text-[#B91C1C] dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60'
+                : 'border-red-300 dark:border-red-800/70 bg-white dark:bg-[#1E1E1E] text-[#B91C1C] dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/60'
             }`}
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />

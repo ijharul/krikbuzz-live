@@ -20,8 +20,8 @@
   }
 
   html.dark body {
-    background-color: #121417;
-    color: #e5e7eb;
+    background-color: #0f0f0f;
+    color: #f1f1f1;
   }
 
   *:focus-visible {
@@ -32,19 +32,19 @@
 
 @layer components {
   .cb-card {
-    @apply bg-white dark:bg-[#1B1F24] border border-gray-200 dark:border-[#2D333B] rounded-lg shadow-[0_1px_2px_rgba(16,24,40,0.05)];
+    @apply bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#2A2A2A] rounded-lg shadow-[0_1px_2px_rgba(16,24,40,0.05)];
   }
 
   .cb-divider {
-    @apply border-gray-200 dark:border-[#2D333B];
+    @apply border-gray-200 dark:border-[#2A2A2A];
   }
 
   .cb-section-bar {
-    @apply bg-[#F7F9FA] dark:bg-[#232830] border-b border-gray-200 dark:border-[#2D333B];
+    @apply bg-[#F7F9FA] dark:bg-[#222222] border-b border-gray-200 dark:border-[#2A2A2A];
   }
 
   .cb-over-summary {
-    @apply bg-[#EFF6FF] dark:bg-[#162235] border-y border-[#BFDBFE] dark:border-[#263B59];
+    @apply bg-[#EFF6FF] dark:bg-[#222222] border-y border-[#BFDBFE] dark:border-[#333333];
   }
 }
 
@@ -60,7 +60,7 @@
   }
 
   html.dark .skeleton-shimmer {
-    background: linear-gradient(90deg, #232830 25%, #2d333b 50%, #232830 75%);
+    background: linear-gradient(90deg, #222222 25%, #2e2e2e 50%, #222222 75%);
     background-size: 200% 100%;
     animation: shimmer 1.6s linear infinite;
   }

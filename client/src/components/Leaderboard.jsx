@@ -77,7 +77,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
       </div>
 
       {loading && safeEntries.length === 0 ? (
-        <div className="divide-y divide-gray-100 dark:divide-[#2D333B]/70 px-4" aria-busy="true" aria-label="Loading leaderboard">
+        <div className="divide-y divide-gray-100 dark:divide-[#262626] px-4" aria-busy="true" aria-label="Loading leaderboard">
           {[0, 1, 2, 3].map((idx) => (
             <div key={idx} className="flex items-center justify-between gap-3 py-2.5">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -102,7 +102,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse" aria-label="Leaderboard standings">
             <thead>
-              <tr className="border-b cb-divider bg-gray-50/70 dark:bg-[#1B1F24] text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <tr className="border-b cb-divider bg-gray-50/70 dark:bg-[#181818] text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 <th scope="col" className="w-10 py-1.5 pl-4 pr-1 text-center">
                   #
                 </th>
@@ -114,7 +114,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-[#2D333B]/70">
+            <tbody className="divide-y divide-gray-100 dark:divide-[#262626]">
               {safeEntries.map((entry, idx) => {
                 const rank = typeof entry?.rank === 'number' ? entry.rank : idx + 1;
                 const entryUserId = entry?.userId ?? entry?.id ?? null;
@@ -132,8 +132,8 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                     key={rowKey}
                     className={`transition-colors ${
                       isCurrentUser
-                        ? 'bg-[#EFF6FF]/70 dark:bg-[#162235]/70'
-                        : 'hover:bg-gray-50/80 dark:hover:bg-[#232830]/60'
+                        ? 'bg-[#EFF6FF]/70 dark:bg-[#222222]/70'
+                        : 'hover:bg-gray-50/80 dark:hover:bg-[#242424]'
                     }`}
                   >
                     <td className="py-2.5 pl-4 pr-1 text-center align-middle">
@@ -153,7 +153,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                             isCurrentUser
                               ? 'bg-[#2563EB] text-white'
-                              : 'bg-gray-100 text-gray-700 dark:bg-[#232830] dark:text-gray-300'
+                              : 'bg-gray-100 text-gray-700 dark:bg-[#222222] dark:text-gray-300'
                           }`}
                           aria-hidden="true"
                         >
@@ -171,7 +171,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                               {name}
                             </span>
                             {isCurrentUser && (
-                              <span className="shrink-0 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-px text-[10px] font-semibold text-[#1D4ED8] dark:border-[#263B59] dark:bg-[#162235] dark:text-emerald-300">
+                              <span className="shrink-0 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-px text-[10px] font-semibold text-[#1D4ED8] dark:border-[#333333] dark:bg-[#222222] dark:text-emerald-300">
                                 You
                               </span>
                             )}

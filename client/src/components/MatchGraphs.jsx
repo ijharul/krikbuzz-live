@@ -38,7 +38,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
   if (!hasData) {
     return (
       <section aria-label="Match graphs" className="cb-card px-4 py-12 text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#232830] text-gray-400 dark:text-gray-500">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#222222] text-gray-400 dark:text-gray-500">
           <BarChart3 className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -115,11 +115,11 @@ export default function MatchGraphs({ balls = [], match = null }) {
 
   const breakdownItems = [
     { label: 'Dots', value: breakdown.dots, cls: 'text-gray-700 dark:text-gray-200' },
-    { label: '1s', value: breakdown.singles, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
-    { label: '2s/3s', value: breakdown.twos + breakdown.threes, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
-    { label: '4s', value: breakdown.fours, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
-    { label: '6s', value: breakdown.sixes, cls: 'text-[#6D28D9] dark:text-[#A78BFA]' },
-    { label: 'Extras', value: breakdown.extras, cls: 'text-[#B45309] dark:text-[#FCD34D]' }
+    { label: '1s', value: breakdown.singles, cls: 'text-[#1D4ED8] dark:text-white' },
+    { label: '2s/3s', value: breakdown.twos + breakdown.threes, cls: 'text-[#1D4ED8] dark:text-white' },
+    { label: '4s', value: breakdown.fours, cls: 'text-[#1D4ED8] dark:text-white' },
+    { label: '6s', value: breakdown.sixes, cls: 'text-[#6D28D9] dark:text-[#D4D4D4]' },
+    { label: 'Extras', value: breakdown.extras, cls: 'text-[#B45309] dark:text-[#E5E5E5]' }
   ];
 
   return (
@@ -164,7 +164,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
         {/* Dynamic Hover Readout Bar */}
         <div className="px-4 pt-3 flex items-center justify-between gap-2 min-h-[28px] text-xs text-gray-600 dark:text-gray-400">
           {hoveredManhattanOver ? (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded border border-gray-200 dark:border-[#2D333B] bg-[#F7F9FA] dark:bg-[#232830] px-2.5 py-1 tabular">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded border border-gray-200 dark:border-[#2A2A2A] bg-[#F7F9FA] dark:bg-[#222222] px-2.5 py-1 tabular">
               <span className="font-bold text-gray-900 dark:text-gray-100">
                 Over {hoveredManhattanOver}
               </span>
@@ -373,7 +373,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
         {/* Dynamic Tooltip Pill */}
         <div className="px-4 pt-3 flex items-center justify-between gap-2 min-h-[28px] text-xs text-gray-600 dark:text-gray-400">
           {hoveredWormOver ? (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded border border-gray-200 dark:border-[#2D333B] bg-[#F7F9FA] dark:bg-[#232830] px-2.5 py-1 tabular">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded border border-gray-200 dark:border-[#2A2A2A] bg-[#F7F9FA] dark:bg-[#222222] px-2.5 py-1 tabular">
               <span className="font-bold text-gray-900 dark:text-gray-100">
                 After Over {hoveredWormOver}
               </span>
@@ -521,7 +521,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
                         cy={cy}
                         r={isActive ? 6 : 4.5}
                         fill="#DC2626"
-                        className="stroke-white dark:stroke-[#1B1F24]"
+                        className="stroke-white dark:stroke-[#181818]"
                         strokeWidth={1.75}
                       />
                     ) : (
@@ -530,7 +530,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
                         cy={cy}
                         r={isActive ? 4.5 : 3}
                         fill={color}
-                        className="stroke-white dark:stroke-[#1B1F24]"
+                        className="stroke-white dark:stroke-[#181818]"
                         strokeWidth={1.25}
                       />
                     )}
@@ -588,7 +588,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
             {breakdownItems.map((item) => (
               <div
                 key={item.label}
-                className="rounded-md border border-gray-200 dark:border-[#2D333B] bg-[#F7F9FA] dark:bg-[#232830] px-3 py-2.5 text-center"
+                className="rounded-md border border-gray-200 dark:border-[#2A2A2A] bg-[#F7F9FA] dark:bg-[#222222] px-3 py-2.5 text-center"
               >
                 <div className={`text-lg font-extrabold tabular leading-tight ${item.cls}`}>
                   {item.value}
@@ -611,7 +611,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
               </span>
             </div>
             <div
-              className="h-2.5 w-full rounded-full overflow-hidden flex bg-gray-100 dark:bg-[#262C34]"
+              className="h-2.5 w-full rounded-full overflow-hidden flex bg-gray-100 dark:bg-[#282828]"
               role="img"
               aria-label={`Runs distribution: ${Math.round(fourPct)}% fours, ${Math.round(sixPct)}% sixes, ${Math.round(runPct)}% running, ${Math.round(extPct)}% extras`}
             >
