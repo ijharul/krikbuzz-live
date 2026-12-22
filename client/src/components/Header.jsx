@@ -77,7 +77,7 @@ function getStatusConfig(wsStatus, isOffline) {
   };
 }
 
-function CricketBallMark() {
+function BrandMark() {
   return (
     <svg
       width="24"
@@ -88,21 +88,9 @@ function CricketBallMark() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <circle cx="12" cy="12" r="10.25" stroke="white" strokeWidth="1.75" />
-      <path
-        d="M5.4 6.2C8.4 9.2 10.2 12.8 10.6 18.9"
-        stroke="white"
-        strokeWidth="1.25"
-        strokeDasharray="2 1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M13.4 5.1C13.8 11.2 15.6 14.8 18.6 17.8"
-        stroke="white"
-        strokeWidth="1.25"
-        strokeDasharray="2 1.8"
-        strokeLinecap="round"
-      />
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#E11D48" />
+      <path d="M8 7.5V16.5M12 7.5V16.5M16 7.5V16.5" stroke="white" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M7.2 7.5H16.8" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -139,14 +127,14 @@ export default function Header({
   const isDark = theme === 'dark';
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-turf dark:bg-[#0D5B47] border-b border-[#007D60] dark:border-[#094233]">
+    <header className="sticky top-0 z-40 w-full bg-[#0F2942] dark:bg-[#0A1929] border-b border-[#0B1F33] dark:border-[#071320]">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-[50px] flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
         {/* Left: Brand Mark + Live Status */}
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 select-none">
-            <CricketBallMark />
-            <span className="text-[17px] sm:text-[19px] font-extrabold tracking-tight text-white leading-none lowercase">
-              krikbuzz
+            <BrandMark />
+            <span className="text-[17px] sm:text-[19px] font-bold tracking-tight text-white leading-none">
+              Krikbuzz
             </span>
           </div>
 

@@ -15,7 +15,7 @@
 
   body {
     min-height: 100dvh;
-    background-color: #f0f2f5;
+    background-color: #F4F6F9;
     color: #111827;
   }
 
@@ -25,7 +25,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #009270;
+    outline: 2px solid #2563EB;
     outline-offset: 2px;
   }
 }
@@ -44,7 +44,7 @@
   }
 
   .cb-over-summary {
-    @apply bg-[#EBF5F2] dark:bg-[#1C2824] border-y border-[#CDE5DD] dark:border-[#2A423A];
+    @apply bg-[#EFF6FF] dark:bg-[#162235] border-y border-[#BFDBFE] dark:border-[#263B59];
   }
 }
 

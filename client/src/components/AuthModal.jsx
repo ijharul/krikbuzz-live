@@ -144,11 +144,11 @@ export default function AuthModal({
         onClick={(e) => e.stopPropagation()}
         className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl animate-toast-in dark:border-[#2D333B] dark:bg-[#1B1F24]"
       >
-        <div className="h-1 w-full bg-[#009270]" aria-hidden="true" />
+        <div className="h-1 w-full bg-[#2563EB]" aria-hidden="true" />
 
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#009270]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
               Krikbuzz Live
             </p>
             <h2
@@ -186,7 +186,7 @@ export default function AuthModal({
             onClick={() => switchMode('login')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               !isSignup
-                ? 'border-[#009270] text-[#007559] dark:text-[#009270]'
+                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#2563EB]'
                 : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
@@ -199,7 +199,7 @@ export default function AuthModal({
             onClick={() => switchMode('signup')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               isSignup
-                ? 'border-[#009270] text-[#007559] dark:text-[#009270]'
+                ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#2563EB]'
                 : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
@@ -245,7 +245,7 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder="Your name"
-                  className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                  className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
               </div>
             )}
@@ -270,7 +270,7 @@ export default function AuthModal({
                   if (error) setError('');
                 }}
                 placeholder="you@example.com"
-                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
               />
             </div>
 
@@ -295,7 +295,7 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
-                  className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                  className="block w-full rounded-lg border border-gray-300 bg-white pl-3 pr-10 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
                 <button
                   type="button"
@@ -320,7 +320,7 @@ export default function AuthModal({
             <button
               type="submit"
               disabled={submitting}
-              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#009270] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>

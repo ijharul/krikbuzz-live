@@ -11,7 +11,7 @@ export function getCycleBalls(balls = [], match = null) {
   return [...filtered].sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
 }
 
-export function getTeamColor(teamCode, match, fallback = '#009270') {
+export function getTeamColor(teamCode, match, fallback = '#2563EB') {
   const code = String(teamCode || '').toUpperCase();
   if (match?.teamA?.code?.toUpperCase() === code && match.teamA.color) {
     return match.teamA.color;

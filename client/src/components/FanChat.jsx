@@ -25,7 +25,7 @@ function formatTime(value) {
 
 function getConnectionDot(status) {
   if (status === 'live' || status === 'connected' || status === 'open') {
-    return { color: 'bg-[#009270]', label: 'Live' };
+    return { color: 'bg-[#2563EB]', label: 'Live' };
   }
   if (status === 'reconnecting' || status === 'connecting') {
     return { color: 'bg-amber-500', label: 'Connecting' };
@@ -238,7 +238,7 @@ export default function FanChat({
                   <span
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                       isOwn
-                        ? 'bg-[#EBF5F2] text-[#007559] border border-[#CDE5DD] dark:bg-[#1C2824] dark:text-emerald-300 dark:border-[#2A423A]'
+                        ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] dark:bg-[#162235] dark:text-emerald-300 dark:border-[#263B59]'
                         : 'bg-gray-100 text-gray-600 dark:bg-[#232830] dark:text-gray-300'
                     }`}
                     aria-hidden="true"
@@ -251,7 +251,7 @@ export default function FanChat({
                       <span
                         className={`text-xs font-semibold truncate ${
                           isOwn
-                            ? 'text-[#007559] dark:text-[#009270]'
+                            ? 'text-[#1D4ED8] dark:text-[#2563EB]'
                             : 'text-gray-900 dark:text-gray-100'
                         }`}
                       >
@@ -280,7 +280,7 @@ export default function FanChat({
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#009270] px-3 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#007559]"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
           >
             <span>New messages</span>
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -341,7 +341,7 @@ export default function FanChat({
             <button
               type="button"
               onClick={() => onOpenAuth?.('login')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#009270] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               Sign in
@@ -367,7 +367,7 @@ export default function FanChat({
                   onKeyDown={handleKeyDown}
                   placeholder="Write a message…"
                   disabled={sending}
-                  className="block w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#009270] focus:outline-none focus:ring-1 focus:ring-[#009270]/30 disabled:opacity-60 max-h-24 scrollbar-thin dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
+                  className="block w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]/30 disabled:opacity-60 max-h-24 scrollbar-thin dark:border-[#2D333B] dark:bg-[#121417] dark:text-gray-100 dark:placeholder:text-gray-500"
                 />
               </div>
 
@@ -375,7 +375,7 @@ export default function FanChat({
                 type="submit"
                 disabled={sending || cooldown > 0 || text.trim().length === 0}
                 aria-label={cooldown > 0 ? `Wait ${cooldown} seconds to send` : 'Send message'}
-                className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#009270] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
+                className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
               >
                 {sending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

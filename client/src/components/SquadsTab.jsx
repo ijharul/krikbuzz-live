@@ -5,7 +5,7 @@ import { getTeamColor } from '../lib/cricketStats.js';
 function getStatusLabel(status) {
   switch (status) {
     case 'live':
-      return { text: 'Live', cls: 'text-[#007559] dark:text-[#4DD4AC]' };
+      return { text: 'Live', cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' };
     case 'innings_break':
       return { text: 'Innings Break', cls: 'text-[#B45309] dark:text-[#FCD34D]' };
     case 'completed':
@@ -22,7 +22,7 @@ function TeamSquadCard({ team, match }) {
       .map((name) => String(name || '').trim().toLowerCase())
       .filter(Boolean)
   );
-  const teamColor = getTeamColor(team?.code, match, '#009270');
+  const teamColor = getTeamColor(team?.code, match, '#2563EB');
 
   return (
     <section
@@ -79,7 +79,7 @@ function TeamSquadCard({ team, match }) {
                 <span
                   className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold border ${
                     isBowler
-                      ? 'bg-[#EBF5F2] text-[#007559] border-[#CDE5DD] dark:bg-[#1C2824] dark:text-[#6EE7B7] dark:border-[#2A423A]'
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#162235] dark:text-[#93C5FD] dark:border-[#263B59]'
                       : 'bg-gray-100 text-gray-600 border-gray-200 dark:bg-[#232830] dark:text-gray-300 dark:border-[#2D333B]'
                   }`}
                 >
@@ -129,7 +129,7 @@ export default function SquadsTab({ match }) {
           </span>
           {match.venue && (
             <span className="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 font-medium">
-              <MapPin className="h-3.5 w-3.5 text-[#009270] shrink-0" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
               {match.venue}
             </span>
           )}

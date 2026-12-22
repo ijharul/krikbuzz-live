@@ -65,7 +65,7 @@ function getPointsPillClasses(isScored, pts) {
     return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700';
   }
   if (pts >= 10) {
-    return 'bg-[#EBF5F2] text-[#007559] border-[#CDE5DD] dark:bg-[#1C2824] dark:text-emerald-300 dark:border-[#2A423A]';
+    return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#162235] dark:text-emerald-300 dark:border-[#263B59]';
   }
   if (pts > 0) {
     return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60';
@@ -253,14 +253,14 @@ export default function PredictionsPanel({
               aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
                 feedback.type === 'success'
-                  ? 'border-[#CDE5DD] bg-[#EBF5F2] text-[#005A45] dark:border-[#2A423A] dark:bg-[#1C2824] dark:text-emerald-200'
+                  ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A] dark:border-[#263B59] dark:bg-[#162235] dark:text-emerald-200'
                   : feedback.type === 'locked' || feedback.type === 'warning'
                     ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200'
                     : 'border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-200'
               }`}
             >
               {feedback.type === 'success' ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#009270]" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#2563EB]" aria-hidden="true" />
               ) : feedback.type === 'locked' ? (
                 <Lock className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               ) : (
@@ -281,12 +281,12 @@ export default function PredictionsPanel({
           )}
 
           {existingPrediction ? (
-            <div className="rounded-lg border border-[#CDE5DD] bg-[#EBF5F2] px-3.5 py-3 dark:border-[#2A423A] dark:bg-[#1C2824]">
+            <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-3 dark:border-[#263B59] dark:bg-[#162235]">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#009270]" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#005A45] dark:text-emerald-200 tabular">
+                    <p className="text-xs font-semibold text-[#1E3A8A] dark:text-emerald-200 tabular">
                       Locked: {formatBucketLabel(existingPrediction.bucket)} runs
                     </p>
                     <p className="text-[11px] text-gray-600 dark:text-gray-400 tabular">
@@ -353,7 +353,7 @@ export default function PredictionsPanel({
                         }}
                         className={`flex flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-center transition-colors ${
                           isSelected
-                            ? 'border-[#009270] bg-[#EBF5F2] text-[#005A45] dark:border-[#009270] dark:bg-[#1C2824] dark:text-emerald-200'
+                            ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1E3A8A] dark:border-[#2563EB] dark:bg-[#162235] dark:text-emerald-200'
                             : isLocked
                               ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed dark:border-[#2D333B] dark:bg-[#232830]/60 dark:text-gray-500'
                               : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50 dark:border-[#2D333B] dark:bg-[#1B1F24] dark:text-gray-200 dark:hover:border-[#444C56] dark:hover:bg-[#232830]'
@@ -365,7 +365,7 @@ export default function PredictionsPanel({
                         <span
                           className={`mt-0.5 text-[11px] leading-tight ${
                             isSelected
-                              ? 'text-[#007559] dark:text-emerald-300/90'
+                              ? 'text-[#1D4ED8] dark:text-emerald-300/90'
                               : 'text-gray-500 dark:text-gray-400'
                           }`}
                         >
@@ -385,7 +385,7 @@ export default function PredictionsPanel({
                   <button
                     type="button"
                     onClick={() => onOpenAuth?.('login')}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#009270] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#007559]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                     Sign in to play
@@ -395,7 +395,7 @@ export default function PredictionsPanel({
                 <button
                   type="submit"
                   disabled={isLocked || submitting || !selectedBucket}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#009270] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#007559] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-[#232830] dark:disabled:text-gray-500"
                 >
                   {submitting ? (
                     <>

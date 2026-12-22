@@ -111,7 +111,7 @@ function getStatusDisplay(status) {
     case 'completed':
       return {
         label: 'COMPLETED',
-        cls: 'text-[#007559] dark:text-[#34D399]',
+        cls: 'text-[#1D4ED8] dark:text-[#60A5FA]',
         dot: false
       };
     default:
@@ -532,7 +532,7 @@ export default function Scoreboard({
               </span>
               {!isCompleted && !isBreak && currentInningsNum === 1 && (
                 <span
-                  className="h-2 w-2 rounded-full bg-[#009270] shrink-0"
+                  className="h-2 w-2 rounded-full bg-[#2563EB] shrink-0"
                   title="Currently batting"
                   aria-label="Currently batting"
                 />
@@ -580,7 +580,7 @@ export default function Scoreboard({
               </span>
               {!isCompleted && !isBreak && currentInningsNum === 2 && (
                 <span
-                  className="h-2 w-2 rounded-full bg-[#009270] shrink-0"
+                  className="h-2 w-2 rounded-full bg-[#2563EB] shrink-0"
                   title="Currently batting"
                   aria-label="Currently batting"
                 />
@@ -618,7 +618,7 @@ export default function Scoreboard({
         {/* Result / Situation Line */}
         <p className="text-[13px] sm:text-sm leading-snug tabular">
           {isCompleted ? (
-            <span className="font-semibold text-[#007559] dark:text-[#34D399]">
+            <span className="font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
               {resultText || 'Match completed'}
             </span>
           ) : isBreak ? (
@@ -643,7 +643,7 @@ export default function Scoreboard({
             </>
           ) : (
             <>
-              <span className="font-semibold text-[#007559] dark:text-[#34D399]">
+              <span className="font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
                 {battingTeam.code} batting
               </span>
               <span className="text-gray-600 dark:text-gray-300 font-medium">

@@ -6,12 +6,12 @@ export default {
     extend: {
       colors: {
         turf: {
-          DEFAULT: '#009270',
-          dark: '#007559',
-          deep: '#005A45',
-          soft: '#EBF5F2'
+          DEFAULT: '#2563EB',
+          dark: '#1D4ED8',
+          deep: '#1E3A8A',
+          soft: '#EFF6FF'
         },
-        canvas: '#F0F2F5',
+        canvas: '#F4F6F9',
         charcoal: {
           bg: '#121417',
           surface: '#1B1F24',
@@ -28,7 +28,7 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' }
         },
         'score-tick': {
-          '0%': { backgroundColor: 'rgba(0, 146, 112, 0.16)' },
+          '0%': { backgroundColor: 'rgba(37, 99, 235, 0.16)' },
           '100%': { backgroundColor: 'transparent' }
         },
         'toast-in': {

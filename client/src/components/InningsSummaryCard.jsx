@@ -25,7 +25,7 @@ export default function InningsSummaryCard({ summaries = [] }) {
         return (
           <article
             key={summary?.id || `${summary?.matchId || 'match'}-${summary?.cycle || 1}-${innNum}`}
-            className="cb-card border-l-4 border-l-[#009270] overflow-hidden animate-row-in"
+            className="cb-card border-l-4 border-l-[#2563EB] overflow-hidden animate-row-in"
           >
             <div className="cb-section-bar px-4 py-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs sm:text-[13px] font-bold text-gray-900 dark:text-gray-100 tabular">
@@ -52,7 +52,7 @@ export default function InningsSummaryCard({ summaries = [] }) {
                       key={`${innNum}-hl-${hIdx}`}
                       className="flex items-start gap-2 text-xs sm:text-[13px] text-gray-700 dark:text-gray-300 leading-relaxed"
                     >
-                      <span className="font-bold tabular text-[#007559] dark:text-[#34D399] shrink-0">
+                      <span className="font-bold tabular text-[#1D4ED8] dark:text-[#60A5FA] shrink-0">
                         {hIdx + 1}.
                       </span>
                       <span>{item}</span>

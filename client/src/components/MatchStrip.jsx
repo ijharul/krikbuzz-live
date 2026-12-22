@@ -125,7 +125,7 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
   return (
     <nav
       aria-label="Live matches"
-      className="w-full bg-[#22262C] dark:bg-[#0B0D10] border-b border-black/25 dark:border-[#1E232A]"
+      className="w-full bg-[#162333] dark:bg-[#0B0D10] border-b border-black/25 dark:border-[#1E232A]"
     >
       <div className="max-w-7xl mx-auto px-0 sm:px-6">
         <div className="flex items-stretch overflow-x-auto no-scrollbar divide-x divide-white/10">
@@ -150,9 +150,9 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onSelectMatch?.(id)}
-                className={`relative shrink-0 min-w-[205px] max-w-[250px] px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#009270] ${
+                className={`relative shrink-0 min-w-[205px] max-w-[250px] px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB] ${
                   isActive
-                    ? 'bg-[#2C313A] dark:bg-[#171B22] text-white'
+                    ? 'bg-[#1E3046] dark:bg-[#171B22] text-white'
                     : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
                 }`}
               >
@@ -161,11 +161,11 @@ export default function MatchStrip({ matches = [], activeMatchId, onSelectMatch 
                   <>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#009270]"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#2563EB]"
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#009270]"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#2563EB]"
                     />
                   </>
                 )}

@@ -132,7 +132,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                     key={rowKey}
                     className={`transition-colors ${
                       isCurrentUser
-                        ? 'bg-[#EBF5F2]/70 dark:bg-[#1C2824]/70'
+                        ? 'bg-[#EFF6FF]/70 dark:bg-[#162235]/70'
                         : 'hover:bg-gray-50/80 dark:hover:bg-[#232830]/60'
                     }`}
                   >
@@ -152,7 +152,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                             isCurrentUser
-                              ? 'bg-[#009270] text-white'
+                              ? 'bg-[#2563EB] text-white'
                               : 'bg-gray-100 text-gray-700 dark:bg-[#232830] dark:text-gray-300'
                           }`}
                           aria-hidden="true"
@@ -164,14 +164,14 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                             <span
                               className={`text-[13px] font-semibold truncate ${
                                 isCurrentUser
-                                  ? 'text-[#007559] dark:text-emerald-300'
+                                  ? 'text-[#1D4ED8] dark:text-emerald-300'
                                   : 'text-gray-900 dark:text-gray-100'
                               }`}
                             >
                               {name}
                             </span>
                             {isCurrentUser && (
-                              <span className="shrink-0 rounded border border-[#CDE5DD] bg-[#EBF5F2] px-1.5 py-px text-[10px] font-semibold text-[#007559] dark:border-[#2A423A] dark:bg-[#1C2824] dark:text-emerald-300">
+                              <span className="shrink-0 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-px text-[10px] font-semibold text-[#1D4ED8] dark:border-[#263B59] dark:bg-[#162235] dark:text-emerald-300">
                                 You
                               </span>
                             )}

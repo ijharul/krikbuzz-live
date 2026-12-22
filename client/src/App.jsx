@@ -135,7 +135,7 @@ function ToastStack({ toasts, onDismiss }) {
               ? 'border-l-[#D97706]'
               : toast.tone === 'six'
                 ? 'border-l-[#6D28D9]'
-                : 'border-l-[#009270]';
+                : 'border-l-[#2563EB]';
         return (
           <div
             key={toast.id}
@@ -931,10 +931,10 @@ export default function App() {
   const lastBall = useMemo(() => (balls.length > 0 ? balls[0] : null), [balls]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F0F2F5] dark:bg-[#121417] text-[#111827] dark:text-[#E5E7EB]">
+    <div className="min-h-dvh flex flex-col bg-[#F4F6F9] dark:bg-[#121417] text-[#111827] dark:text-[#E5E7EB]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#009270] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to live scoreboard
       </a>
@@ -1024,7 +1024,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => loadMatchData(activeMatchId)}
-              className="mt-4 inline-flex items-center gap-2 rounded bg-[#009270] px-4 py-2 text-sm font-semibold text-white hover:bg-[#007559] transition-colors"
+              className="mt-4 inline-flex items-center gap-2 rounded bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
             >
               <RefreshCw className="h-4 w-4" />
               Try again
@@ -1063,7 +1063,7 @@ export default function App() {
                   onClick={() => setMobileTab(id)}
                   className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'text-[#009270] dark:text-[#34D399]'
+                      ? 'text-[#2563EB] dark:text-[#60A5FA]'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                   }`}
                 >
@@ -1071,7 +1071,7 @@ export default function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                      className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
                     />
                   )}
                 </button>
@@ -1102,7 +1102,7 @@ export default function App() {
                       onClick={() => setDesktopLeftTab(id)}
                       className={`relative px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
                         active
-                          ? 'text-[#009270] dark:text-[#34D399]'
+                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                       }`}
                     >
@@ -1110,7 +1110,7 @@ export default function App() {
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                          className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
                         />
                       )}
                     </button>
@@ -1199,7 +1199,7 @@ export default function App() {
                       onClick={() => setDesktopRightTab(id)}
                       className={`relative py-3 text-sm font-semibold transition-colors ${
                         active
-                          ? 'text-[#009270] dark:text-[#34D399]'
+                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                       }`}
                     >
@@ -1207,7 +1207,7 @@ export default function App() {
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#009270] dark:bg-[#34D399]"
+                          className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-[#2563EB] dark:bg-[#60A5FA]"
                         />
                       )}
                     </button>

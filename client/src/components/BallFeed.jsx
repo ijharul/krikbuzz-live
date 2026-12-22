@@ -132,11 +132,11 @@ function OverSummaryStrip({ summary }) {
       className="cb-over-summary px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
       aria-label={`End of over ${summary.over}: ${runsText}, ${teamLabel}${summary.totalTeamRuns} for ${summary.totalTeamWickets}`}
     >
-      <div className="text-xs sm:text-[13px] text-[#005A45] dark:text-[#A7F3D0] leading-snug">
-        <span className="font-bold text-[#005A45] dark:text-[#6EE7B7] tabular">
+      <div className="text-xs sm:text-[13px] text-[#1E3A8A] dark:text-[#BFDBFE] leading-snug">
+        <span className="font-bold text-[#1E3A8A] dark:text-[#93C5FD] tabular">
           End of Over {summary.over}
         </span>
-        <span className="mx-1.5 text-[#009270]/60 dark:text-[#6EE7B7]/40" aria-hidden="true">
+        <span className="mx-1.5 text-[#2563EB]/60 dark:text-[#93C5FD]/40" aria-hidden="true">
           ·
         </span>
         <span className="font-semibold tabular text-gray-800 dark:text-gray-100">
@@ -147,7 +147,7 @@ function OverSummaryStrip({ summary }) {
             {wicketsText}
           </span>
         ) : null}
-        <span className="mx-1.5 text-[#009270]/60 dark:text-[#6EE7B7]/40" aria-hidden="true">
+        <span className="mx-1.5 text-[#2563EB]/60 dark:text-[#93C5FD]/40" aria-hidden="true">
           ·
         </span>
         <span className="font-bold tabular text-gray-900 dark:text-white">
@@ -303,14 +303,14 @@ export default function BallFeed({
                 onKeyDown={(e) => handleFilterKeyDown(e, idx)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   active
-                    ? 'border-[#009270] text-[#007559] dark:text-[#4DD4AC]'
+                    ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#60A5FA]'
                     : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
                   className={`tabular text-[11px] ${
-                    active ? 'text-[#007559]/80 dark:text-[#4DD4AC]/80' : 'text-gray-400 dark:text-gray-500'
+                    active ? 'text-[#1D4ED8]/80 dark:text-[#60A5FA]/80' : 'text-gray-400 dark:text-gray-500'
                   }`}
                 >
                   {count}
@@ -353,7 +353,7 @@ export default function BallFeed({
               <button
                 type="button"
                 onClick={() => onFilterChange('all')}
-                className="mt-3 inline-flex items-center rounded-md border border-gray-300 dark:border-[#374151] bg-white dark:bg-[#232830] px-3 py-1.5 text-xs font-semibold text-[#007559] dark:text-[#4DD4AC] hover:bg-gray-50 dark:hover:bg-[#2D333B] transition-colors"
+                className="mt-3 inline-flex items-center rounded-md border border-gray-300 dark:border-[#374151] bg-white dark:bg-[#232830] px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA] hover:bg-gray-50 dark:hover:bg-[#2D333B] transition-colors"
               >
                 Show all deliveries
               </button>

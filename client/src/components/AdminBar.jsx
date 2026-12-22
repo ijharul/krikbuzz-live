@@ -62,7 +62,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate }) {
             type="button"
             disabled={busy}
             onClick={() => handleAction({})}
-            className="inline-flex items-center justify-center rounded-md border border-[#007559] bg-[#009270] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#007559] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center justify-center rounded-md border border-[#1D4ED8] bg-[#2563EB] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             Next Ball
           </button>

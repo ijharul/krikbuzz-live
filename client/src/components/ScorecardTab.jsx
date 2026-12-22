@@ -235,7 +235,7 @@ export default function ScorecardTab({
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={`py-3 text-xs sm:text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   isSelected
-                    ? 'border-[#009270] text-[#007559] dark:text-[#4DD4AC]'
+                    ? 'border-[#2563EB] text-[#1D4ED8] dark:text-[#60A5FA]'
                     : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
@@ -320,7 +320,7 @@ export default function ScorecardTab({
                         <div className="font-semibold text-gray-900 dark:text-gray-100 leading-tight">
                           {row?.name || 'Batter'}
                           {isStriker ? (
-                            <span className="ml-0.5 text-[#009270] dark:text-[#4DD4AC]" title="On strike">
+                            <span className="ml-0.5 text-[#2563EB] dark:text-[#60A5FA]" title="On strike">
                               *
                             </span>
                           ) : null}
@@ -328,7 +328,7 @@ export default function ScorecardTab({
                         <div
                           className={`mt-0.5 text-[11px] leading-tight ${
                             isNotOut
-                              ? 'text-[#007559] dark:text-[#4DD4AC] font-medium'
+                              ? 'text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
                               : 'text-gray-500 dark:text-gray-400'
                           }`}
                         >

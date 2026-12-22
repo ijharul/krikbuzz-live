@@ -115,8 +115,8 @@ export default function MatchGraphs({ balls = [], match = null }) {
 
   const breakdownItems = [
     { label: 'Dots', value: breakdown.dots, cls: 'text-gray-700 dark:text-gray-200' },
-    { label: '1s', value: breakdown.singles, cls: 'text-[#007559] dark:text-[#4DD4AC]' },
-    { label: '2s/3s', value: breakdown.twos + breakdown.threes, cls: 'text-[#007559] dark:text-[#4DD4AC]' },
+    { label: '1s', value: breakdown.singles, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
+    { label: '2s/3s', value: breakdown.twos + breakdown.threes, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
     { label: '4s', value: breakdown.fours, cls: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
     { label: '6s', value: breakdown.sixes, cls: 'text-[#6D28D9] dark:text-[#A78BFA]' },
     { label: 'Extras', value: breakdown.extras, cls: 'text-[#B45309] dark:text-[#FCD34D]' }
@@ -631,7 +631,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
               )}
               {runPct > 0 && (
                 <div
-                  className="h-full bg-[#009270]"
+                  className="h-full bg-[#2563EB]"
                   style={{ width: `${runPct}%` }}
                   title={`Running: ${runningRuns} runs`}
                 />
@@ -654,7 +654,7 @@ export default function MatchGraphs({ balls = [], match = null }) {
                 6s ({sixRuns})
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#009270]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#2563EB]" aria-hidden="true" />
                 Running ({runningRuns})
               </span>
               <span className="inline-flex items-center gap-1.5">
