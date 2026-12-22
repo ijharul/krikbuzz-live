@@ -45,17 +45,57 @@ export function getActiveProvider() {
 }
 
 let geminiCooldownUntil = 0;
+let resolvedGeminiModel = null;
+let modelDiscoveryAttempted = false;
 
-async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
-  if (Date.now() < geminiCooldownUntil) return null;
+async function discoverGeminiFlashModel(signal) {
+  if (modelDiscoveryAttempted) return resolvedGeminiModel;
+  modelDiscoveryAttempted = true;
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      method: 'GET',
+      headers: { 'x-goog-api-key': env.geminiApiKey },
+      signal
+    });
+    if (!res.ok) {
+      console.warn(`[llm] gemini model list HTTP ${res.status}`);
+      return null;
+    }
+    const data = await res.json();
+    const candidates = (data?.models || [])
+      .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((name) => name.includes('gemini') && name.includes('flash') && !/(tts|image|audio|embedding|thinking|lite-preview)/i.test(name));
 
+    if (candidates.length === 0) return null;
+
+    // Prefer highest versioned stable flash model, then flash-latest, then any flash
+    const ranked = [...candidates].sort((a, b) => {
+      const score = (n) => {
+        if (/^gemini-3\.\d+-flash$/i.test(n)) return 500 + parseFloat(n.match(/\d+\.\d+/)?.[0] || '0');
+        if (/^gemini-2\.5-flash$/i.test(n)) return 400;
+        if (/^gemini-2\.0-flash$/i.test(n)) return 350;
+        if (/^gemini-flash-latest$/i.test(n)) return 300;
+        if (/flash-lite/i.test(n)) return 100;
+        return 200;
+      };
+      return score(b) - score(a);
+    });
+
+    resolvedGeminiModel = ranked[0];
+    console.log(`[llm] Auto-resolved Gemini model: ${resolvedGeminiModel}`);
+    return resolvedGeminiModel;
+  } catch {
+    return null;
+  }
+}
+
+async function sendGeminiRequest({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const generationConfig = {
     temperature,
     maxOutputTokens: maxTokens
   };
-  // Gemini 2.5 models enable thinking by default; disable it for fast short outputs
-  // so thinking tokens never consume maxOutputTokens or stall commentary.
   if (/^gemini-2\.5-/i.test(model)) {
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
   }
@@ -67,7 +107,7 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     body.systemInstruction = { parts: [{ text: systemPrompt }] };
   }
 
-  const res = await fetch(url, {
+  return fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -76,13 +116,29 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     body: JSON.stringify(body),
     signal
   });
+}
+
+async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
+  if (Date.now() < geminiCooldownUntil) return null;
+
+  let activeModel = resolvedGeminiModel || model;
+  let res = await sendGeminiRequest({ model: activeModel, systemPrompt, userPrompt, maxTokens, temperature, signal });
+
+  // If the configured model string returns 404 (deprecated/renamed), auto-discover once and retry.
+  if (res.status === 404 && !resolvedGeminiModel) {
+    const fallbackModel = await discoverGeminiFlashModel(signal);
+    if (fallbackModel && fallbackModel !== activeModel) {
+      activeModel = fallbackModel;
+      res = await sendGeminiRequest({ model: activeModel, systemPrompt, userPrompt, maxTokens, temperature, signal });
+    }
+  }
 
   if (!res.ok) {
     if (res.status === 429) {
       geminiCooldownUntil = Date.now() + 30_000;
       console.warn('[llm] gemini rate limited (429); backing off 30s');
     } else {
-      console.warn(`[llm] gemini HTTP ${res.status} for model ${model}`);
+      console.warn(`[llm] gemini HTTP ${res.status} for model ${activeModel}`);
     }
     return null;
   }

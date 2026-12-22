@@ -174,6 +174,40 @@ async function replayMissedBalls(client, since) {
   drainBuffersAndGoLive(client);
 }
 
+function stripHeavyInningsFields(inn) {
+  if (!inn) return null;
+  const { overByOver, recentBalls, currentOverBalls, ...rest } = inn;
+  return rest;
+}
+
+function serializeSnapshotForWs(snapshot) {
+  if (!snapshot) return null;
+  return {
+    ...snapshot,
+    innings1: stripHeavyInningsFields(snapshot.innings1),
+    innings2: stripHeavyInningsFields(snapshot.innings2),
+    current: snapshot.current
+      ? {
+          ...stripHeavyInningsFields(snapshot.current),
+          currentOverBalls: (snapshot.current.currentOverBalls || []).map((b) => ({
+            seq: b.seq,
+            innings: b.innings,
+            over: b.over,
+            ballInOver: b.ballInOver,
+            oversText: b.oversText,
+            runsBat: b.runsBat,
+            extras: b.extras,
+            extraType: b.extraType,
+            totalRuns: b.totalRuns,
+            isWicket: b.isWicket,
+            eventTag: b.eventTag,
+            label: b.label
+          }))
+        }
+      : null
+  };
+}
+
 async function buildSerializedSnapshot(matchId) {
   const now = Date.now();
   const cached = snapshotCache.get(matchId);
@@ -213,7 +247,7 @@ async function buildSerializedSnapshot(matchId) {
           matchId,
           lastSeq,
           scorecard,
-          snapshot,
+          snapshot: serializeSnapshotForWs(snapshot),
           recentBalls,
           recentChat,
           leaderboard: Array.isArray(leaderboard) ? leaderboard : [],
