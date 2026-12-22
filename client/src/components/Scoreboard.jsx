@@ -510,8 +510,8 @@ export default function Scoreboard({
       )}
 
       {/* Main Stacked Scorelines */}
-      <div className="px-4 py-3.5 sm:py-4 space-y-3">
-        <div className="space-y-2.5">
+      <div className="px-4 py-2.5 sm:py-3 space-y-2">
+        <div className="space-y-1.5">
           {/* 1st Innings Team Row */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">

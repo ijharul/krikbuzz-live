@@ -163,7 +163,7 @@ export default function FanChat({
   return (
     <section
       aria-label="Fan Chat"
-      className="cb-card flex flex-col h-[500px] lg:h-[560px] overflow-hidden"
+      className="cb-card flex flex-col h-[390px] sm:h-[420px] overflow-hidden"
     >
       <div className="cb-section-bar flex items-center justify-between gap-2 px-4 py-2.5 shrink-0">
         <div className="min-w-0">

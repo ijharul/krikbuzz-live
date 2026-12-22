@@ -313,7 +313,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
     <section
       aria-label="Ask the Match"
       data-match-status={matchStatus || undefined}
-      className="cb-card flex flex-col min-h-[480px] max-h-[620px] overflow-hidden"
+      className="cb-card flex flex-col h-[390px] sm:h-[420px] overflow-hidden"
     >
       <div className="cb-section-bar flex items-center justify-between gap-2 px-4 py-2.5 shrink-0">
         <div className="min-w-0">
@@ -350,7 +350,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                 if (listening) stopListening();
                 submitQuestion(chip);
               }}
-              className="rounded-full border border-gray-200 bg-[#F7F9FA] px-2.5 py-1 text-[11px] font-medium text-gray-700 transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-300 dark:hover:border-[#2563EB] dark:hover:bg-[#162235] dark:hover:text-emerald-200"
+              className="rounded-full border border-gray-200 bg-[#F7F9FA] px-2.5 py-1 text-[11px] font-medium text-gray-700 transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2D333B] dark:bg-[#232830] dark:text-gray-300 dark:hover:border-[#2563EB] dark:hover:bg-[#162235] dark:hover:text-blue-200"
             >
               {chip}
             </button>

@@ -532,9 +532,23 @@ export default function App() {
         }
 
         if (payload.type === 'cycle_reset') {
+          setBalls([]);
           setInningsSummaries([]);
           if (payload.scorecard) {
             setScorecard(payload.scorecard);
+            setMatches((prev) =>
+              prev.map((m) =>
+                (m.id || m.matchId) === activeMatchId
+                  ? {
+                      ...m,
+                      status: 'live',
+                      currentInnings: 1,
+                      currentCycle: payload.currentCycle ?? m.currentCycle + 1,
+                      scorecard: { ...payload.scorecard, innings2: null }
+                    }
+                  : m
+              )
+            );
             setSnapshot((prev) => ({
               ...(prev || {}),
               ...payload.scorecard,
@@ -545,6 +559,8 @@ export default function App() {
               requiredRuns: null,
               remainingBalls: null,
               requiredRunRate: null,
+              currentOverBalls: [],
+              thisOver: [],
               current: {
                 ...(payload.scorecard.current || {}),
                 innings: 1,
@@ -928,7 +944,18 @@ export default function App() {
     pushToast('Refreshing live feed…', 'info', 1800);
   }, [activeMatchId, loadMatchData, pushToast]);
 
-  const lastBall = useMemo(() => (balls.length > 0 ? balls[0] : null), [balls]);
+  const lastBall = useMemo(() => {
+    if (balls.length === 0) return null;
+    const candidate = balls[0];
+    if (
+      match?.currentCycle &&
+      candidate?.cycle &&
+      Number(candidate.cycle) !== Number(match.currentCycle)
+    ) {
+      return null;
+    }
+    return candidate;
+  }, [balls, match?.currentCycle]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#F4F6F9] dark:bg-[#121417] text-[#111827] dark:text-[#E5E7EB]">
