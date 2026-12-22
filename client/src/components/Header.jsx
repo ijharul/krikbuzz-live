@@ -120,6 +120,7 @@ export default function Header({
 
   const status = getStatusConfig(wsStatus, isOffline);
   const showReplayPill = replayCount > 0 && wsStatus === 'live' && !isOffline;
+  const showConnectionBadge = isOffline || wsStatus !== 'live';
   const isAdmin = user?.role === 'admin';
   const seqNumber = Number(lastSeq || 0);
   const statusTooltip =
@@ -128,52 +129,70 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#0F2942] dark:bg-[#141414] border-b border-[#0B1F33] dark:border-[#262626]">
-      <div className="w-full px-3 sm:px-6 lg:px-8 h-[50px] flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
-        {/* Left: Brand Mark + Live Status */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 select-none">
+      <div className="w-full px-3 sm:px-6 lg:px-8 h-[52px] flex items-center justify-between gap-3 min-w-0">
+        {/* Left: Brand Mark + Clean Inline Match Switcher (no duplicate MatchStrip bar!) */}
+        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+          <div className="flex items-center gap-2 shrink-0 select-none">
             <BrandMark />
-            <span className="text-[17px] sm:text-[19px] font-bold tracking-tight text-white leading-none">
+            <span className="text-[17px] sm:text-[18px] font-bold tracking-tight text-white leading-none">
               Krikbuzz
             </span>
           </div>
 
-          <span className="hidden sm:inline-block h-4 w-px bg-white/25 shrink-0" aria-hidden="true" />
+          {Array.isArray(matches) && matches.length > 0 && (
+            <nav aria-label="Matches" className="hidden md:flex items-center gap-1 min-w-0">
+              {matches.map((m) => {
+                const id = m.id || m.matchId;
+                const active = id === activeMatchId;
+                const label = m.shortTitle || `${m.teamA?.code || 'A'} vs ${m.teamB?.code || 'B'}`;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSelectMatch?.(id)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-white/15 text-white'
+                        : 'text-white/65 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span
-              role="status"
-              aria-live="polite"
-              aria-label={`Broadcast status: ${status.label}`}
-              title={statusTooltip}
-              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold tracking-wide whitespace-nowrap shrink-0 ${status.pillClass}`}
-            >
-              {status.spin ? (
-                <Loader2 className="h-3 w-3 animate-spin text-white shrink-0" aria-hidden="true" />
-              ) : (
-                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                  {status.pulse && (
-                    <span
-                      className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${status.dotClass}`}
-                    />
+          {/* Only show status badge in header when syncing / offline / reconnecting (single LIVE badge stays on scoreboard!) */}
+          {(showConnectionBadge || showReplayPill) && (
+            <div className="flex items-center gap-2 min-w-0">
+              {showConnectionBadge && (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  title={statusTooltip}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0 ${status.pillClass}`}
+                >
+                  {status.spin ? (
+                    <Loader2 className="h-3 w-3 animate-spin text-white shrink-0" aria-hidden="true" />
+                  ) : (
+                    <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} aria-hidden="true" />
                   )}
-                  <span
-                    className={`relative inline-flex h-2 w-2 rounded-full ring-1 ring-white/50 ${status.dotClass}`}
-                  />
+                  <span>{status.label}</span>
                 </span>
               )}
-              <span>{status.label}</span>
-            </span>
 
-            {showReplayPill && (
-              <span
-                className="hidden md:inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium tabular text-white whitespace-nowrap animate-toast-in"
-                title={`Synced ${replayCount} missed deliveries after reconnect`}
-              >
-                Synced {replayCount} missed {replayCount === 1 ? 'ball' : 'balls'}
-              </span>
-            )}
-          </div>
+              {showReplayPill && (
+                <span
+                  className="hidden sm:inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium tabular text-white whitespace-nowrap animate-toast-in"
+                  title={`Synced ${replayCount} missed deliveries after reconnect`}
+                >
+                  Synced +{replayCount}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right: Utility Icons & Auth */}

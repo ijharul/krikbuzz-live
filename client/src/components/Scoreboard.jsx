@@ -449,18 +449,14 @@ export default function Scoreboard({
         {srAnnouncement}
       </div>
 
-      {/* Main Horizontal Score Row (ESPN x FotMob open editorial rhythm) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3.5 pb-2.5">
+      {/* Main Horizontal Score Row — generous spacing, zero crowding */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 py-5">
         {/* Left: Team Scores + Situation */}
-        <div className="min-w-0 space-y-1.5">
-          {/* Breadcrumb + Live Status */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-neutral-400">
-            <span className="font-medium text-gray-700 dark:text-neutral-300 truncate">
-              {title}
-            </span>
-            {venue ? <span className="hidden sm:inline truncate">· {venue}</span> : null}
+        <div className="min-w-0 space-y-3">
+          {/* Quiet venue + single LIVE status */}
+          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-neutral-400">
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase whitespace-nowrap ${statusDisplay.cls}`}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase whitespace-nowrap ${statusDisplay.cls}`}
             >
               {statusDisplay.dot && (
                 <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
@@ -470,6 +466,7 @@ export default function Scoreboard({
               )}
               {statusDisplay.label}
             </span>
+            <span>{match?.format || 'T6'}{venue ? ` · ${venue}` : ''}</span>
             {onRefresh && (
               <button
                 type="button"
@@ -482,29 +479,26 @@ export default function Scoreboard({
             )}
           </div>
 
-          {/* Scores — stacked on mobile, crisp side-by-side on desktop */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-5 gap-1.5">
+          {/* Scores — airy side-by-side layout */}
+          <div className="flex flex-col sm:flex-row sm:items-baseline gap-3 sm:gap-10">
             {/* 1st Innings */}
-            <div className="flex items-center justify-between sm:justify-start gap-2.5">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className="inline-flex h-5 min-w-[34px] px-1.5 items-center justify-center rounded text-[10px] font-bold tracking-wide text-white shrink-0"
+                  className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
                   style={{ backgroundColor: firstTeam.color }}
                 >
                   {firstTeam.code}
                 </span>
                 <span
-                  className={`text-sm truncate ${
+                  className={`text-[15px] truncate ${
                     firstRowHighlighted
-                      ? 'font-bold text-gray-900 dark:text-white'
-                      : 'font-medium text-gray-600 dark:text-neutral-400'
+                      ? 'font-semibold text-gray-900 dark:text-white'
+                      : 'font-normal text-gray-500 dark:text-neutral-400'
                   }`}
                 >
                   {firstTeam.name}
                 </span>
-                {!isCompleted && !isBreak && currentInningsNum === 1 && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] dark:bg-white shrink-0" aria-label="Batting" />
-                )}
               </div>
               <div
                 key={currentInningsNum === 1 ? `i1-${inn1Runs}-${inn1Wickets}` : 'i1-done'}
@@ -515,41 +509,36 @@ export default function Scoreboard({
                 <span
                   className={
                     firstRowHighlighted
-                      ? 'text-xl sm:text-2xl font-bold text-gray-900 dark:text-white'
-                      : 'text-base sm:text-lg font-semibold text-gray-500 dark:text-neutral-400'
+                      ? 'text-2xl sm:text-[26px] font-bold text-gray-900 dark:text-white tracking-tight'
+                      : 'text-lg font-semibold text-gray-500 dark:text-neutral-400'
                   }
                 >
                   {inn1Runs}/{inn1Wickets}
                 </span>
-                <span className="ml-1 text-xs text-gray-500 dark:text-neutral-500">
+                <span className="ml-1.5 text-xs text-gray-500 dark:text-neutral-500">
                   ({inn1Overs})
                 </span>
               </div>
             </div>
 
-            <span className="hidden sm:inline text-gray-300 dark:text-neutral-700" aria-hidden="true">|</span>
-
             {/* 2nd Innings */}
-            <div className="flex items-center justify-between sm:justify-start gap-2.5">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className="inline-flex h-5 min-w-[34px] px-1.5 items-center justify-center rounded text-[10px] font-bold tracking-wide text-white shrink-0"
+                  className="inline-flex h-6 min-w-[38px] px-1.5 items-center justify-center rounded text-[11px] font-bold tracking-wide text-white shrink-0"
                   style={{ backgroundColor: secondTeam.color }}
                 >
                   {secondTeam.code}
                 </span>
                 <span
-                  className={`text-sm truncate ${
+                  className={`text-[15px] truncate ${
                     secondRowHighlighted && inn2Started
-                      ? 'font-bold text-gray-900 dark:text-white'
-                      : 'font-medium text-gray-600 dark:text-neutral-400'
+                      ? 'font-semibold text-gray-900 dark:text-white'
+                      : 'font-normal text-gray-500 dark:text-neutral-400'
                   }`}
                 >
                   {secondTeam.name}
                 </span>
-                {!isCompleted && !isBreak && currentInningsNum === 2 && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] dark:bg-white shrink-0" aria-label="Batting" />
-                )}
               </div>
               {inn2Started ? (
                 <div
@@ -561,13 +550,13 @@ export default function Scoreboard({
                   <span
                     className={
                       secondRowHighlighted
-                        ? 'text-xl sm:text-2xl font-bold text-gray-900 dark:text-white'
-                        : 'text-base sm:text-lg font-semibold text-gray-500 dark:text-neutral-400'
+                        ? 'text-2xl sm:text-[26px] font-bold text-gray-900 dark:text-white tracking-tight'
+                        : 'text-lg font-semibold text-gray-500 dark:text-neutral-400'
                     }
                   >
                     {inn2Runs}/{inn2Wickets}
                   </span>
-                  <span className="ml-1 text-xs text-gray-500 dark:text-neutral-500">
+                  <span className="ml-1.5 text-xs text-gray-500 dark:text-neutral-500">
                     ({inn2Overs})
                   </span>
                 </div>
@@ -580,7 +569,7 @@ export default function Scoreboard({
           </div>
 
           {/* Situation / Result + Inline Event Callout */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] leading-snug tabular">
+          <div className="flex flex-wrap items-center gap-3 text-[13px] leading-snug tabular">
             {isCompleted ? (
               <span className="font-semibold text-[#1D4ED8] dark:text-white">
                 {resultText || 'Match completed'}
@@ -618,7 +607,7 @@ export default function Scoreboard({
             {showEventBanner && (
               <span
                 key={lastBall?.seq ?? eventTag}
-                className={`animate-row-in inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold tracking-wide ${
+                className={`animate-row-in inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold tracking-wide ${
                   eventTag === 'WICKET'
                     ? 'bg-[#DC2626] text-white'
                     : eventTag === 'SIX'
@@ -638,8 +627,8 @@ export default function Scoreboard({
 
         {/* Right: Sleek Compact Win Probability Meter */}
         {winProbRaw && (
-          <div className="w-full md:w-[220px] shrink-0 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] leading-none tabular">
+          <div className="w-full md:w-[240px] shrink-0 space-y-2">
+            <div className="flex items-center justify-between text-xs leading-none tabular">
               <span className="font-semibold text-gray-700 dark:text-neutral-200">
                 {firstTeam.code} {firstPct}%
               </span>
@@ -653,7 +642,7 @@ export default function Scoreboard({
             <div
               role="img"
               aria-label={`Win probability: ${firstTeam.code} ${firstPct} percent, ${secondTeam.code} ${secondPct} percent`}
-              className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#2E2E2E]"
+              className="flex h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-[#2E2E2E]"
             >
               <div
                 className="h-full transition-[width] duration-500 ease-out"
@@ -668,21 +657,21 @@ export default function Scoreboard({
         )}
       </div>
 
-      {/* Subtle Single-Line Over & Crease Strip */}
-      <div className="py-2 border-t cb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400 shrink-0">
+      {/* Roomy Single-Line Over & Crease Strip */}
+      <div className="py-3 border-t cb-divider flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400 shrink-0 mr-1">
             This Over
           </span>
           {Array.isArray(thisOverBalls) && thisOverBalls.length > 0 ? (
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               {thisOverBalls.map((ball, idx) => {
                 const { text, cls } = getBallBadgeStyle(ball);
                 return (
                   <span
                     key={ball.seq ?? `${idx}-${text}`}
                     title={`${ball.oversText || ''}`}
-                    className={`inline-flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full tabular text-[10px] font-bold leading-none ${cls}`}
+                    className={`inline-flex h-6 min-w-[24px] px-1.5 items-center justify-center rounded-full tabular text-[11px] font-bold leading-none ${cls}`}
                   >
                     {text}
                   </span>

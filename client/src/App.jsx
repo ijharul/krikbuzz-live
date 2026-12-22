@@ -986,12 +986,14 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-      {/* Live Match Ticker Strip */}
-      <MatchStrip
-        matches={matches}
-        activeMatchId={activeMatchId}
-        onSelectMatch={handleSelectMatch}
-      />
+      {/* MatchStrip only shown on mobile (<md); on desktop match pills live cleanly inside Header */}
+      <div className="md:hidden">
+        <MatchStrip
+          matches={matches}
+          activeMatchId={activeMatchId}
+          onSelectMatch={handleSelectMatch}
+        />
+      </div>
 
       {/* Offline PWA Banner */}
       {isOffline && (

@@ -37,25 +37,24 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
         return (
           <article
             key={summary?.id || `${summary?.matchId || 'match'}-${summary?.cycle || 1}-${innNum}`}
-            className="cb-card border-l-[3px] border-l-[#2563EB] dark:border-l-white/70 overflow-hidden"
+            className="cb-card overflow-hidden"
           >
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
               aria-expanded={isOpen}
-              className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-gray-50 dark:hover:bg-[#222222] transition-colors"
+              className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-gray-50 dark:hover:bg-[#222222] transition-colors"
             >
-              <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px]">
-                <span className="font-bold text-gray-900 dark:text-white shrink-0 tabular">
-                  Inn {innNum} Summary
+              <div className="flex items-center gap-2.5 min-w-0 text-xs sm:text-[13px]">
+                <span className="inline-flex h-5 items-center rounded bg-gray-100 dark:bg-[#2A2A2A] px-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-700 dark:text-neutral-200 shrink-0">
+                  Inn {innNum}
                 </span>
-                <span className="text-gray-400" aria-hidden="true">·</span>
-                <span className="font-semibold text-gray-700 dark:text-neutral-200 tabular shrink-0">
+                <span className="font-semibold text-gray-900 dark:text-white tabular shrink-0">
                   {team} {runs}/{wickets} ({overs})
                 </span>
                 {summary?.headline && (
                   <span className="hidden sm:inline text-gray-500 dark:text-neutral-400 truncate">
-                    — {summary.headline}
+                    {summary.headline}
                   </span>
                 )}
               </div>
