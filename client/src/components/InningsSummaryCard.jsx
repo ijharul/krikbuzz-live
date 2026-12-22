@@ -56,14 +56,14 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
               }
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B] transition-colors"
+              className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-[#262626] transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0 text-xs sm:text-[13px]">
-                <span className="inline-flex h-5 items-center rounded border border-[#E2E8F0] dark:border-[#233048] bg-[#F1F5F9] dark:bg-[#1A253B] px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#B4C0D3] shrink-0">
+                <span className="inline-flex h-5 items-center rounded border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F1F5F9] dark:bg-[#262626] px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#C2C2C2] shrink-0">
                   INN {innNum}
                 </span>
                 {summary?.battingTeam && <TeamFlag code={team} size="xs" />}
-                <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6] tabular shrink-0">
+                <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5] tabular shrink-0">
                   {team} {runs}/{wickets} ({overs})
                 </span>
                 <span className="hidden sm:inline kb-muted truncate">
@@ -71,7 +71,7 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
                 </span>
               </div>
 
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0052CC] dark:text-[#5B9BFF] shrink-0 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0052CC] dark:text-[#F5F5F5] shrink-0 whitespace-nowrap">
                 <span className="hidden sm:inline">
                   {isOpen
                     ? 'Hide'
@@ -88,10 +88,10 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
             {isOpen && (
               <div
                 id={panelId}
-                className="px-4 py-3 border-t kb-divider bg-[#F8FAFC]/60 dark:bg-[#131C2E] space-y-2"
+                className="px-4 py-3 border-t kb-divider bg-[#F8FAFC]/60 dark:bg-[#1A1A1A] space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#EEF2F6] leading-snug">
+                  <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F5F5F5] leading-snug">
                     {headline}
                   </p>
                   {Number.isFinite(runRate) && runRate > 0 && (
@@ -108,7 +108,7 @@ export default function InningsSummaryCard({ summaries = [], matchStatus = 'live
                         key={`${innNum}-hl-${hIdx}`}
                         className="flex items-start gap-2 text-xs sm:text-[13px] kb-secondary leading-relaxed"
                       >
-                        <span className="font-bold tabular text-[#0052CC] dark:text-[#5B9BFF] shrink-0">
+                        <span className="font-bold tabular text-[#0052CC] dark:text-[#F5F5F5] shrink-0">
                           {hIdx + 1}.
                         </span>
                         <span>{item}</span>

@@ -72,7 +72,7 @@ function getEventKeyword(ball) {
   if (isFourBall(ball)) {
     return {
       text: 'FOUR',
-      cls: 'font-bold text-[#0052CC] dark:text-[#5B9BFF]'
+      cls: 'font-bold text-[#0052CC] dark:text-[#F5F5F5]'
     };
   }
   if (ball?.extraType === 'wide') {
@@ -92,19 +92,19 @@ function getEventKeyword(ball) {
   if (ball?.label) {
     return {
       text: ball.label,
-      cls: 'font-medium text-[#0F172A] dark:text-[#EEF2F6]'
+      cls: 'font-medium text-[#0F172A] dark:text-[#F5F5F5]'
     };
   }
   const total = Number(ball?.totalRuns ?? 0);
   return {
     text: total === 0 ? 'no run' : total === 1 ? '1 run' : `${total} runs`,
-    cls: 'font-medium text-[#0F172A] dark:text-[#EEF2F6]'
+    cls: 'font-medium text-[#0F172A] dark:text-[#F5F5F5]'
   };
 }
 
 function FeedSkeleton() {
   return (
-    <div className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40]" aria-hidden="true">
+    <div className="divide-y divide-[#EEF1F5] dark:divide-[#2A2A2A]" aria-hidden="true">
       {[0, 1, 2, 3, 4].map((idx) => (
         <div key={idx} className="px-5 py-4 flex items-start gap-4">
           <div className="w-12 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
@@ -134,13 +134,13 @@ function OverSummaryBand({ summary }) {
       aria-label={`End of over ${summary.over}: ${runsText}${wicketsText}, ${teamLabel}${summary.totalTeamRuns} for ${summary.totalTeamWickets}, run rate ${rrText}`}
     >
       <div className="text-[13px] leading-snug text-[#1E3A5F] dark:text-[#C5D6EE]">
-        <span className="font-bold text-[#0B2D66] dark:text-[#EEF2F6] tabular">
+        <span className="font-bold text-[#0B2D66] dark:text-[#F5F5F5] tabular">
           End of Over {summary.over}
         </span>
-        <span className="mx-2 text-[#0052CC]/35 dark:text-[#5B9BFF]/40" aria-hidden="true">
+        <span className="mx-2 text-[#0052CC]/35 dark:text-[#F5F5F5]" aria-hidden="true">
           ·
         </span>
-        <span className="font-semibold tabular text-[#0F172A] dark:text-[#EEF2F6]">
+        <span className="font-semibold tabular text-[#0F172A] dark:text-[#F5F5F5]">
           {runsText}
         </span>
         {wicketsText ? (
@@ -148,10 +148,10 @@ function OverSummaryBand({ summary }) {
             {wicketsText}
           </span>
         ) : null}
-        <span className="mx-2 text-[#0052CC]/35 dark:text-[#5B9BFF]/40" aria-hidden="true">
+        <span className="mx-2 text-[#0052CC]/35 dark:text-[#F5F5F5]" aria-hidden="true">
           ·
         </span>
-        <span className="font-bold tabular text-[#0F172A] dark:text-[#EEF2F6]">
+        <span className="font-bold tabular text-[#0F172A] dark:text-[#F5F5F5]">
           {teamLabel}
           {summary.totalTeamRuns}/{summary.totalTeamWickets}
         </span>{' '}
@@ -276,14 +276,14 @@ export default function BallFeed({
 
       {/* Top Header & Segmented Filter Tabs */}
       <div className="kb-header-row px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
           Commentary
         </h2>
 
         <div
           role="tablist"
           aria-label="Filter commentary deliveries"
-          className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#EEF2F6]/80 dark:bg-[#0F1729] p-0.5 overflow-x-auto no-scrollbar max-w-full"
+          className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#EEF2F6]/80 dark:bg-[#141414] p-0.5 overflow-x-auto no-scrollbar max-w-full"
         >
           {FILTERS.map((item, idx) => {
             const active = filter === item.id;
@@ -304,16 +304,16 @@ export default function BallFeed({
                 onKeyDown={(e) => handleFilterKeyDown(e, idx)}
                 className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-md px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-white dark:bg-[#1E2B44] text-[#0052CC] dark:text-[#5B9BFF] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none'
-                    : 'text-[#475569] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                    ? 'bg-white dark:bg-[#2A2A2A] text-[#0052CC] dark:text-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none'
+                    : 'text-[#475569] dark:text-[#9E9E9E] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
                   className={`tabular text-[11px] font-semibold ${
                     active
-                      ? 'text-[#0052CC]/75 dark:text-[#5B9BFF]/80'
-                      : 'text-[#64748B] dark:text-[#6E82A0]'
+                      ? 'text-[#0052CC]/75 dark:text-[#F5F5F5]'
+                      : 'text-[#64748B] dark:text-[#808080]'
                   }`}
                 >
                   {count}
@@ -334,10 +334,10 @@ export default function BallFeed({
           <FeedSkeleton />
         ) : orderedBalls.length === 0 ? (
           <div className="px-5 py-14 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1A253B] kb-muted">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#262626] kb-muted">
               <Inbox className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
               No deliveries yet
             </h3>
             <p className="mt-1 text-[13px] kb-muted max-w-xs mx-auto leading-relaxed">
@@ -346,7 +346,7 @@ export default function BallFeed({
           </div>
         ) : filteredBalls.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
               No {filter} recorded yet
             </p>
             <p className="mt-1 text-[13px] kb-muted tabular">
@@ -356,7 +356,7 @@ export default function BallFeed({
               <button
                 type="button"
                 onClick={() => onFilterChange('all')}
-                className="mt-4 inline-flex items-center rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-white dark:bg-[#1A253B] px-3.5 py-2 text-xs font-semibold text-[#0052CC] dark:text-[#5B9BFF] hover:bg-[#F8FAFC] dark:hover:bg-[#22304C] transition-colors"
+                className="mt-4 inline-flex items-center rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-white dark:bg-[#262626] px-3.5 py-2 text-xs font-semibold text-[#0052CC] dark:text-[#F5F5F5] hover:bg-[#F8FAFC] dark:hover:bg-[#22304C] transition-colors"
               >
                 Show all deliveries
               </button>
@@ -390,15 +390,15 @@ export default function BallFeed({
                   {completedSummary && <OverSummaryBand summary={completedSummary} />}
 
                   <div
-                    className={`px-5 py-4 border-b border-[#EEF1F5] dark:border-[#1E2A40] group-last:border-b-0 flex items-start gap-4 transition-colors ${
+                    className={`px-5 py-4 border-b border-[#EEF1F5] dark:border-[#2A2A2A] group-last:border-b-0 flex items-start gap-4 transition-colors ${
                       isWicket
                         ? 'bg-[#FEF2F2]/45 dark:bg-[#24161C]/45 hover:bg-[#FEF2F2]/75 dark:hover:bg-[#2B1B22]/55'
-                        : 'hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70'
+                        : 'hover:bg-[#F8FAFC] dark:hover:bg-[#262626]/70'
                     }`}
                   >
                     {/* Left Column: Over.Ball & 26px Circular Flat Pill */}
                     <div className="w-12 shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
-                      <span className="text-[12px] font-bold tabular text-[#0F172A] dark:text-[#EEF2F6] leading-none">
+                      <span className="text-[12px] font-bold tabular text-[#0F172A] dark:text-[#F5F5F5] leading-none">
                         {overLabel}
                       </span>
                       <span
@@ -414,7 +414,7 @@ export default function BallFeed({
                     {/* Right Column: Editorial Lead + Typographic Outcome + Commentary */}
                     <div className="flex-1 min-w-0 text-[14px] leading-relaxed text-[#475569] dark:text-[#C5D0DF]">
                       <p>
-                        <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                           {ball.bowler} to {ball.striker},
                         </span>{' '}
                         <span className={keyword.cls}>{keyword.text}</span>

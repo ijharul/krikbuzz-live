@@ -13,7 +13,7 @@ function getRankBadgeClasses(rank) {
     return 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60';
   }
   if (rank === 2) {
-    return 'bg-[#F4F6FA] text-[#334155] border border-[#CBD5E1] dark:bg-[#1A253B] dark:text-[#CBD5E1] dark:border-[#334669]';
+    return 'bg-[#F4F6FA] text-[#334155] border border-[#CBD5E1] dark:bg-[#262626] dark:text-[#D4D4D4] dark:border-[#334669]';
   }
   if (rank === 3) {
     return 'bg-orange-50 text-orange-800 border border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60';
@@ -68,7 +68,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
   return (
     <section aria-label="Leaderboard" className="kb-panel overflow-hidden">
       <div className="kb-header-row flex items-center justify-between gap-3 px-4 py-3">
-        <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#EEF2F6]">
+        <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F5F5F5]">
           Leaderboard
         </h3>
         <span className="text-[11px] font-medium kb-muted tabular whitespace-nowrap">
@@ -78,7 +78,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
 
       {loading && safeEntries.length === 0 ? (
         <div
-          className="divide-y divide-[#EEF2F6] dark:divide-[#233048] px-4"
+          className="divide-y divide-[#EEF2F6] dark:divide-[#2E2E2E] px-4"
           aria-busy="true"
           aria-label="Loading leaderboard"
         >
@@ -98,7 +98,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
         </div>
       ) : safeEntries.length === 0 ? (
         <div className="px-4 py-8 text-center">
-          <p className="text-[13px] font-medium text-[#0F172A] dark:text-[#EEF2F6]">
+          <p className="text-[13px] font-medium text-[#0F172A] dark:text-[#F5F5F5]">
             No standings yet
           </p>
           <p className="mt-1 text-xs leading-relaxed kb-muted">
@@ -109,7 +109,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse" aria-label="Leaderboard standings">
             <thead>
-              <tr className="border-b kb-divider bg-[#F8FAFC]/70 dark:bg-[#172136]/60 text-[10px] font-semibold uppercase tracking-[0.06em] kb-muted">
+              <tr className="border-b kb-divider bg-[#F8FAFC]/70 dark:bg-[#1F1F1F]/60 text-[10px] font-semibold uppercase tracking-[0.06em] kb-muted">
                 <th scope="col" className="w-11 py-2 pl-4 pr-1 text-center">
                   #
                 </th>
@@ -121,7 +121,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF2F6] dark:divide-[#233048]">
+            <tbody className="divide-y divide-[#EEF2F6] dark:divide-[#2E2E2E]">
               {safeEntries.map((entry, idx) => {
                 const rank = typeof entry?.rank === 'number' ? entry.rank : idx + 1;
                 const entryUserId = entry?.userId ?? entry?.id ?? null;
@@ -139,8 +139,8 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                     key={rowKey}
                     className={`transition-colors ${
                       isCurrentUser
-                        ? 'bg-[#EFF4FC]/70 dark:bg-[#17243B]'
-                        : 'hover:bg-[#F4F6FA] dark:hover:bg-[#1A253B]'
+                        ? 'bg-[#EFF4FC]/70 dark:bg-[#222222]'
+                        : 'hover:bg-[#F4F6FA] dark:hover:bg-[#262626]'
                     }`}
                   >
                     <td className="py-2.5 pl-4 pr-1 text-center align-middle">
@@ -159,8 +159,8 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
                             isCurrentUser
-                              ? 'bg-[#0052CC] text-white dark:bg-[#2F72E8]'
-                              : 'bg-[#F4F6FA] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
+                              ? 'bg-[#0052CC] text-white dark:bg-[#F5F5F5] dark:text-[#111111]'
+                              : 'bg-[#F4F6FA] text-[#475569] border border-[#E2E8F0] dark:bg-[#262626] dark:text-[#C2C2C2] dark:border-[#2E2E2E]'
                           }`}
                           aria-hidden="true"
                         >
@@ -171,14 +171,14 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                             <span
                               className={`text-[13px] font-semibold truncate ${
                                 isCurrentUser
-                                  ? 'text-[#0052CC] dark:text-[#5B9BFF]'
-                                  : 'text-[#0F172A] dark:text-[#EEF2F6]'
+                                  ? 'text-[#0052CC] dark:text-[#F5F5F5]'
+                                  : 'text-[#0F172A] dark:text-[#F5F5F5]'
                               }`}
                             >
                               {name}
                             </span>
                             {isCurrentUser && (
-                              <span className="shrink-0 rounded border border-[#D4E2F7] bg-[#EFF4FC] px-1.5 py-px text-[10px] font-semibold text-[#0052CC] dark:border-[#273856] dark:bg-[#18233A] dark:text-[#5B9BFF]">
+                              <span className="shrink-0 rounded border border-[#D4E2F7] bg-[#EFF4FC] px-1.5 py-px text-[10px] font-semibold text-[#0052CC] dark:border-[#363636] dark:bg-[#222222] dark:text-[#F5F5F5]">
                                 You
                               </span>
                             )}
@@ -191,7 +191,7 @@ export default function Leaderboard({ entries = [], currentUserId = null, loadin
                     </td>
 
                     <td className="py-2.5 pl-2 pr-4 text-right align-middle whitespace-nowrap">
-                      <span className="text-[13px] font-bold text-[#0F172A] dark:text-[#EEF2F6] tabular">
+                      <span className="text-[13px] font-bold text-[#0F172A] dark:text-[#F5F5F5] tabular">
                         {points}
                       </span>
                       <span className="ml-1 text-[11px] kb-muted">

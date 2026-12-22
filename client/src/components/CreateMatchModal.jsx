@@ -473,7 +473,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
   };
 
   const fieldClass =
-    'block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25 disabled:opacity-60';
+    'block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20 disabled:opacity-60';
 
   const battingTeam = battingFirst === 'A' ? teamA : teamB;
 
@@ -496,19 +496,19 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
         className="kb-panel relative z-10 flex w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex-col overflow-hidden shadow-2xl shadow-slate-900/20 dark:shadow-black/60 animate-toast-in"
       >
         <div
-          className="h-[3px] w-full shrink-0 bg-[#0052CC] dark:bg-[#5B9BFF]"
+          className="h-[3px] w-full shrink-0 bg-[#0052CC] dark:bg-[#F5F5F5]"
           aria-hidden="true"
         />
 
         {/* Modal header */}
         <div className="kb-header-row flex shrink-0 items-start justify-between gap-3 px-5 sm:px-6 py-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0052CC] dark:text-[#5B9BFF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0052CC] dark:text-[#F5F5F5]">
               Admin Match Desk
             </p>
             <h2
               id="create-match-modal-title"
-              className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#EEF2F6]"
+              className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F5F5F5]"
             >
               Create New Match
             </h2>
@@ -522,7 +522,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close create match modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg kb-muted transition-colors hover:bg-[#E2E8F0]/60 hover:text-[#0F172A] dark:hover:bg-[#1A253B] dark:hover:text-[#EEF2F6] disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg kb-muted transition-colors hover:bg-[#E2E8F0]/60 hover:text-[#0F172A] dark:hover:bg-[#262626] dark:hover:text-[#FFFFFF] disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -537,11 +537,11 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
         >
           <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin px-5 sm:px-6 py-4 space-y-5">
             {/* Live matchup preview bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#0F1729] px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#141414] px-3.5 py-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <TeamFlag code={teamA.code} name={teamA.name} color={teamA.color} size="sm" />
-                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                     {teamA.code}
                   </span>
                 </div>
@@ -550,14 +550,14 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 </span>
                 <div className="flex items-center gap-1.5">
                   <TeamFlag code={teamB.code} name={teamB.name} color={teamB.color} size="sm" />
-                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                     {teamB.code}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 text-xs kb-secondary tabular">
-                <span className="inline-flex items-center rounded-md border border-[#BFDBFE] dark:border-[#274472] bg-[#EFF4FC] dark:bg-[#16243D] px-2 py-0.5 font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+                <span className="inline-flex items-center rounded-md border border-[#BFDBFE] dark:border-[#383838] bg-[#EFF4FC] dark:bg-[#222222] px-2 py-0.5 font-semibold text-[#0052CC] dark:text-[#F5F5F5]">
                   {format} · {oversLimit} ov
                 </span>
                 <span className="hidden sm:inline kb-muted">
@@ -570,7 +570,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="flex items-start gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs leading-snug text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200"
+                className="flex items-start gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs leading-snug text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
               >
                 <AlertCircle
                   className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400"
@@ -586,7 +586,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="create-match-team-a"
-                    className="flex items-center justify-between text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                    className="flex items-center justify-between text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]"
                   >
                     <span>Team A</span>
                     <span className="inline-flex items-center gap-1.5 font-normal kb-muted">
@@ -595,7 +595,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                     </span>
                   </label>
                   <div className="relative flex items-center gap-2">
-                    <div className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#0F1729]">
+                    <div className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#141414]">
                       <TeamFlag code={teamA.code} name={teamA.name} color={teamA.color} size="sm" />
                     </div>
                     <select
@@ -626,7 +626,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                     disabled={submitting}
                     title="Swap Team A and Team B"
                     aria-label="Swap Team A and Team B"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border kb-divider bg-white dark:bg-[#0F1729] kb-secondary transition-colors hover:border-[#0052CC]/50 hover:text-[#0052CC] dark:hover:border-[#5B9BFF]/50 dark:hover:text-[#5B9BFF] disabled:opacity-50"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border kb-divider bg-white dark:bg-[#141414] kb-secondary transition-colors hover:border-[#0052CC]/50 hover:text-[#0052CC] dark:hover:border-[#737373]/50 dark:hover:text-[#FFFFFF] disabled:opacity-50"
                   >
                     <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -635,7 +635,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="create-match-team-b"
-                    className="flex items-center justify-between text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                    className="flex items-center justify-between text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]"
                   >
                     <span>Team B</span>
                     <span className="inline-flex items-center gap-1.5 font-normal kb-muted">
@@ -644,7 +644,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                     </span>
                   </label>
                   <div className="relative flex items-center gap-2">
-                    <div className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#0F1729]">
+                    <div className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#141414]">
                       <TeamFlag code={teamB.code} name={teamB.name} color={teamB.color} size="sm" />
                     </div>
                     <select
@@ -674,7 +674,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                   type="button"
                   onClick={() => setShowSquads((prev) => !prev)}
                   aria-expanded={showSquads}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0052CC] dark:text-[#5B9BFF] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0052CC] dark:text-[#F5F5F5] hover:underline"
                 >
                   {showSquads ? (
                     <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -685,13 +685,13 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 </button>
 
                 {showSquads && (
-                  <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#0F1729] p-3">
+                  <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#141414] p-3">
                     {[teamA, teamB].map((team) => {
                       const bowlerSet = new Set(team.bowlers);
                       return (
                         <div key={team.code} className="space-y-1.5">
                           <div className="flex items-center justify-between border-b kb-divider pb-1.5">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                               <TeamFlag
                                 code={team.code}
                                 name={team.name}
@@ -717,7 +717,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                                   {player}
                                 </span>
                                 {bowlerSet.has(player) && (
-                                  <span className="shrink-0 rounded px-1 py-px text-[10px] font-semibold bg-[#EFF4FC] text-[#0052CC] dark:bg-[#16243D] dark:text-[#5B9BFF]">
+                                  <span className="shrink-0 rounded px-1 py-px text-[10px] font-semibold bg-[#EFF4FC] text-[#0052CC] dark:bg-[#222222] dark:text-[#F5F5F5]">
                                     Bowl
                                   </span>
                                 )}
@@ -735,7 +735,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
             {/* Format & Overs + Batting First */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <span className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
+                <span className="block text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]">
                   Format &amp; Overs Limit
                 </span>
                 <div
@@ -755,8 +755,8 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                         onClick={() => handleFormatSelect(preset)}
                         className={`rounded-lg border px-2 py-2 text-center transition-colors disabled:opacity-60 ${
                           active
-                            ? 'border-[#0052CC] bg-[#0052CC] text-white dark:border-[#2F72E8] dark:bg-[#2F72E8]'
-                            : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0052CC]/60 hover:bg-[#EFF4FC] dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#CBD5E1] dark:hover:border-[#5B9BFF]/60 dark:hover:bg-[#16243D]'
+                            ? 'border-[#0052CC] bg-[#0052CC] text-white dark:border-[#F5F5F5] dark:bg-[#F5F5F5] dark:text-[#111111]'
+                            : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0052CC]/60 hover:bg-[#EFF4FC] dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#D4D4D4] dark:hover:border-[#737373]/60 dark:hover:bg-[#262626]'
                         }`}
                       >
                         <div className="text-xs font-bold leading-none">{preset.format}</div>
@@ -774,7 +774,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
+                <span className="block text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]">
                   Batting First
                 </span>
                 <div
@@ -796,8 +796,8 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                         onClick={() => setBattingFirst(key)}
                         className={`flex items-center justify-center gap-2 rounded-lg border px-2.5 py-2.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
                           active
-                            ? 'border-[#0052CC] bg-[#EFF4FC] text-[#0052CC] dark:border-[#5B9BFF] dark:bg-[#16243D] dark:text-[#5B9BFF]'
-                            : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC] dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#CBD5E1] dark:hover:bg-[#1A253B]'
+                            ? 'border-[#0052CC] bg-[#EFF4FC] text-[#0052CC] dark:border-[#F5F5F5] dark:bg-[#222222] dark:text-[#F5F5F5]'
+                            : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC] dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#D4D4D4] dark:hover:bg-[#262626]'
                         }`}
                       >
                         <TeamFlag
@@ -819,7 +819,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="create-match-title"
-                  className="text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                  className="text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]"
                 >
                   Match Title
                 </label>
@@ -830,7 +830,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                       setTitleEdited(false);
                       setTitleInput('');
                     }}
-                    className="text-[11px] font-medium text-[#0052CC] dark:text-[#5B9BFF] hover:underline"
+                    className="text-[11px] font-medium text-[#0052CC] dark:text-[#F5F5F5] hover:underline"
                   >
                     Reset to auto ({autoTitle})
                   </button>
@@ -858,7 +858,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
             <div className="space-y-2">
               <label
                 htmlFor="create-match-venue"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]"
               >
                 <MapPin className="h-3.5 w-3.5 kb-muted" aria-hidden="true" />
                 Venue
@@ -892,8 +892,8 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                       }}
                       className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-60 ${
                         selected
-                          ? 'border-[#0052CC]/50 bg-[#EFF4FC] text-[#0052CC] dark:border-[#5B9BFF]/50 dark:bg-[#16243D] dark:text-[#5B9BFF]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#94A3B8] dark:hover:text-[#EEF2F6]'
+                          ? 'border-[#0052CC]/50 bg-[#EFF4FC] text-[#0052CC] dark:border-[#F5F5F5]/50 dark:bg-[#222222] dark:text-[#F5F5F5]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:text-[#FFFFFF]'
                       }`}
                     >
                       {preset.label}
@@ -904,10 +904,10 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
             </div>
 
             {/* Simulator settings card */}
-            <div className="rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#0F1729] p-3.5 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <div className="rounded-lg border kb-divider bg-[#F8FAFC] dark:bg-[#141414] p-3.5 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 <SlidersHorizontal
-                  className="h-3.5 w-3.5 text-[#0052CC] dark:text-[#5B9BFF]"
+                  className="h-3.5 w-3.5 text-[#0052CC] dark:text-[#F5F5F5]"
                   aria-hidden="true"
                 />
                 Simulator Settings
@@ -921,10 +921,10 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                       checked={simulatorEnabled}
                       disabled={submitting}
                       onChange={(e) => setSimulatorEnabled(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0052CC] focus:ring-[#0052CC] dark:border-[#334155] dark:bg-[#131C2E]"
+                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0052CC] focus:ring-[#0052CC] dark:border-[#334155] dark:bg-[#1A1A1A]"
                     />
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                      <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                         Auto-Simulator Enabled
                       </span>
                       <span className="block text-[11px] kb-muted">
@@ -939,10 +939,10 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                       checked={isLooping}
                       disabled={submitting}
                       onChange={(e) => setIsLooping(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0052CC] focus:ring-[#0052CC] dark:border-[#334155] dark:bg-[#131C2E]"
+                      className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0052CC] focus:ring-[#0052CC] dark:border-[#334155] dark:bg-[#1A1A1A]"
                     />
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                      <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                         Loop Match Continuously
                       </span>
                       <span className="block text-[11px] kb-muted">
@@ -955,7 +955,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="create-match-interval"
-                    className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                    className="block text-xs font-semibold text-[#334155] dark:text-[#D4D4D4]"
                   >
                     Ball Interval (ms)
                   </label>
@@ -981,9 +981,9 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
           </div>
 
           {/* Sticky modal footer */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t kb-divider bg-[#F8FAFC] dark:bg-[#172136] px-5 sm:px-6 py-3.5">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t kb-divider bg-[#F8FAFC] dark:bg-[#1F1F1F] px-5 sm:px-6 py-3.5">
             <p className="hidden sm:block text-[11px] kb-muted truncate">
-              Status starts <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">LIVE</span> ·{' '}
+              Status starts <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">LIVE</span> ·{' '}
               {teamA.code} vs {teamB.code} ({format})
             </p>
 
@@ -992,7 +992,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
                 type="button"
                 onClick={handleClose}
                 disabled={submitting}
-                className="inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-[#2A3954] bg-white dark:bg-[#131C2E] px-3.5 py-2 text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-[#1A253B] transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-[#333333] bg-white dark:bg-[#1A1A1A] px-3.5 py-2 text-xs font-semibold text-[#334155] dark:text-[#D4D4D4] hover:bg-[#F1F5F9] dark:hover:bg-[#262626] transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

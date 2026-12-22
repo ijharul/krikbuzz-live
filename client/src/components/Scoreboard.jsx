@@ -140,13 +140,13 @@ function getStatusDisplay(status) {
     case 'completed':
       return {
         label: 'COMPLETED',
-        cls: 'text-[#0052CC] dark:text-[#5B9BFF]',
+        cls: 'text-[#0052CC] dark:text-[#F5F5F5]',
         dot: false
       };
     default:
       return {
         label: 'IDLE',
-        cls: 'text-[#64748B] dark:text-[#8E9FB8]',
+        cls: 'text-[#64748B] dark:text-[#9E9E9E]',
         dot: false
       };
   }
@@ -632,7 +632,7 @@ export default function Scoreboard({
                   ? 'bg-[#DC2626] dark:bg-[#E14A4A] text-white'
                   : eventTag === 'SIX'
                     ? 'bg-[#5B4BC4] dark:bg-[#6E60D3] text-white'
-                    : 'bg-[#0052CC] dark:bg-[#2F72E8] text-white'
+                    : 'bg-[#0052CC] dark:bg-[#F5F5F5] text-white'
               }`}
             >
               {eventTag === 'WICKET'
@@ -648,7 +648,7 @@ export default function Scoreboard({
             onClick={handleShareClick}
             aria-label="Copy live score"
             title={copied ? 'Score copied' : 'Copy live score'}
-            className="flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#9E9E9E] dark:hover:text-[#FFFFFF] dark:hover:bg-[#262626] transition-colors"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#5FD3A8]" aria-hidden="true" />
@@ -662,7 +662,7 @@ export default function Scoreboard({
               type="button"
               onClick={onRefresh}
               aria-label="Sync scoreboard"
-              className="sm:hidden flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors"
+              className="sm:hidden flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#9E9E9E] dark:hover:text-[#FFFFFF] dark:hover:bg-[#262626] transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -684,7 +684,7 @@ export default function Scoreboard({
             <span
               className={`text-[16px] truncate leading-snug ${
                 firstRowHighlighted
-                  ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                  ? 'font-semibold text-[#0F172A] dark:text-[#F5F5F5]'
                   : 'font-medium kb-secondary'
               }`}
             >
@@ -701,7 +701,7 @@ export default function Scoreboard({
             <span
               className={
                 firstRowHighlighted
-                  ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none'
+                  ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none'
                   : 'text-[20px] font-semibold kb-muted leading-none'
               }
             >
@@ -725,7 +725,7 @@ export default function Scoreboard({
             <span
               className={`text-[16px] truncate leading-snug ${
                 secondRowHighlighted && inn2Started
-                  ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                  ? 'font-semibold text-[#0F172A] dark:text-[#F5F5F5]'
                   : 'font-medium kb-secondary'
               }`}
             >
@@ -743,7 +743,7 @@ export default function Scoreboard({
               <span
                 className={
                   secondRowHighlighted
-                    ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none'
+                    ? 'text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none'
                     : 'text-[20px] font-semibold kb-muted leading-none'
                 }
               >
@@ -764,7 +764,7 @@ export default function Scoreboard({
       {/* Winner Celebration Strip (completed matches) */}
       {isCompleted && (
         <div
-          className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#162135] border-[#E2E8F0] dark:border-[#233048]"
+          className="mt-4 rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-[#F8FAFC] dark:bg-[#162135] border-[#E2E8F0] dark:border-[#2E2E2E]"
           style={{
             borderLeftWidth: '3px',
             borderLeftColor: celebrationAccent,
@@ -780,7 +780,7 @@ export default function Scoreboard({
                 size="lg"
               />
             ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#0052CC] dark:bg-[#1D2D49] dark:text-[#5B9BFF]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#0052CC] dark:bg-[#1D2D49] dark:text-[#F5F5F5]">
                 <Trophy className="h-4 w-4" aria-hidden="true" />
               </span>
             )}
@@ -792,13 +792,13 @@ export default function Scoreboard({
                     aria-hidden="true"
                   />
                 )}
-                <p className="text-sm font-bold text-[#0F172A] dark:text-[#EEF2F6] leading-snug truncate">
+                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F5F5F5] leading-snug truncate">
                   {resultText || 'Match completed'}
                 </p>
               </div>
               {potm && (
                 <div className="mt-0.5 flex items-center gap-1.5 text-xs kb-secondary tabular flex-wrap">
-                  <span className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+                  <span className="font-semibold text-[#0052CC] dark:text-[#F5F5F5]">
                     POTM:
                   </span>
                   {potm.team && (
@@ -808,7 +808,7 @@ export default function Scoreboard({
                       size="xs"
                     />
                   )}
-                  <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-medium text-[#0F172A] dark:text-[#F5F5F5]">
                     {potm.name}
                   </span>
                   {potm.summary && (
@@ -820,7 +820,7 @@ export default function Scoreboard({
           </div>
 
           {countdownSeconds > 0 && (
-            <span className="inline-flex items-center self-start sm:self-center rounded-md border border-[#E2E8F0] dark:border-[#233048] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-[11px] font-semibold tabular kb-secondary whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center self-start sm:self-center rounded-md border border-[#E2E8F0] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-[11px] font-semibold tabular kb-secondary whitespace-nowrap shrink-0">
               Next match in {countdownSeconds}s
             </span>
           )}
@@ -851,7 +851,7 @@ export default function Scoreboard({
                 ) : null}
               </span>
               {countdownSeconds > 0 && (
-                <span className="inline-flex items-center rounded border border-[#F5D08A] bg-[#FEF3C7] text-[#92400E] dark:border-[#4A3F25] dark:bg-[#2A261B] dark:text-[#E9C46A] px-1.5 py-0.5 text-[11px] font-semibold tabular leading-none whitespace-nowrap">
+                <span className="inline-flex items-center rounded border border-[#F5D08A] bg-[#FEF3C7] text-[#92400E] dark:border-[#3A3A3A] dark:bg-[#262626] dark:text-[#E9C46A] px-1.5 py-0.5 text-[11px] font-semibold tabular leading-none whitespace-nowrap">
                   2nd innings in {countdownSeconds}s
                 </span>
               )}
@@ -867,7 +867,7 @@ export default function Scoreboard({
             </p>
           ) : (
             <p>
-              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 {battingTeam.code} batting
               </span>
               <span className="kb-muted">
@@ -880,20 +880,20 @@ export default function Scoreboard({
         {winProbRaw && (
           <div className="w-full md:w-[220px] shrink-0 space-y-1.5">
             <div className="flex items-center justify-between text-[11px] leading-none tabular">
-              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 {firstTeam.code} {firstPct}%
               </span>
               <span className="text-[10px] font-medium uppercase tracking-wider kb-muted">
                 Win Prob
               </span>
-              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 {secondTeam.code} {secondPct}%
               </span>
             </div>
             <div
               role="img"
               aria-label={`Win probability: ${firstTeam.code} ${firstPct} percent, ${secondTeam.code} ${secondPct} percent`}
-              className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-[#233048]"
+              className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-[#2E2E2E]"
             >
               <div
                 className="h-full transition-[width] duration-500 ease-out"
@@ -942,7 +942,7 @@ export default function Scoreboard({
               {(partnership.balls > 0 || partnership.runs > 0) && (
                 <span className="lg:hidden">
                   P&apos;ship{' '}
-                  <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <strong className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                     {partnership.runs}({partnership.balls})
                   </strong>
                   {hasActiveCrease && (
@@ -957,7 +957,7 @@ export default function Scoreboard({
                 <span>
                   {striker?.name && (
                     <span title={`${striker.name} · SR ${formatStrikeRate(striker)}`}>
-                      <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                      <strong className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                         {shortPlayerName(striker.name)}*
                       </strong>{' '}
                       {striker.runs ?? 0}({striker.balls ?? 0})
@@ -980,7 +980,7 @@ export default function Scoreboard({
                     </span>
                   )}
                   <span title={`${bowler.name} · Econ ${formatEconomy(bowler)}`}>
-                    <span className="font-medium text-[#0F172A] dark:text-[#EEF2F6]">
+                    <span className="font-medium text-[#0F172A] dark:text-[#F5F5F5]">
                       {shortPlayerName(bowler.name)}
                     </span>{' '}
                     {bowler.overs ?? '0.0'}-{bowler.maidens ?? 0}-{bowler.runsConceded ?? 0}-{bowler.wickets ?? 0}
@@ -997,7 +997,7 @@ export default function Scoreboard({
                 <span className="text-[10px] font-semibold uppercase tracking-[0.06em]">
                   H2H
                 </span>
-                <strong className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                <strong className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                   {matchup.runs}({matchup.balls})
                 </strong>
                 <span>
@@ -1005,7 +1005,7 @@ export default function Scoreboard({
                   {matchup.fours > 0 && (
                     <>
                       {' · '}
-                      <span className="font-medium text-[#0052CC] dark:text-[#5B9BFF]">
+                      <span className="font-medium text-[#0052CC] dark:text-[#F5F5F5]">
                         {matchup.fours}×4
                       </span>
                     </>

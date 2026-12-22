@@ -148,10 +148,10 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
   if (!hasData) {
     return (
       <section aria-label="Match graphs" className="kb-panel px-5 py-14 text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1A253B] kb-muted">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#262626] kb-muted">
           <BarChart3 className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
           No match graphs yet
         </h3>
         <p className="mt-1 text-[13px] kb-muted max-w-xs mx-auto leading-relaxed">
@@ -234,14 +234,14 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
   const hoveredWorm2 = hoveredWormOver ? findOverEntry(inn2, hoveredWormOver) : null;
 
   const breakdownItems = [
-    { label: 'Dots', value: breakdown.dots, cls: 'text-[#475569] dark:text-[#CBD5E1]' },
+    { label: 'Dots', value: breakdown.dots, cls: 'text-[#475569] dark:text-[#D4D4D4]' },
     { label: '1s', value: breakdown.singles, cls: 'text-[#0F6E4A] dark:text-[#5FD3A8]' },
     {
       label: '2s/3s',
       value: breakdown.twos + breakdown.threes,
       cls: 'text-[#0F6E4A] dark:text-[#5FD3A8]'
     },
-    { label: '4s', value: breakdown.fours, cls: 'text-[#0052CC] dark:text-[#5B9BFF]' },
+    { label: '4s', value: breakdown.fours, cls: 'text-[#0052CC] dark:text-[#F5F5F5]' },
     { label: '6s', value: breakdown.sixes, cls: 'text-[#5B4BC4] dark:text-[#A598F2]' },
     { label: 'Extras', value: breakdown.extras, cls: 'text-[#92400E] dark:text-[#E9C46A]' }
   ];
@@ -254,7 +254,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
       {/* 1. Manhattan Chart */}
       <section aria-label="Manhattan chart: runs per over" className="kb-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b kb-divider">
-          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
             Manhattan · Runs per Over
           </h2>
 
@@ -294,8 +294,8 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
         {/* Interactive Tooltip Readout */}
         <div className="flex items-center min-h-[28px] text-xs kb-muted">
           {hoveredManhattanOver ? (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-[#273856] bg-[#F8FAFC] dark:bg-[#1A253B] px-3 py-1 tabular">
-              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-[#363636] bg-[#F8FAFC] dark:bg-[#262626] px-3 py-1 tabular">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 Over {hoveredManhattanOver}
               </span>
               {hoveredManhattan1 && (
@@ -305,7 +305,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                     style={{ backgroundColor: inn1Color }}
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                     {inn1.teamCode}
                   </span>{' '}
                   {hoveredManhattan1.runs} runs
@@ -324,7 +324,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                     style={{ backgroundColor: inn2Color }}
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                     {inn2.teamCode}
                   </span>{' '}
                   {hoveredManhattan2.runs} runs
@@ -362,7 +362,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                   className={
                     tick === 0
                       ? 'stroke-[#CBD5E1] dark:stroke-[#334155]'
-                      : 'stroke-[#E2E8F0] dark:stroke-[#233048]'
+                      : 'stroke-[#E2E8F0] dark:stroke-[#2E2E2E]'
                   }
                   strokeWidth={1}
                   strokeDasharray={tick === 0 ? undefined : '2 3'}
@@ -429,7 +429,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                           cy={Math.max(8, y - 20)}
                           r={3.5}
                           fill="#DC2626"
-                          className="stroke-white dark:stroke-[#131C2E]"
+                          className="stroke-white dark:stroke-[#1A1A1A]"
                           strokeWidth={1.25}
                         />
                       );
@@ -467,7 +467,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                   height={plotH + 22}
                   rx={6}
                   fill={isHovered ? 'currentColor' : 'transparent'}
-                  className="text-[#0F172A]/[0.04] dark:text-[#EEF2F6]/[0.045]"
+                  className="text-[#0F172A]/[0.04] dark:text-[#F5F5F5]/[0.045]"
                 />
                 {d1 && renderBar(d1, startX, inn1Color, inn1.teamCode)}
                 {twoInnings && d2 && renderBar(d2, startX + barW + gap, inn2Color, inn2.teamCode)}
@@ -477,7 +477,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                   textAnchor="middle"
                   className={`text-[11px] tabular ${
                     isHovered
-                      ? 'fill-[#0F172A] dark:fill-[#EEF2F6] font-bold'
+                      ? 'fill-[#0F172A] dark:fill-[#F5F5F5] font-bold'
                       : 'fill-[#475569] dark:fill-[#94A3B8]'
                   }`}
                 >
@@ -492,7 +492,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
       {/* 2. The Worm Chart */}
       <section aria-label="The Worm chart: cumulative runs comparison" className="kb-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b kb-divider">
-          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
             The Worm · Cumulative Runs
           </h2>
 
@@ -529,8 +529,8 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
         {/* Interactive Tooltip Readout */}
         <div className="flex items-center min-h-[28px] text-xs kb-muted">
           {hoveredWormOver ? (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-[#273856] bg-[#F8FAFC] dark:bg-[#1A253B] px-3 py-1 tabular">
-              <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-[#363636] bg-[#F8FAFC] dark:bg-[#262626] px-3 py-1 tabular">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 After Over {hoveredWormOver}
               </span>
               {hoveredWorm1 && (
@@ -540,7 +540,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                     style={{ backgroundColor: inn1Color }}
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                     {inn1.teamCode}
                   </span>{' '}
                   {hoveredWorm1.cumulative}/{hoveredWorm1.teamWickets}
@@ -559,7 +559,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                     style={{ backgroundColor: inn2Color }}
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                     {inn2.teamCode}
                   </span>{' '}
                   {hoveredWorm2.cumulative}/{hoveredWorm2.teamWickets}
@@ -608,7 +608,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                   className={
                     tick === 0
                       ? 'stroke-[#CBD5E1] dark:stroke-[#334155]'
-                      : 'stroke-[#E2E8F0] dark:stroke-[#233048]'
+                      : 'stroke-[#E2E8F0] dark:stroke-[#2E2E2E]'
                   }
                   strokeWidth={1}
                   strokeDasharray={tick === 0 ? undefined : '2 3'}
@@ -642,7 +642,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
               textAnchor="middle"
               className={`text-[11px] tabular ${
                 hoveredWormOver === ov
-                  ? 'fill-[#0F172A] dark:fill-[#EEF2F6] font-bold'
+                  ? 'fill-[#0F172A] dark:fill-[#F5F5F5] font-bold'
                   : 'fill-[#475569] dark:fill-[#94A3B8]'
               }`}
             >
@@ -708,7 +708,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                       cy={cy}
                       r={isActive ? 6 : 4.5}
                       fill="#DC2626"
-                      className="stroke-white dark:stroke-[#131C2E]"
+                      className="stroke-white dark:stroke-[#1A1A1A]"
                       strokeWidth={1.75}
                     />
                   ) : (
@@ -717,7 +717,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                       cy={cy}
                       r={isActive ? 5 : 3}
                       fill={color}
-                      className="stroke-white dark:stroke-[#131C2E]"
+                      className="stroke-white dark:stroke-[#1A1A1A]"
                       strokeWidth={isActive ? 2 : 1.5}
                     />
                   )}
@@ -765,7 +765,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
           className="kb-panel overflow-hidden"
         >
           <div className="kb-header-row px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+            <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
               Key Moments &amp; Match Leaders
             </h2>
             <span className="text-xs kb-muted tabular">
@@ -778,7 +778,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
           <div className="p-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Biggest Over */}
             <div
-              className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0"
+              className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3.5 py-3 min-w-0"
               title={
                 moments.biggestOver?.bowler
                   ? `${moments.biggestOver.battingTeam || ''} Over ${moments.biggestOver.over} vs ${moments.biggestOver.bowler}`.trim()
@@ -794,7 +794,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
               </div>
               {moments.biggestOver ? (
                 <>
-                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] tabular leading-tight">
+                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] tabular leading-tight">
                     {moments.biggestOver.runs} runs
                     {moments.biggestOver.wickets > 0 && (
                       <span className="ml-1.5 text-xs font-semibold text-[#DC2626] dark:text-[#F87171]">
@@ -832,17 +832,17 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             </div>
 
             {/* Top Batter */}
-            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3.5 py-3 min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
                 <Award
-                  className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#5B9BFF]"
+                  className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#F5F5F5]"
                   aria-hidden="true"
                 />
                 <span className="truncate">Top Batter</span>
               </div>
               {moments.topBatter ? (
                 <>
-                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0052CC] dark:text-[#5B9BFF] tabular leading-tight">
+                  <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0052CC] dark:text-[#F5F5F5] tabular leading-tight">
                     {moments.topBatter.runs ?? 0}({moments.topBatter.balls ?? 0})
                   </div>
                   <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] min-w-0">
@@ -854,7 +854,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                       />
                     )}
                     <span
-                      className="truncate font-medium text-[#0F172A] dark:text-[#EEF2F6]"
+                      className="truncate font-medium text-[#0F172A] dark:text-[#F5F5F5]"
                       title={moments.topBatter.name}
                     >
                       {shortPlayerName(moments.topBatter.name)}
@@ -872,7 +872,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             </div>
 
             {/* Best Bowler */}
-            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3.5 py-3 min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
                 <Target
                   className="h-3.5 w-3.5 shrink-0 text-[#0F6E4A] dark:text-[#5FD3A8]"
@@ -894,7 +894,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                       />
                     )}
                     <span
-                      className="truncate font-medium text-[#0F172A] dark:text-[#EEF2F6]"
+                      className="truncate font-medium text-[#0F172A] dark:text-[#F5F5F5]"
                       title={moments.topBowler.name}
                     >
                       {shortPlayerName(moments.topBowler.name)}
@@ -915,7 +915,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             </div>
 
             {/* Boundaries */}
-            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3.5 py-3 min-w-0">
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3.5 py-3 min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] kb-muted">
                 <Zap
                   className="h-3.5 w-3.5 shrink-0 text-[#5B4BC4] dark:text-[#A598F2]"
@@ -923,11 +923,11 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                 />
                 <span className="truncate">Boundaries</span>
               </div>
-              <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] tabular leading-tight">
+              <div className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] tabular leading-tight">
                 {moments.totalBoundaries}
               </div>
               <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] tabular">
-                <span className="font-semibold text-[#0052CC] dark:text-[#5B9BFF]">
+                <span className="font-semibold text-[#0052CC] dark:text-[#F5F5F5]">
                   {moments.fourCount}×4
                 </span>
                 <span className="kb-muted" aria-hidden="true">
@@ -942,7 +942,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
 
           {moments.wickets.length > 0 && (
             <div className="border-t kb-divider">
-              <div className="px-5 py-2.5 bg-[#F8FAFC]/70 dark:bg-[#172136]/60 border-b kb-divider flex items-center justify-between gap-2">
+              <div className="px-5 py-2.5 bg-[#F8FAFC]/70 dark:bg-[#1F1F1F]/60 border-b kb-divider flex items-center justify-between gap-2">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
                   Wickets Timeline
                 </h3>
@@ -954,7 +954,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
               </div>
               <ul
                 aria-label="Wickets timeline"
-                className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40]"
+                className="divide-y divide-[#EEF1F5] dark:divide-[#2A2A2A]"
               >
                 {moments.wickets.map((w, idx) => (
                   <li
@@ -972,14 +972,14 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                     </span>
                     <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[12.5px] leading-snug">
                       <span className="sr-only">Wicket:</span>
-                      <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+                      <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                         {w.batter || 'Batter'}
                       </span>
                       <span className="text-[12px] kb-muted">
                         {formatWicketLabel(w.wicketType, w.bowler)}
                       </span>
                     </div>
-                    <div className="shrink-0 flex items-center gap-1.5 text-[12px] font-semibold tabular text-[#0F172A] dark:text-[#EEF2F6]">
+                    <div className="shrink-0 flex items-center gap-1.5 text-[12px] font-semibold tabular text-[#0F172A] dark:text-[#F5F5F5]">
                       {w.team && (
                         <TeamFlag
                           code={w.team}
@@ -1000,7 +1000,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
       {/* 4. Scoring Breakdown */}
       <section aria-label="Scoring breakdown" className="kb-panel p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b kb-divider">
-          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#EEF2F6]">
+          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
             Scoring Breakdown
           </h2>
           <span className="text-xs kb-muted tabular">
@@ -1012,7 +1012,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
           {breakdownItems.map((item) => (
             <div
               key={item.label}
-              className="rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#1A253B] px-3 py-3 text-center"
+              className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3 py-3 text-center"
             >
               <div className={`text-xl font-bold tabular leading-tight ${item.cls}`}>
                 {item.value}
@@ -1027,7 +1027,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
         {/* Runs Distribution Bar */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular">
-            <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
               Runs Distribution ({totalRunsScored} total)
             </span>
             <span className="font-semibold kb-secondary">
@@ -1035,7 +1035,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             </span>
           </div>
           <div
-            className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#EEF2F6] dark:bg-[#1A253B]"
+            className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#EEF2F6] dark:bg-[#262626]"
             role="img"
             aria-label={`Runs distribution: ${Math.round(fourPct)}% fours, ${Math.round(sixPct)}% sixes, ${Math.round(runPct)}% running, ${Math.round(extPct)}% extras`}
           >

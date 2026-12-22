@@ -39,18 +39,18 @@ function getStatusConfig(wsStatus, isOffline) {
       pulse: false,
       spin: false,
       pillClass:
-        'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
+        'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#262626] dark:text-[#C2C2C2] dark:border-[#2E2E2E]'
     };
   }
   if (wsStatus === 'replaying') {
     return {
       key: 'replaying',
       label: 'Syncing…',
-      dotClass: 'bg-[#0052CC] dark:bg-[#5B9BFF]',
+      dotClass: 'bg-[#0052CC] dark:bg-[#F5F5F5]',
       pulse: false,
       spin: true,
       pillClass:
-        'bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856]'
+        'bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#262626] dark:text-[#F5F5F5] dark:border-[#363636]'
     };
   }
   if (wsStatus === 'reconnecting') {
@@ -61,24 +61,24 @@ function getStatusConfig(wsStatus, isOffline) {
       pulse: true,
       spin: false,
       pillClass:
-        'bg-[#FFFBEB] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#E9C46A] dark:border-[#4A3F25]'
+        'bg-[#FFFBEB] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
     };
   }
   return {
     key: 'connecting',
     label: 'Syncing…',
-    dotClass: 'bg-[#64748B] dark:bg-[#8E9FB8]',
+    dotClass: 'bg-[#64748B] dark:bg-[#8A8A8A]',
     pulse: true,
     spin: false,
     pillClass:
-      'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
+      'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] dark:bg-[#262626] dark:text-[#C2C2C2] dark:border-[#2E2E2E]'
   };
 }
 
 function BrandMark() {
   return (
     <span
-      className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-md bg-[#0B1B32] dark:bg-[#1D63FF]"
+      className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-md bg-[#0B1B32] text-white dark:bg-[#F5F5F5] dark:text-[#111111]"
       aria-hidden="true"
     >
       <svg
@@ -90,13 +90,13 @@ function BrandMark() {
       >
         <path
           d="M4.5 3.75V12.5M8 3.75V12.5M11.5 3.75V12.5"
-          stroke="white"
+          stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
           d="M3.75 3.75H7.15M8.85 3.75H12.25"
-          stroke="white"
+          stroke="currentColor"
           strokeWidth="1.4"
           strokeLinecap="round"
         />
@@ -211,29 +211,29 @@ export default function Header({
   }
 
   const ghostBtn =
-    'relative flex h-8 w-8 items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] dark:hover:bg-[#1A253B] transition-colors disabled:opacity-50 disabled:cursor-wait';
+    'relative flex h-8 w-8 items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#9E9E9E] dark:hover:text-[#FFFFFF] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-wait';
 
   const activeIconBtn =
-    'bg-[#EFF4FC] text-[#0052CC] hover:bg-[#E1ECFC] hover:text-[#003E99] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:hover:bg-[#22304A] dark:hover:text-[#80B2FF]';
+    'bg-[#EFF4FC] text-[#0052CC] hover:bg-[#E1ECFC] hover:text-[#003E99] dark:bg-[#262626] dark:text-[#F5F5F5] dark:hover:bg-[#2E2E2E] dark:hover:text-[#80B2FF]';
 
   const menuRowBtn =
-    'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#1E293B] hover:bg-[#F1F5F9] dark:text-[#E2E8F0] dark:hover:bg-[#1A253B] transition-colors disabled:opacity-50 disabled:cursor-wait';
+    'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#1E293B] hover:bg-[#F1F5F9] dark:text-[#E2E8F0] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-wait';
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#0C1220] border-b border-[#E2E8F0] dark:border-[#1E2A40]">
+    <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#111111] border-b border-[#E2E8F0] dark:border-[#2A2A2A]">
       <div className="w-full px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3 min-w-0">
         {/* Left: Brand Mark + Desktop Breadcrumb + Mobile Match Selector + Non-live Sync Status */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-2 shrink-0 select-none">
             <BrandMark />
-            <span className="text-[17px] font-bold tracking-tight text-[#0F172A] dark:text-[#EEF2F6] leading-none">
+            <span className="text-[17px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none">
               Krikbuzz
             </span>
           </div>
 
           <div className="hidden lg:flex items-center gap-3 shrink-0" aria-hidden="true">
-            <span className="h-4 w-px bg-[#E2E8F0] dark:bg-[#233048]" />
-            <span className="text-xs font-medium text-[#64748B] dark:text-[#8E9FB8] tracking-tight">
+            <span className="h-4 w-px bg-[#E2E8F0] dark:bg-[#2E2E2E]" />
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#9E9E9E] tracking-tight">
               Live Match Centre
             </span>
           </div>
@@ -245,7 +245,7 @@ export default function Header({
                 aria-label="Select match"
                 value={activeMatchId || ''}
                 onChange={(e) => onSelectMatch?.(e.target.value)}
-                className="w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#131C2E] pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#334566] transition-colors"
+                className="w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#1A1A1A] pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#444444] transition-colors"
               >
                 {matches.map((m) => {
                   const id = m.id || m.matchId;
@@ -253,7 +253,7 @@ export default function Header({
                     <option
                       key={id}
                       value={id}
-                      className="bg-white dark:bg-[#131C2E] text-[#0F172A] dark:text-[#EEF2F6]"
+                      className="bg-white dark:bg-[#1A1A1A] text-[#0F172A] dark:text-[#F5F5F5]"
                     >
                       {getMatchShortLabel(m)}
                     </option>
@@ -261,7 +261,7 @@ export default function Header({
                 })}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#8E9FB8]"
+                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#9E9E9E]"
                 aria-hidden="true"
               />
             </div>
@@ -296,7 +296,7 @@ export default function Header({
                 <span
                   role="status"
                   aria-live="polite"
-                  className="hidden sm:inline-flex items-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856] px-2.5 py-0.5 text-[11px] font-semibold tabular whitespace-nowrap animate-toast-in"
+                  className="hidden sm:inline-flex items-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#262626] dark:text-[#F5F5F5] dark:border-[#363636] px-2.5 py-0.5 text-[11px] font-semibold tabular whitespace-nowrap animate-toast-in"
                   title={
                     seqNumber > 0
                       ? `Synced ${replayCount} missed deliveries · Stream seq #${seqNumber}`
@@ -357,7 +357,7 @@ export default function Header({
                 <>
                   <Bell className="h-4 w-4" aria-hidden="true" />
                   <span
-                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF]"
+                    className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#F5F5F5]"
                     aria-hidden="true"
                   />
                 </>
@@ -384,7 +384,7 @@ export default function Header({
           )}
 
           <span
-            className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0] dark:bg-[#233048] mx-1.5 shrink-0"
+            className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0] dark:bg-[#2E2E2E] mx-1.5 shrink-0"
             aria-hidden="true"
           />
 
@@ -413,18 +413,18 @@ export default function Header({
                 title="Account & preferences"
                 className={`flex items-center gap-2 rounded-lg pl-1 pr-1.5 sm:pr-2 py-1 transition-colors ${
                   profileOpen
-                    ? 'bg-[#F1F5F9] dark:bg-[#1A253B]'
-                    : 'hover:bg-[#F1F5F9] dark:hover:bg-[#1A253B]'
+                    ? 'bg-[#F1F5F9] dark:bg-[#262626]'
+                    : 'hover:bg-[#F1F5F9] dark:hover:bg-[#262626]'
                 }`}
               >
                 <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856] text-[11px] font-bold shrink-0"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#262626] dark:text-[#F5F5F5] dark:border-[#363636] text-[11px] font-bold shrink-0"
                   aria-hidden="true"
                 >
                   {getInitials(user.name, user.email)}
                 </span>
                 <div className="hidden sm:flex items-baseline gap-1.5 leading-none">
-                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6] max-w-[96px] truncate">
+                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] max-w-[96px] truncate">
                     {getFirstName(user.name, user.email)}
                   </span>
                   {isAdmin && (
@@ -434,7 +434,7 @@ export default function Header({
                   )}
                 </div>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#64748B] dark:text-[#8E9FB8] transition-transform shrink-0 ${
+                  className={`h-3.5 w-3.5 text-[#64748B] dark:text-[#9E9E9E] transition-transform shrink-0 ${
                     profileOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -448,33 +448,33 @@ export default function Header({
                   role="menu"
                   aria-label="Account and match preferences"
                   onKeyDown={handleMenuKeyDown}
-                  className="absolute right-0 top-[calc(100%+8px)] z-50 w-[288px] sm:w-[304px] overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#233048] bg-white dark:bg-[#131C2E] shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.48)] animate-toast-in"
+                  className="absolute right-0 top-[calc(100%+8px)] z-50 w-[288px] sm:w-[304px] overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.48)] animate-toast-in"
                 >
                   {/* Top identity block */}
-                  <div className="flex items-start gap-2.5 px-3.5 py-3 border-b border-[#E6EAF0] dark:border-[#233048]">
+                  <div className="flex items-start gap-2.5 px-3.5 py-3 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
                     <span
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856] text-xs font-bold shrink-0"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#262626] dark:text-[#F5F5F5] dark:border-[#363636] text-xs font-bold shrink-0"
                       aria-hidden="true"
                     >
                       {getInitials(user.name, user.email)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F6] truncate">
+                        <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] truncate">
                           {user.name || getFirstName(user.name, user.email)}
                         </p>
                         <span
                           className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
                             isAdmin
-                              ? 'bg-[#FFFBEB] text-[#92400E] border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#E9C46A] dark:border-[#4A3F25]'
-                              : 'bg-[#EFF4FC] text-[#0052CC] border-[#D4E2F7] dark:bg-[#1A253B] dark:text-[#5B9BFF] dark:border-[#273856]'
+                              ? 'bg-[#FFFBEB] text-[#92400E] border-[#F5D08A] dark:bg-[#2A2417] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
+                              : 'bg-[#EFF4FC] text-[#0052CC] border-[#D4E2F7] dark:bg-[#262626] dark:text-[#F5F5F5] dark:border-[#363636]'
                           }`}
                         >
                           {isAdmin ? 'Admin' : 'Fan'}
                         </span>
                       </div>
                       {user.email && (
-                        <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E9FB8] truncate">
+                        <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#9E9E9E] truncate">
                           {user.email}
                         </p>
                       )}
@@ -482,12 +482,12 @@ export default function Header({
                   </div>
 
                   {/* Your Match Stats mini readout */}
-                  <div className="px-3.5 py-2.5 border-b border-[#E6EAF0] dark:border-[#233048]">
+                  <div className="px-3.5 py-2.5 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#8E9FB8]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#9E9E9E]">
                         Your Match Stats
                       </span>
-                      <span className="text-[10px] font-medium text-[#64748B] dark:text-[#8E9FB8] tabular">
+                      <span className="text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E] tabular">
                         {hasStats && totalPredictions > 0
                           ? `${totalPredictions} ${totalPredictions === 1 ? 'pick' : 'picks'}`
                           : statPoints > 0
@@ -495,28 +495,28 @@ export default function Header({
                             : '0 pts starter'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 divide-x divide-[#E6EAF0] dark:divide-[#233048] rounded-lg border border-[#E6EAF0] dark:border-[#233048] bg-[#F8FAFC] dark:bg-[#0F172A]/60 py-2">
+                    <div className="grid grid-cols-3 divide-x divide-[#E6EAF0] dark:divide-[#2E2E2E] rounded-lg border border-[#E6EAF0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#0F172A]/60 py-2">
                       <div className="flex flex-col items-center px-2">
-                        <span className="text-[15px] font-bold leading-tight text-[#0F172A] dark:text-[#EEF2F6] tabular">
+                        <span className="text-[15px] font-bold leading-tight text-[#0F172A] dark:text-[#F5F5F5] tabular">
                           {statPoints}
                         </span>
-                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#8E9FB8]">
+                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E]">
                           Points
                         </span>
                       </div>
                       <div className="flex flex-col items-center px-2">
-                        <span className="text-[15px] font-bold leading-tight text-[#0F172A] dark:text-[#EEF2F6] tabular">
+                        <span className="text-[15px] font-bold leading-tight text-[#0F172A] dark:text-[#F5F5F5] tabular">
                           {statExact}
                         </span>
-                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#8E9FB8]">
+                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E]">
                           Exact
                         </span>
                       </div>
                       <div className="flex flex-col items-center px-2">
-                        <span className="text-[15px] font-bold leading-tight text-[#0052CC] dark:text-[#5B9BFF] tabular">
+                        <span className="text-[15px] font-bold leading-tight text-[#0052CC] dark:text-[#F5F5F5] tabular">
                           {statRank}
                         </span>
-                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#8E9FB8]">
+                        <span className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E]">
                           Rank
                         </span>
                       </div>
@@ -525,7 +525,7 @@ export default function Header({
 
                   {/* Quick toggles */}
                   {hasQuickToggles && (
-                    <div className="p-1.5 space-y-0.5 border-b border-[#E6EAF0] dark:border-[#233048]">
+                    <div className="p-1.5 space-y-0.5 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
                       {onToggleTheme && (
                         <button
                           type="button"
@@ -536,25 +536,25 @@ export default function Header({
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             {isDark ? (
-                              <Moon className="h-4 w-4 text-[#5B9BFF] shrink-0" aria-hidden="true" />
+                              <Moon className="h-4 w-4 text-[#9E9E9E] shrink-0" aria-hidden="true" />
                             ) : (
                               <Sun className="h-4 w-4 text-[#64748B] shrink-0" aria-hidden="true" />
                             )}
                             <span>Theme</span>
                           </span>
                           <span className="inline-flex items-center gap-2 shrink-0">
-                            <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#8E9FB8]">
+                            <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#9E9E9E]">
                               {isDark ? 'Dark' : 'Light'}
                             </span>
                             <span
                               className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-                                isDark ? 'bg-[#0052CC] dark:bg-[#2F72E8]' : 'bg-[#CBD5E1] dark:bg-[#334566]'
+                                isDark ? 'bg-[#0052CC] dark:bg-[#F5F5F5]' : 'bg-[#CBD5E1] dark:bg-[#3A3A3A]'
                               }`}
                               aria-hidden="true"
                             >
                               <span
-                                className={`inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${
-                                  isDark ? 'translate-x-3.5' : 'translate-x-0.5'
+                                className={`inline-block h-3 w-3 rounded-full shadow-sm transition-transform ${
+                                  isDark ? 'translate-x-3.5 bg-white dark:bg-[#111111]' : 'translate-x-0.5 bg-white'
                                 }`}
                               />
                             </span>
@@ -572,9 +572,9 @@ export default function Header({
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             {soundEnabled ? (
-                              <Volume2 className="h-4 w-4 text-[#0052CC] dark:text-[#5B9BFF] shrink-0" aria-hidden="true" />
+                              <Volume2 className="h-4 w-4 text-[#0052CC] dark:text-[#F5F5F5] shrink-0" aria-hidden="true" />
                             ) : (
-                              <VolumeX className="h-4 w-4 text-[#64748B] dark:text-[#8E9FB8] shrink-0" aria-hidden="true" />
+                              <VolumeX className="h-4 w-4 text-[#64748B] dark:text-[#9E9E9E] shrink-0" aria-hidden="true" />
                             )}
                             <span>Sound FX</span>
                           </span>
@@ -582,21 +582,21 @@ export default function Header({
                             <span
                               className={`text-[11px] font-semibold ${
                                 soundEnabled
-                                  ? 'text-[#0052CC] dark:text-[#5B9BFF]'
-                                  : 'text-[#64748B] dark:text-[#8E9FB8]'
+                                  ? 'text-[#0052CC] dark:text-[#F5F5F5]'
+                                  : 'text-[#64748B] dark:text-[#9E9E9E]'
                               }`}
                             >
                               {soundEnabled ? 'On' : 'Off'}
                             </span>
                             <span
                               className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-                                soundEnabled ? 'bg-[#0052CC] dark:bg-[#2F72E8]' : 'bg-[#CBD5E1] dark:bg-[#334566]'
+                                soundEnabled ? 'bg-[#0052CC] dark:bg-[#F5F5F5]' : 'bg-[#CBD5E1] dark:bg-[#3A3A3A]'
                               }`}
                               aria-hidden="true"
                             >
                               <span
-                                className={`inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${
-                                  soundEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                                className={`inline-block h-3 w-3 rounded-full shadow-sm transition-transform ${
+                                  soundEnabled ? 'translate-x-3.5 bg-white dark:bg-[#111111]' : 'translate-x-0.5 bg-white'
                                 }`}
                               />
                             </span>
@@ -615,11 +615,11 @@ export default function Header({
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             {pushBusy ? (
-                              <Loader2 className="h-4 w-4 animate-spin text-[#64748B] dark:text-[#8E9FB8] shrink-0" aria-hidden="true" />
+                              <Loader2 className="h-4 w-4 animate-spin text-[#64748B] dark:text-[#9E9E9E] shrink-0" aria-hidden="true" />
                             ) : pushEnabled ? (
-                              <Bell className="h-4 w-4 text-[#0052CC] dark:text-[#5B9BFF] shrink-0" aria-hidden="true" />
+                              <Bell className="h-4 w-4 text-[#0052CC] dark:text-[#F5F5F5] shrink-0" aria-hidden="true" />
                             ) : (
-                              <BellOff className="h-4 w-4 text-[#64748B] dark:text-[#8E9FB8] shrink-0" aria-hidden="true" />
+                              <BellOff className="h-4 w-4 text-[#64748B] dark:text-[#9E9E9E] shrink-0" aria-hidden="true" />
                             )}
                             <span>Wicket Alerts</span>
                           </span>
@@ -627,21 +627,21 @@ export default function Header({
                             <span
                               className={`text-[11px] font-semibold ${
                                 pushEnabled
-                                  ? 'text-[#0052CC] dark:text-[#5B9BFF]'
-                                  : 'text-[#64748B] dark:text-[#8E9FB8]'
+                                  ? 'text-[#0052CC] dark:text-[#F5F5F5]'
+                                  : 'text-[#64748B] dark:text-[#9E9E9E]'
                               }`}
                             >
                               {pushEnabled ? 'On' : 'Off'}
                             </span>
                             <span
                               className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-                                pushEnabled ? 'bg-[#0052CC] dark:bg-[#2F72E8]' : 'bg-[#CBD5E1] dark:bg-[#334566]'
+                                pushEnabled ? 'bg-[#0052CC] dark:bg-[#F5F5F5]' : 'bg-[#CBD5E1] dark:bg-[#3A3A3A]'
                               }`}
                               aria-hidden="true"
                             >
                               <span
-                                className={`inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${
-                                  pushEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                                className={`inline-block h-3 w-3 rounded-full shadow-sm transition-transform ${
+                                  pushEnabled ? 'translate-x-3.5 bg-white dark:bg-[#111111]' : 'translate-x-0.5 bg-white'
                                 }`}
                               />
                             </span>
@@ -653,7 +653,7 @@ export default function Header({
 
                   {/* Admin create match item */}
                   {isAdmin && onOpenCreateMatch && (
-                    <div className="p-1.5 border-b border-[#E6EAF0] dark:border-[#233048]">
+                    <div className="p-1.5 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
                       <button
                         type="button"
                         role="menuitem"
@@ -661,7 +661,7 @@ export default function Header({
                           setProfileOpen(false);
                           onOpenCreateMatch();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-[#0052CC] hover:bg-[#EFF4FC] dark:text-[#5B9BFF] dark:hover:bg-[#1A253B] transition-colors"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-[#0052CC] hover:bg-[#EFF4FC] dark:text-[#F5F5F5] dark:hover:bg-[#262626] transition-colors"
                       >
                         <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Create New Match</span>
@@ -670,24 +670,24 @@ export default function Header({
                   )}
 
                   {/* Keyboard shortcuts strip */}
-                  <div className="px-3.5 py-2 bg-[#F8FAFC] dark:bg-[#0F172A]/60 border-b border-[#E6EAF0] dark:border-[#233048]">
-                    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium text-[#64748B] dark:text-[#8E9FB8]">
+                  <div className="px-3.5 py-2 bg-[#F8FAFC] dark:bg-[#0F172A]/60 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
+                    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E]">
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#131C2E] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#CBD5E1] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           1–4
                         </kbd>
                         <span>Views</span>
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#131C2E] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#CBD5E1] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           T
                         </kbd>
                         <span>Theme</span>
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#131C2E] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#CBD5E1] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           M
                         </kbd>
                         <span>Sound</span>
@@ -704,7 +704,7 @@ export default function Header({
                         setProfileOpen(false);
                         onLogout?.();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] dark:text-[#F87171] dark:hover:bg-[#2A1719] transition-colors"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] dark:text-[#F87171] dark:hover:bg-[#2E1E1E] transition-colors"
                     >
                       <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Sign out</span>

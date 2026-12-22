@@ -71,7 +71,7 @@ function normalizeTarget(nextPredictableOver, match) {
 
 function getPointsPillClasses(isScored, pts) {
   if (!isScored) {
-    return 'bg-[#EFF4FC] text-[#0052CC] border-[#D4E2F7] dark:bg-[#17243B] dark:text-[#5B9BFF] dark:border-[#273856]';
+    return 'bg-[#EFF4FC] text-[#0052CC] border-[#D4E2F7] dark:bg-[#222222] dark:text-[#F5F5F5] dark:border-[#363636]';
   }
   if (pts >= 10) {
     return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60';
@@ -79,7 +79,7 @@ function getPointsPillClasses(isScored, pts) {
   if (pts > 0) {
     return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60';
   }
-  return 'bg-[#F4F6FA] text-[#475569] border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#8E9FB8] dark:border-[#233048]';
+  return 'bg-[#F4F6FA] text-[#475569] border-[#E2E8F0] dark:bg-[#262626] dark:text-[#9E9E9E] dark:border-[#2E2E2E]';
 }
 
 export default function PredictionsPanel({
@@ -246,7 +246,7 @@ export default function PredictionsPanel({
     <div className="flex flex-col gap-4">
       <section aria-label="Over Prediction" className="kb-panel overflow-hidden">
         <div className="kb-header-row flex items-center justify-between gap-3 px-4 py-3">
-          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#EEF2F6]">
+          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F5F5F5]">
             Over Prediction
           </h2>
           <span className="text-[11px] font-medium kb-muted tabular whitespace-nowrap">
@@ -265,10 +265,10 @@ export default function PredictionsPanel({
               aria-live="polite"
               className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs leading-snug ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 border-l-[3px] border-l-emerald-500 bg-emerald-50/70 text-emerald-900 dark:border-[#233048] dark:border-l-emerald-400 dark:bg-[#1A253B] dark:text-emerald-200'
+                  ? 'border-emerald-200 border-l-[3px] border-l-emerald-500 bg-emerald-50/70 text-emerald-900 dark:border-[#2E2E2E] dark:border-l-emerald-400 dark:bg-[#262626] dark:text-emerald-200'
                   : feedback.type === 'locked' || feedback.type === 'warning'
-                    ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/70 text-amber-900 dark:border-[#233048] dark:border-l-amber-400 dark:bg-[#1A253B] dark:text-amber-200'
-                    : 'border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/70 text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200'
+                    ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/70 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
+                    : 'border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/70 text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -293,12 +293,12 @@ export default function PredictionsPanel({
           )}
 
           {existingPrediction ? (
-            <div className="rounded-lg border border-[#D4E2F7] bg-[#EFF4FC] px-3.5 py-3 dark:border-[#273856] dark:bg-[#17243B]">
+            <div className="rounded-lg border border-[#D4E2F7] bg-[#EFF4FC] px-3.5 py-3 dark:border-[#363636] dark:bg-[#222222]">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0052CC] dark:text-[#5B9BFF]" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0052CC] dark:text-[#F5F5F5]" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#EEF2F6] tabular">
+                    <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F5F5F5] tabular">
                       Locked: {formatBucketLabel(existingPrediction.bucket)} runs
                     </p>
                     <p className="mt-0.5 text-[11px] kb-secondary tabular">
@@ -323,7 +323,7 @@ export default function PredictionsPanel({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {target.locked && (target.message || target.reason) && (
-                <div className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs kb-secondary dark:border-[#233048] dark:bg-[#1A253B]">
+                <div className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs kb-secondary dark:border-[#2E2E2E] dark:bg-[#262626]">
                   <Lock className="h-3.5 w-3.5 shrink-0 kb-muted" aria-hidden="true" />
                   <span>{target.message || target.reason}</span>
                 </div>
@@ -360,10 +360,10 @@ export default function PredictionsPanel({
                         }}
                         className={`flex flex-col items-center justify-center rounded-lg border px-2 py-3 text-center transition-colors ${
                           isSelected
-                            ? 'border-[#0052CC] bg-[#EFF4FC] text-[#0052CC] dark:border-[#5B9BFF] dark:bg-[#17243B] dark:text-[#EEF2F6]'
+                            ? 'border-[#0052CC] bg-[#EFF4FC] text-[#0052CC] dark:border-[#F5F5F5] dark:bg-[#222222] dark:text-[#F5F5F5]'
                             : isLocked
-                              ? 'cursor-not-allowed border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] dark:border-[#233048] dark:bg-[#1A253B]/50 dark:text-[#64748B]'
-                              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#CBD5E1] hover:bg-[#F4F6FA] dark:border-[#233048] dark:bg-[#131C2E] dark:text-[#EEF2F6] dark:hover:border-[#334669] dark:hover:bg-[#1A253B]'
+                              ? 'cursor-not-allowed border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] dark:border-[#2E2E2E] dark:bg-[#262626]/50 dark:text-[#64748B]'
+                              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#CBD5E1] hover:bg-[#F4F6FA] dark:border-[#2E2E2E] dark:bg-[#1A1A1A] dark:text-[#F5F5F5] dark:hover:border-[#334669] dark:hover:bg-[#262626]'
                         }`}
                       >
                         <span className="text-[14px] font-bold leading-tight tabular">
@@ -372,7 +372,7 @@ export default function PredictionsPanel({
                         <span
                           className={`mt-1 text-[11px] font-medium leading-tight ${
                             isSelected
-                              ? 'text-[#0052CC]/85 dark:text-[#5B9BFF]'
+                              ? 'text-[#0052CC]/85 dark:text-[#F5F5F5]'
                               : isLocked
                                 ? 'text-[#94A3B8] dark:text-[#64748B]'
                                 : 'kb-muted'
@@ -404,7 +404,7 @@ export default function PredictionsPanel({
                 <button
                   type="submit"
                   disabled={isLocked || submitting || !selectedBucket}
-                  className="kb-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#1A253B] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#1A253B]"
+                  className="kb-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#242424] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#242424]"
                 >
                   {submitting ? (
                     <>
@@ -435,7 +435,7 @@ export default function PredictionsPanel({
                 </span>
               </div>
 
-              <ul className="divide-y divide-[#EEF2F6] dark:divide-[#233048] max-h-48 overflow-y-auto scrollbar-thin">
+              <ul className="divide-y divide-[#EEF2F6] dark:divide-[#2E2E2E] max-h-48 overflow-y-auto scrollbar-thin">
                 {sortedHistory.map((pred, idx) => {
                   const isScored = isPredictionScored(pred);
                   const pts = Number(pred?.points ?? 0);
@@ -451,7 +451,7 @@ export default function PredictionsPanel({
                         <span className="font-medium kb-secondary tabular shrink-0">
                           Inn {pred?.innings ?? 1} · Ov {pred?.over ?? '?'}
                         </span>
-                        <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6] tabular">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5] tabular">
                           {formatBucketLabel(pred?.bucket)}
                         </span>
                       </div>

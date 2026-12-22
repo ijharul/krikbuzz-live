@@ -153,10 +153,10 @@ export default function ScorecardTab({
   if (inningsList.length === 0) {
     return (
       <section className="kb-panel px-5 py-14 text-center" aria-label="Scorecard">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1A253B] kb-muted">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#262626] kb-muted">
           <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
           Scorecard not available yet
         </h3>
         <p className="mt-1 text-[13px] kb-muted max-w-xs mx-auto leading-relaxed">
@@ -198,7 +198,7 @@ export default function ScorecardTab({
       {isOffline && (
         <div
           role="status"
-          className="flex items-center gap-2 border-b border-[#F5D08A] dark:border-[#4A3F25] bg-[#FFFBEB] dark:bg-[#231F15] px-5 py-2.5 text-xs font-medium text-[#92400E] dark:text-[#E9C46A]"
+          className="flex items-center gap-2 border-b border-[#F5D08A] dark:border-[#3A3A3A] bg-[#FFFBEB] dark:bg-[#222222] px-5 py-2.5 text-xs font-medium text-[#92400E] dark:text-[#E9C46A]"
         >
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -209,7 +209,7 @@ export default function ScorecardTab({
       )}
 
       {/* Underline Innings Switcher */}
-      <div className="border-b kb-divider px-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white dark:bg-[#131C2E]">
+      <div className="border-b kb-divider px-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white dark:bg-[#1A1A1A]">
         <div
           role="tablist"
           aria-label="Select innings scorecard"
@@ -236,8 +236,8 @@ export default function ScorecardTab({
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={`inline-flex items-center py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   isSelected
-                    ? 'border-[#0052CC] dark:border-[#5B9BFF] text-[#0052CC] dark:text-[#5B9BFF]'
-                    : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                    ? 'border-[#0052CC] dark:border-[#F5F5F5] text-[#0052CC] dark:text-[#F5F5F5]'
+                    : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
                 }`}
               >
                 <span>{ordinal}</span>
@@ -250,8 +250,8 @@ export default function ScorecardTab({
                 <span
                   className={`inline-flex items-center gap-1.5 tabular font-bold ${
                     isSelected
-                      ? 'text-[#0F172A] dark:text-[#EEF2F6]'
-                      : 'text-[#475569] dark:text-[#8E9FB8]'
+                      ? 'text-[#0F172A] dark:text-[#F5F5F5]'
+                      : 'text-[#475569] dark:text-[#9E9E9E]'
                   }`}
                 >
                   <TeamFlag code={teamCode} size="xs" />
@@ -267,7 +267,7 @@ export default function ScorecardTab({
         <div className="py-2.5 text-xs kb-muted tabular whitespace-nowrap">
           {getTeamFullName(active?.battingTeam, match?.shortTitle || 'Innings')}
           {' · '}
-          <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+          <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
             {active?.overs || '0.0'} ov
           </span>
         </div>
@@ -304,7 +304,7 @@ export default function ScorecardTab({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40] text-[13.5px]">
+            <tbody className="divide-y divide-[#EEF1F5] dark:divide-[#2A2A2A] text-[13.5px]">
               {battingRows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 px-5 text-center text-xs kb-muted">
@@ -326,15 +326,15 @@ export default function ScorecardTab({
                   return (
                     <tr
                       key={row?.name || idx}
-                      className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70 transition-colors"
+                      className="hover:bg-[#F8FAFC] dark:hover:bg-[#262626]/70 transition-colors"
                     >
                       <td className="py-3 px-4 pl-5 align-top">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#EEF2F6] leading-snug">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F5F5F5] leading-snug">
                           <span>
                             {row?.name || 'Batter'}
                             {isStriker ? (
                               <span
-                                className="ml-0.5 text-[#0052CC] dark:text-[#5B9BFF]"
+                                className="ml-0.5 text-[#0052CC] dark:text-[#F5F5F5]"
                                 title="On strike"
                                 aria-label="(on strike)"
                               >
@@ -344,7 +344,7 @@ export default function ScorecardTab({
                           </span>
                           {batterMilestone === '100' && (
                             <span
-                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#F5D08A] bg-[#FFFBEB] text-[#92400E] dark:border-[#4A3F25] dark:bg-[#231F15] dark:text-[#E9C46A]"
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#F5D08A] bg-[#FFFBEB] text-[#92400E] dark:border-[#3A3A3A] dark:bg-[#222222] dark:text-[#E9C46A]"
                               title="Century"
                               aria-label="Century milestone"
                             >
@@ -353,7 +353,7 @@ export default function ScorecardTab({
                           )}
                           {batterMilestone === '50' && (
                             <span
-                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#273856] dark:bg-[#18233A] dark:text-[#5B9BFF]"
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#363636] dark:bg-[#222222] dark:text-[#F5F5F5]"
                               title="Half-century"
                               aria-label="Half-century milestone"
                             >
@@ -371,7 +371,7 @@ export default function ScorecardTab({
                           {dismissal}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right tabular font-bold text-[#0F172A] dark:text-[#EEF2F6] align-top">
+                      <td className="py-3 px-4 text-right tabular font-bold text-[#0F172A] dark:text-[#F5F5F5] align-top">
                         {row?.runs ?? 0}
                       </td>
                       <td className="py-3 px-4 text-right tabular kb-secondary align-top">
@@ -395,7 +395,7 @@ export default function ScorecardTab({
               <tr className="border-t kb-divider text-[13.5px]">
                 <td className="py-3 px-4 pl-5 font-medium kb-secondary">Extras</td>
                 <td colSpan={5} className="py-3 px-4 pr-5 text-right tabular">
-                  <span className="font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                     {extras.total}
                   </span>
                   {extras.detail ? (
@@ -405,12 +405,12 @@ export default function ScorecardTab({
               </tr>
 
               {/* Total Row */}
-              <tr className="bg-white dark:bg-[#131C2E] border-t border-[#CBD5E1] dark:border-[#334663] border-b kb-divider text-[14px]">
-                <td className="py-3.5 px-4 pl-5 font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+              <tr className="bg-white dark:bg-[#1A1A1A] border-t border-[#CBD5E1] dark:border-[#334663] border-b kb-divider text-[14px]">
+                <td className="py-3.5 px-4 pl-5 font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                   Total
                 </td>
                 <td colSpan={5} className="py-3.5 px-4 pr-5 text-right tabular">
-                  <span className="font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                     {active?.runs ?? 0}/{active?.wickets ?? 0}
                   </span>
                   <span className="ml-2 text-xs font-medium kb-secondary">
@@ -425,7 +425,7 @@ export default function ScorecardTab({
         {/* Yet to bat */}
         {yetToBat.length > 0 && (
           <div className="px-5 py-3.5 border-b kb-divider text-[13px] leading-relaxed">
-            <span className="font-semibold text-[#0F172A] dark:text-[#EEF2F6] mr-2">
+            <span className="font-semibold text-[#0F172A] dark:text-[#F5F5F5] mr-2">
               Yet to bat
             </span>
             <span className="kb-muted">{yetToBat.join(', ')}</span>
@@ -442,7 +442,7 @@ export default function ScorecardTab({
               {fallOfWickets.map((fow, idx) => (
                 <React.Fragment key={`${fow?.wicketNumber || idx}-${fow?.player || ''}`}>
                   {idx > 0 ? <span className="kb-muted">, </span> : null}
-                  <span className="font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+                  <span className="font-bold text-[#0F172A] dark:text-[#F5F5F5]">
                     {fow?.runs ?? 0}-{fow?.wicketNumber ?? idx + 1}
                   </span>{' '}
                   <span className="kb-muted">
@@ -479,7 +479,7 @@ export default function ScorecardTab({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1F5] dark:divide-[#1E2A40] text-[13.5px]">
+            <tbody className="divide-y divide-[#EEF1F5] dark:divide-[#2A2A2A] text-[13.5px]">
               {bowlingRows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 px-5 text-center text-xs kb-muted">
@@ -493,14 +493,14 @@ export default function ScorecardTab({
                   return (
                     <tr
                       key={row?.name || idx}
-                      className="hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B]/70 transition-colors"
+                      className="hover:bg-[#F8FAFC] dark:hover:bg-[#262626]/70 transition-colors"
                     >
-                      <td className="py-3 px-4 pl-5 font-semibold text-[#0F172A] dark:text-[#EEF2F6] whitespace-nowrap">
+                      <td className="py-3 px-4 pl-5 font-semibold text-[#0F172A] dark:text-[#F5F5F5] whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5">
                           <span>{row?.name || 'Bowler'}</span>
                           {bowlerMilestone === '5W' && (
                             <span
-                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[#51252C] dark:bg-[#2A171B] dark:text-[#F87171]"
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[#51252C] dark:bg-[#241A1A] dark:text-[#F87171]"
                               title="Five-wicket haul"
                               aria-label="Five-wicket haul"
                             >
@@ -509,7 +509,7 @@ export default function ScorecardTab({
                           )}
                           {bowlerMilestone === '3W' && (
                             <span
-                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#273856] dark:bg-[#18233A] dark:text-[#5B9BFF]"
+                              className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-bold leading-tight tabular border-[#D4E2F7] bg-[#EFF4FC] text-[#0052CC] dark:border-[#363636] dark:bg-[#222222] dark:text-[#F5F5F5]"
                               title="Three-wicket haul"
                               aria-label="Three-wicket haul"
                             >
@@ -524,7 +524,7 @@ export default function ScorecardTab({
                       <td className="py-3 px-4 text-right tabular kb-muted">
                         {row?.maidens ?? 0}
                       </td>
-                      <td className="py-3 px-4 text-right tabular text-[#0F172A] dark:text-[#EEF2F6]">
+                      <td className="py-3 px-4 text-right tabular text-[#0F172A] dark:text-[#F5F5F5]">
                         {row?.runsConceded ?? row?.runs ?? 0}
                       </td>
                       <td

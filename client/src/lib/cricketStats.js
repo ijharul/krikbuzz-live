@@ -37,7 +37,7 @@ export function getBallBadgeStyle(ball) {
   if (!ball) {
     return {
       text: '·',
-      cls: 'bg-[#E9EDF3] text-[#475569] dark:bg-[#1E2B42] dark:text-[#94A3B8]'
+      cls: 'bg-[#E9EDF3] text-[#475569] dark:bg-[#2A2A2A] dark:text-[#A3A3A3]'
     };
   }
   if (ball.isWicket || ball.eventTag === 'WICKET') {
@@ -49,25 +49,25 @@ export function getBallBadgeStyle(ball) {
   if (ball.extraType === 'wide') {
     return {
       text: ball.extras > 1 ? `Wd+${ball.extras - 1}` : 'Wd',
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A261B] dark:text-[#E9C46A] dark:border-[#4A3F25]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#262626] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
     };
   }
   if (ball.extraType === 'noball') {
     return {
       text: ball.runsBat > 0 ? `Nb+${ball.runsBat}` : 'Nb',
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A261B] dark:text-[#E9C46A] dark:border-[#4A3F25]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#262626] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
     };
   }
   if (ball.extraType === 'bye') {
     return {
       text: `${ball.totalRuns || ball.extras || 0}B`,
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A261B] dark:text-[#E9C46A] dark:border-[#4A3F25]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#262626] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
     };
   }
   if (ball.extraType === 'legbye') {
     return {
       text: `${ball.totalRuns || ball.extras || 0}Lb`,
-      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#2A261B] dark:text-[#E9C46A] dark:border-[#4A3F25]'
+      cls: 'bg-[#FEF3C7] text-[#92400E] border border-[#F5D08A] dark:bg-[#262626] dark:text-[#E9C46A] dark:border-[#3A3A3A]'
     };
   }
   const batRuns = Number(ball.runsBat ?? ball.totalRuns ?? 0);
@@ -80,19 +80,19 @@ export function getBallBadgeStyle(ball) {
   if (ball.eventTag === 'FOUR' || batRuns === 4) {
     return {
       text: '4',
-      cls: 'bg-[#0052CC] text-white dark:bg-[#2F72E8] dark:text-white'
+      cls: 'bg-[#0052CC] text-white dark:bg-[#F5F5F5] dark:text-white'
     };
   }
   const total = Number(ball.totalRuns ?? batRuns);
   if (total === 0) {
     return {
       text: '0',
-      cls: 'bg-[#E9EDF3] text-[#475569] dark:bg-[#1E2B42] dark:text-[#94A3B8]'
+      cls: 'bg-[#E9EDF3] text-[#475569] dark:bg-[#2A2A2A] dark:text-[#A3A3A3]'
     };
   }
   return {
     text: String(total),
-    cls: 'bg-[#E1F4EC] text-[#0F6E4A] dark:bg-[#17302C] dark:text-[#5FD3A8]'
+    cls: 'bg-[#E1F4EC] text-[#0F6E4A] dark:bg-[#1E2623] dark:text-[#5FD3A8]'
   };
 }
 

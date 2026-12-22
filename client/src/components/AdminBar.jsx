@@ -38,13 +38,13 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
   };
 
   const neutralBtn =
-    'inline-flex items-center justify-center rounded-md border border-[#E2E8F0] dark:border-[#2A3954] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1A253B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
+    'inline-flex items-center justify-center rounded-md border border-[#E2E8F0] dark:border-[#333333] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-[#334155] dark:text-[#D4D4D4] hover:bg-[#F8FAFC] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
 
   return (
     <section
       aria-label="Admin Match Controls"
       aria-busy={busy}
-      className="w-full bg-[#FFFBEB] dark:bg-[#1B1811] border-b border-[#F3DFA8] dark:border-[#3D331E]"
+      className="w-full bg-[#FFFBEB] dark:bg-[#1A1A1A] border-b border-[#F3DFA8] dark:border-[#2E2E2E]"
     >
       <div className="w-full px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0">
@@ -78,7 +78,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             disabled={busy}
             aria-label="Bowl over (6 balls)"
             onClick={() => handleAction({ count: 6 })}
-            className="inline-flex items-center gap-1 rounded-md border border-[#BFDBFE] dark:border-[#274472] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold tabular text-[#0052CC] dark:text-[#5B9BFF] hover:bg-[#EFF4FC] dark:hover:bg-[#16243D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-md border border-[#BFDBFE] dark:border-[#383838] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold tabular text-[#0052CC] dark:text-[#F5F5F5] hover:bg-[#EFF4FC] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             <FastForward className="h-3 w-3" aria-hidden="true" />
             Bowl Over (6)
@@ -88,7 +88,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             type="button"
             disabled={busy}
             onClick={() => handleAction({ forcedOutcome: 'wicket' })}
-            className="inline-flex items-center justify-center rounded-md border border-[#FCA5A5] dark:border-[#5C2629] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2A1719] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center justify-center rounded-md border border-[#FCA5A5] dark:border-[#4A2E2E] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2E1E1E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             Wicket
           </button>
@@ -98,7 +98,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             disabled={busy}
             aria-label="Simulate six"
             onClick={() => handleAction({ forcedOutcome: 'six' })}
-            className="inline-flex items-center justify-center rounded-md border border-[#C4B5FD] dark:border-[#3F366A] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold tabular text-[#5B4BC4] dark:text-[#A59BF2] hover:bg-[#F5F3FF] dark:hover:bg-[#1E1A33] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-md border border-[#C4B5FD] dark:border-[#383838] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold tabular text-[#5B4BC4] dark:text-[#A59BF2] hover:bg-[#F5F3FF] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             6
           </button>
@@ -108,7 +108,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             disabled={busy}
             aria-label="Simulate four"
             onClick={() => handleAction({ forcedOutcome: 'four' })}
-            className="inline-flex items-center justify-center rounded-md border border-[#BFDBFE] dark:border-[#274472] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold tabular text-[#0052CC] dark:text-[#5B9BFF] hover:bg-[#EFF4FC] dark:hover:bg-[#16243D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-md border border-[#BFDBFE] dark:border-[#383838] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold tabular text-[#0052CC] dark:text-[#F5F5F5] hover:bg-[#EFF4FC] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             4
           </button>
@@ -149,7 +149,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             type="button"
             disabled={busy}
             onClick={() => handleAction({ action: isPaused ? 'resume' : 'pause' })}
-            className="inline-flex items-center gap-1 rounded-md border border-[#E6CE8A] dark:border-[#4A3F25] bg-white dark:bg-[#131C2E] px-2.5 py-1 text-xs font-semibold text-[#92400E] dark:text-[#E9C46A] hover:bg-[#FEF3C7] dark:hover:bg-[#2A2417] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-md border border-[#E6CE8A] dark:border-[#3A3A3A] bg-white dark:bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-[#92400E] dark:text-[#E9C46A] hover:bg-[#FEF3C7] dark:hover:bg-[#262626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {isPaused ? (
               <>
@@ -171,7 +171,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
             className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
               confirmReset
                 ? 'border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#B91C1C] dark:border-[#E14A4A] dark:bg-[#E14A4A]'
-                : 'border-[#FCA5A5] dark:border-[#5C2629] bg-white dark:bg-[#131C2E] text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2A1719]'
+                : 'border-[#FCA5A5] dark:border-[#4A2E2E] bg-white dark:bg-[#1A1A1A] text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2E1E1E]'
             }`}
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
@@ -186,7 +186,7 @@ export default function AdminBar({ user, match, busy = false, onSimulate, onOpen
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1 rounded-md border border-[#0052CC]/40 dark:border-[#5B9BFF]/45 bg-[#EFF4FC] dark:bg-[#16243D] px-2.5 py-1 text-xs font-semibold text-[#0052CC] dark:text-[#5B9BFF] hover:bg-[#DCE9FB] dark:hover:bg-[#1D2F4E] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-md border border-[#0052CC]/40 dark:border-[#F5F5F5]/45 bg-[#EFF4FC] dark:bg-[#222222] px-2.5 py-1 text-xs font-semibold text-[#0052CC] dark:text-[#F5F5F5] hover:bg-[#DCE9FB] dark:hover:bg-[#1D2F4E] transition-colors whitespace-nowrap"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
             New Match

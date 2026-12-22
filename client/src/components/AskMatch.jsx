@@ -320,7 +320,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
     >
       <div className="kb-header-row flex items-center justify-between gap-3 px-4 py-3 shrink-0">
         <div className="min-w-0">
-          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#EEF2F6]">
+          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F5F5F5]">
             Ask the Match
           </h2>
           <p className="text-[11px] kb-muted">
@@ -330,19 +330,19 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
 
         <label
           title="Automatically send voice questions when you finish speaking"
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium kb-secondary select-none dark:border-[#233048] dark:bg-[#1A253B]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium kb-secondary select-none dark:border-[#2E2E2E] dark:bg-[#262626]"
         >
           <input
             type="checkbox"
             checked={autoSendVoice}
             onChange={(e) => setAutoSendVoice(e.target.checked)}
-            className="h-3 w-3 rounded border-[#CBD5E1] accent-[#0052CC] dark:accent-[#5B9BFF]"
+            className="h-3 w-3 rounded border-[#CBD5E1] accent-[#0052CC] dark:accent-[#F5F5F5]"
           />
           <span>Auto-send</span>
         </label>
       </div>
 
-      <div className="shrink-0 border-b kb-divider bg-white dark:bg-[#131C2E] px-4 py-2.5">
+      <div className="shrink-0 border-b kb-divider bg-white dark:bg-[#1A1A1A] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {SUGGESTIONS.map((chip) => (
             <button
@@ -353,7 +353,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                 if (listening) stopListening();
                 submitQuestion(chip);
               }}
-              className="rounded-full border border-[#E2E8F0] bg-[#F4F6FA] px-2.5 py-1 text-[11px] font-medium kb-secondary transition-colors hover:border-[#C7DAF5] hover:bg-[#EFF4FC] hover:text-[#0052CC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#233048] dark:bg-[#1A253B] dark:hover:border-[#2F4A73] dark:hover:bg-[#17243B] dark:hover:text-[#5B9BFF]"
+              className="rounded-full border border-[#E2E8F0] bg-[#F4F6FA] px-2.5 py-1 text-[11px] font-medium kb-secondary transition-colors hover:border-[#C7DAF5] hover:bg-[#EFF4FC] hover:text-[#0052CC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2E2E] dark:bg-[#262626] dark:hover:border-[#2F4A73] dark:hover:bg-[#17243B] dark:hover:text-[#FFFFFF]"
             >
               {chip}
             </button>
@@ -370,7 +370,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
       >
         {items.length === 0 && !loading && !error ? (
           <div className="flex h-full min-h-[200px] flex-col items-center justify-center text-center px-4">
-            <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+            <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
               Ask about this match&apos;s scorecard
             </p>
             <p className="mt-1 text-xs leading-relaxed kb-muted max-w-xs">
@@ -382,7 +382,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             if (item.role === 'user') {
               return (
                 <div key={item.id} className="flex justify-end animate-row-in">
-                  <div className="max-w-[85%] rounded-lg rounded-tr-sm border border-[#E2E8F0] bg-[#F4F6FA] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#0F172A] dark:border-[#233048] dark:bg-[#1A253B] dark:text-[#EEF2F6]">
+                  <div className="max-w-[85%] rounded-lg rounded-tr-sm border border-[#E2E8F0] bg-[#F4F6FA] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#0F172A] dark:border-[#2E2E2E] dark:bg-[#262626] dark:text-[#F5F5F5]">
                     {item.text}
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             if (item.refused) {
               return (
                 <div key={item.id} className="flex justify-start animate-row-in">
-                  <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3.5 py-2.5 space-y-1.5 text-amber-950 dark:border-[#233048] dark:border-l-amber-400 dark:bg-[#1A253B] dark:text-amber-100">
+                  <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3.5 py-2.5 space-y-1.5 text-amber-950 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-100">
                     <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
                       {item.text}
                     </p>
@@ -410,15 +410,15 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
 
             return (
               <div key={item.id} className="flex justify-start animate-row-in">
-                <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-[#D4E2F7] bg-[#EFF4FC] px-3.5 py-2.5 space-y-2.5 dark:border-[#273856] dark:bg-[#17243B]">
-                  <p className="text-[13px] leading-relaxed text-[#0F172A] dark:text-[#EEF2F6] whitespace-pre-wrap break-words">
+                <div className="max-w-[92%] rounded-lg rounded-tl-sm border border-[#D4E2F7] bg-[#EFF4FC] px-3.5 py-2.5 space-y-2.5 dark:border-[#363636] dark:bg-[#222222]">
+                  <p className="text-[13px] leading-relaxed text-[#0F172A] dark:text-[#F5F5F5] whitespace-pre-wrap break-words">
                     {item.text}
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium kb-secondary">
                       <CheckCircle2
-                        className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#5B9BFF]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#F5F5F5]"
                         aria-hidden="true"
                       />
                       <span>Verified from scorecard</span>
@@ -430,7 +430,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                           type="button"
                           aria-expanded={isFactsOpen}
                           onClick={() => toggleFacts(item.id)}
-                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0052CC] hover:underline dark:text-[#5B9BFF]"
+                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0052CC] hover:underline dark:text-[#F5F5F5]"
                         >
                           <span>Source stats</span>
                           {isFactsOpen ? (
@@ -454,10 +454,10 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                         }
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-md border transition-colors ${
                           isSpeaking
-                            ? 'border-[#0052CC] bg-[#0052CC] text-white dark:border-[#2F72E8] dark:bg-[#2F72E8]'
+                            ? 'border-[#0052CC] bg-[#0052CC] text-white dark:border-[#F5F5F5] dark:bg-[#F5F5F5] dark:text-[#111111]'
                             : ttsSupported
-                              ? 'border-[#D4E2F7] bg-white/90 kb-secondary hover:border-[#0052CC] hover:text-[#0052CC] dark:border-[#273856] dark:bg-[#131C2E] dark:hover:border-[#5B9BFF] dark:hover:text-[#5B9BFF]'
-                              : 'border-[#E2E8F0] bg-white/50 text-[#94A3B8] dark:border-[#233048] dark:bg-[#131C2E]/50 dark:text-[#64748B]'
+                              ? 'border-[#D4E2F7] bg-white/90 kb-secondary hover:border-[#0052CC] hover:text-[#0052CC] dark:border-[#363636] dark:bg-[#1A1A1A] dark:hover:border-[#737373] dark:hover:text-[#FFFFFF]'
+                              : 'border-[#E2E8F0] bg-white/50 text-[#94A3B8] dark:border-[#2E2E2E] dark:bg-[#1A1A1A]/50 dark:text-[#64748B]'
                         }`}
                       >
                         {isSpeaking ? (
@@ -470,14 +470,14 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
                   </div>
 
                   {facts.length > 0 && isFactsOpen && (
-                    <ul className="space-y-1.5 border-t border-[#D4E2F7] pt-2.5 text-[11px] kb-secondary dark:border-[#273856]">
+                    <ul className="space-y-1.5 border-t border-[#D4E2F7] pt-2.5 text-[11px] kb-secondary dark:border-[#363636]">
                       {facts.map((fact, idx) => (
                         <li
                           key={`${item.id}-fact-${idx}`}
                           className="flex items-start gap-2 leading-snug"
                         >
                           <span
-                            className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF]"
+                            className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#0052CC] dark:bg-[#F5F5F5]"
                             aria-hidden="true"
                           />
                           <span className="tabular break-words">
@@ -499,11 +499,11 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
 
         {loading && (
           <div className="flex justify-start animate-row-in" aria-busy="true">
-            <div className="inline-flex items-center gap-2 rounded-lg rounded-tl-sm border border-[#E2E8F0] bg-[#F4F6FA] px-3.5 py-2.5 text-xs kb-secondary dark:border-[#233048] dark:bg-[#1A253B]">
+            <div className="inline-flex items-center gap-2 rounded-lg rounded-tl-sm border border-[#E2E8F0] bg-[#F4F6FA] px-3.5 py-2.5 text-xs kb-secondary dark:border-[#2E2E2E] dark:bg-[#262626]">
               <span className="flex items-center gap-1" aria-hidden="true">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF] animate-bounce [animation-delay:-0.3s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF] animate-bounce [animation-delay:-0.15s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#5B9BFF] animate-bounce" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#F5F5F5] animate-bounce [animation-delay:-0.3s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#F5F5F5] animate-bounce [animation-delay:-0.15s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] dark:bg-[#F5F5F5] animate-bounce" />
               </span>
               <span>Checking scorecard…</span>
             </div>
@@ -513,7 +513,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         {error && !loading && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2.5 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200"
+            className="flex items-center justify-between gap-2.5 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
@@ -525,7 +525,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             <button
               type="button"
               onClick={() => submitQuestion(error.question || lastSubmittedQuestionRef.current)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-[#334669] dark:bg-[#131C2E] dark:text-rose-200 dark:hover:bg-[#172136]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-[#334669] dark:bg-[#1A1A1A] dark:text-rose-200 dark:hover:bg-[#172136]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Retry
@@ -534,12 +534,12 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
         )}
       </div>
 
-      <div className="shrink-0 border-t kb-divider bg-[#F8FAFC] dark:bg-[#172136] p-3.5 space-y-2.5">
+      <div className="shrink-0 border-t kb-divider bg-[#F8FAFC] dark:bg-[#1F1F1F] p-3.5 space-y-2.5">
         {listening && (
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2 text-xs text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200"
+            className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2 text-xs text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
           >
             <div className="flex items-center gap-2 min-w-0">
               <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
@@ -564,8 +564,8 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             aria-live="polite"
             className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-snug ${
               voiceNotice.type === 'warning'
-                ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#233048] dark:border-l-amber-400 dark:bg-[#1A253B] dark:text-amber-200'
-                : 'border-[#E2E8F0] bg-white kb-secondary dark:border-[#233048] dark:bg-[#131C2E]'
+                ? 'border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
+                : 'border-[#E2E8F0] bg-white kb-secondary dark:border-[#2E2E2E] dark:bg-[#1A1A1A]'
             }`}
           >
             <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 opacity-80" aria-hidden="true" />
@@ -595,7 +595,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
               placeholder={
                 listening ? 'Speak your question…' : 'Ask about runs, wickets, players…'
               }
-              className="block w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-10 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 disabled:opacity-60 dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25"
+              className="block w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-10 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 disabled:opacity-60 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
             />
             <button
               type="button"
@@ -617,9 +617,9 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
               }
               className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
                 listening
-                  ? 'border-rose-300 bg-rose-50 text-rose-600 animate-pulse dark:border-rose-500/50 dark:bg-[#1A253B] dark:text-rose-300'
+                  ? 'border-rose-300 bg-rose-50 text-rose-600 animate-pulse dark:border-rose-500/50 dark:bg-[#262626] dark:text-rose-300'
                   : speechSupported
-                    ? 'border-transparent kb-muted hover:bg-[#F4F6FA] hover:text-[#0052CC] dark:hover:bg-[#1A253B] dark:hover:text-[#5B9BFF]'
+                    ? 'border-transparent kb-muted hover:bg-[#F4F6FA] hover:text-[#0052CC] dark:hover:bg-[#262626] dark:hover:text-[#FFFFFF]'
                     : 'border-transparent text-[#94A3B8] hover:text-[#64748B] dark:text-[#64748B]'
               }`}
             >
@@ -635,7 +635,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
             type="submit"
             disabled={loading || !question.trim()}
             aria-label="Ask match question"
-            className="kb-btn-primary inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#1A253B] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#1A253B]"
+            className="kb-btn-primary inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#242424] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#242424]"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Ask</span>

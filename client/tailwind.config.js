@@ -9,12 +9,12 @@ export default {
           navy: '#0B1B32',
           accent: '#0052CC',
           accentHover: '#003E99',
-          accentDark: '#5B9BFF',
+          accentDark: '#F5F5F5',
           canvas: '#F5F7FA',
-          darkCanvas: '#0C1220',
-          darkSurface: '#131C2E',
-          darkElevated: '#1A253B',
-          darkBorder: '#233048'
+          darkCanvas: '#111111',
+          darkSurface: '#1A1A1A',
+          darkElevated: '#262626',
+          darkBorder: '#2E2E2E'
         }
       },
       fontFamily: {

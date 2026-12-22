@@ -168,7 +168,7 @@ export default function FanChat({
       <div className="kb-header-row flex items-center justify-between gap-3 px-4 py-3 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#EEF2F6] truncate">
+            <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F5F5F5] truncate">
               Fan Chat
             </h2>
             <span
@@ -196,7 +196,7 @@ export default function FanChat({
           role="log"
           aria-live="polite"
           aria-label="Chat messages"
-          className="h-full overflow-y-auto scrollbar-thin divide-y divide-[#EEF2F6] dark:divide-[#233048] px-4"
+          className="h-full overflow-y-auto scrollbar-thin divide-y divide-[#EEF2F6] dark:divide-[#2E2E2E] px-4"
         >
           {loading && safeMessages.length === 0 ? (
             <div className="py-3 space-y-3" aria-busy="true" aria-label="Loading chat messages">
@@ -212,7 +212,7 @@ export default function FanChat({
             </div>
           ) : safeMessages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center px-4">
-              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#EEF2F6]">
+              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F5F5F5]">
                 No messages yet
               </p>
               <p className="mt-1 text-xs leading-relaxed kb-muted max-w-xs">
@@ -238,8 +238,8 @@ export default function FanChat({
                   <span
                     className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
                       isOwn
-                        ? 'bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#17243B] dark:text-[#5B9BFF] dark:border-[#273856]'
-                        : 'bg-[#F4F6FA] text-[#475569] border border-[#E2E8F0] dark:bg-[#1A253B] dark:text-[#B4C0D3] dark:border-[#233048]'
+                        ? 'bg-[#EFF4FC] text-[#0052CC] border border-[#D4E2F7] dark:bg-[#222222] dark:text-[#F5F5F5] dark:border-[#363636]'
+                        : 'bg-[#F4F6FA] text-[#475569] border border-[#E2E8F0] dark:bg-[#262626] dark:text-[#C2C2C2] dark:border-[#2E2E2E]'
                     }`}
                     aria-hidden="true"
                   >
@@ -251,8 +251,8 @@ export default function FanChat({
                       <span
                         className={`text-[12px] font-semibold truncate ${
                           isOwn
-                            ? 'text-[#0052CC] dark:text-[#5B9BFF]'
-                            : 'text-[#0F172A] dark:text-[#EEF2F6]'
+                            ? 'text-[#0052CC] dark:text-[#F5F5F5]'
+                            : 'text-[#0F172A] dark:text-[#F5F5F5]'
                         }`}
                       >
                         {author}
@@ -288,12 +288,12 @@ export default function FanChat({
         )}
       </div>
 
-      <div className="shrink-0 border-t kb-divider bg-[#F8FAFC] dark:bg-[#172136] p-3.5 space-y-2.5">
+      <div className="shrink-0 border-t kb-divider bg-[#F8FAFC] dark:bg-[#1F1F1F] p-3.5 space-y-2.5">
         {cooldown > 0 && (
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 rounded-lg border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3 py-2 text-xs text-amber-900 dark:border-[#233048] dark:border-l-amber-400 dark:bg-[#1A253B] dark:text-amber-200"
+            className="flex items-center gap-2 rounded-lg border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/75 px-3 py-2 text-xs text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200"
           >
             <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span className="tabular">Slow down — wait {cooldown}s before posting again.</span>
@@ -306,8 +306,8 @@ export default function FanChat({
             aria-live="assertive"
             className={`flex items-start gap-2 rounded-lg border border-l-[3px] px-3 py-2 text-xs leading-snug ${
               alert.type === 'moderation'
-                ? 'border-rose-200 border-l-rose-500 bg-rose-50/75 text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200'
-                : 'border-amber-200 border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#233048] dark:border-l-amber-400 dark:bg-[#1A253B] dark:text-amber-200'
+                ? 'border-rose-200 border-l-rose-500 bg-rose-50/75 text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200'
+                : 'border-amber-200 border-l-amber-500 bg-amber-50/75 text-amber-900 dark:border-[#2E2E2E] dark:border-l-amber-400 dark:bg-[#262626] dark:text-amber-200'
             }`}
           >
             <AlertTriangle
@@ -334,7 +334,7 @@ export default function FanChat({
         )}
 
         {!user ? (
-          <div className="flex items-center justify-between gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 dark:border-[#233048] dark:bg-[#131C2E]">
+          <div className="flex items-center justify-between gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 dark:border-[#2E2E2E] dark:bg-[#1A1A1A]">
             <span className="text-xs kb-secondary truncate">
               Sign in to join the conversation.
             </span>
@@ -367,7 +367,7 @@ export default function FanChat({
                   onKeyDown={handleKeyDown}
                   placeholder="Write a message…"
                   disabled={sending}
-                  className="block w-full resize-none rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 disabled:opacity-60 max-h-24 scrollbar-thin dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25"
+                  className="block w-full resize-none rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 disabled:opacity-60 max-h-24 scrollbar-thin dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
                 />
               </div>
 
@@ -375,7 +375,7 @@ export default function FanChat({
                 type="submit"
                 disabled={sending || cooldown > 0 || text.trim().length === 0}
                 aria-label={cooldown > 0 ? `Wait ${cooldown} seconds to send` : 'Send message'}
-                className="kb-btn-primary inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#1A253B] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#1A253B]"
+                className="kb-btn-primary inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-[#E2E8F0] disabled:text-[#64748B] disabled:hover:bg-[#E2E8F0] dark:disabled:bg-[#242424] dark:disabled:text-[#64748B] dark:disabled:hover:bg-[#242424]"
               >
                 {sending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

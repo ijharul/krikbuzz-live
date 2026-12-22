@@ -143,18 +143,18 @@ function ToastStack({ toasts, onDismiss }) {
               ? 'border-l-[#D97706] dark:border-l-[#FBBF24]'
               : toast.tone === 'six'
                 ? 'border-l-[#5B4BC4] dark:border-l-[#A78BFA]'
-                : 'border-l-[#0052CC] dark:border-l-[#5B9BFF]';
+                : 'border-l-[#0052CC] dark:border-l-[#F5F5F5]';
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto animate-toast-in kb-panel border-l-[3px] ${accentClass} px-3.5 py-2.5 shadow-lg flex items-start gap-2.5 text-xs sm:text-[13px] text-[#0F172A] dark:text-[#EEF2F6]`}
+            className={`pointer-events-auto animate-toast-in kb-panel border-l-[3px] ${accentClass} px-3.5 py-2.5 shadow-lg flex items-start gap-2.5 text-xs sm:text-[13px] text-[#0F172A] dark:text-[#F5F5F5]`}
           >
             <span className="flex-1 leading-snug">{toast.message}</span>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="shrink-0 rounded p-0.5 text-[#64748B] hover:text-[#0F172A] dark:text-[#8E9FB8] dark:hover:text-[#EEF2F6] transition-colors"
+              className="shrink-0 rounded p-0.5 text-[#64748B] hover:text-[#0F172A] dark:text-[#9E9E9E] dark:hover:text-[#FFFFFF] transition-colors"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />
@@ -1101,7 +1101,7 @@ export default function App() {
   }, [balls, match?.currentCycle]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F5F7FA] dark:bg-[#0C1220] text-[#0F172A] dark:text-[#EEF2F6]">
+    <div className="min-h-dvh flex flex-col bg-[#F5F7FA] dark:bg-[#111111] text-[#0F172A] dark:text-[#F5F5F5]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg kb-btn-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
@@ -1137,7 +1137,7 @@ export default function App() {
       {isOffline && (
         <div
           role="alert"
-          className="border-b border-[#F5D08A] dark:border-[#4A3F25] bg-[#FEF3C7] dark:bg-[#232018] text-[#92400E] dark:text-[#E9C46A]"
+          className="border-b border-[#F5D08A] dark:border-[#3A3A3A] bg-[#FEF3C7] dark:bg-[#1F1F1F] text-[#92400E] dark:text-[#E9C46A]"
         >
           <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs sm:text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
@@ -1155,7 +1155,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleManualRefresh}
-              className="shrink-0 rounded-md border border-[#E5B869] dark:border-[#5C4E2E] bg-white/80 dark:bg-transparent px-2.5 py-1 text-xs font-medium hover:bg-white dark:hover:bg-white/5 transition-colors"
+              className="shrink-0 rounded-md border border-[#E5B869] dark:border-[#444444] bg-white/80 dark:bg-transparent px-2.5 py-1 text-xs font-medium hover:bg-white dark:hover:bg-white/5 transition-colors"
             >
               Retry
             </button>
@@ -1184,7 +1184,7 @@ export default function App() {
             className="mb-5 kb-panel border-l-[3px] border-l-[#DC2626] p-6 text-center"
           >
             <AlertTriangle className="h-6 w-6 text-[#DC2626] dark:text-[#F87171] mx-auto mb-2" />
-            <h2 className="text-base font-bold text-[#0F172A] dark:text-[#EEF2F6]">
+            <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F5F5F5]">
               Could not load match
             </h2>
             <p className="mt-1 text-sm kb-secondary max-w-md mx-auto">
@@ -1247,15 +1247,15 @@ export default function App() {
                     onClick={() => setMobileTab(id)}
                     className={`relative px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
                       active
-                        ? 'text-[#0052CC] dark:text-[#5B9BFF]'
-                        : 'text-[#64748B] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                        ? 'text-[#0052CC] dark:text-[#F5F5F5]'
+                        : 'text-[#64748B] dark:text-[#9E9E9E] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
                     }`}
                   >
                     {label}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-2 bottom-0 h-[2px] bg-[#0052CC] dark:bg-[#5B9BFF]"
+                        className="absolute inset-x-2 bottom-0 h-[2px] bg-[#0052CC] dark:bg-[#F5F5F5]"
                       />
                     )}
                   </button>
@@ -1329,7 +1329,7 @@ export default function App() {
             <div
               role="tablist"
               aria-label="Fan features"
-              className="hidden lg:grid grid-cols-3 p-1 rounded-xl bg-[#E9EDF3] dark:bg-[#131C2E] border border-[#E2E8F0] dark:border-[#233048]"
+              className="hidden lg:grid grid-cols-3 p-1 rounded-xl bg-[#E9EDF3] dark:bg-[#1A1A1A] border border-[#E2E8F0] dark:border-[#2E2E2E]"
             >
               {DESKTOP_RAIL_TABS.map(({ id, label }) => {
                 const active = desktopRightTab === id;
@@ -1342,8 +1342,8 @@ export default function App() {
                     onClick={() => setDesktopRightTab(id)}
                     className={`py-2 rounded-lg text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-white dark:bg-[#1E2C45] text-[#0F172A] dark:text-[#EEF2F6] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
-                        : 'text-[#64748B] dark:text-[#8E9FB8] hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                        ? 'bg-white dark:bg-[#2A2A2A] text-[#0F172A] dark:text-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
+                        : 'text-[#64748B] dark:text-[#9E9E9E] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
                     }`}
                   >
                     {label}
@@ -1404,7 +1404,7 @@ export default function App() {
       </main>
 
       {/* Quiet Institutional Footer */}
-      <footer className="border-t kb-divider bg-white dark:bg-[#0C1220] py-4 px-6 text-center text-xs kb-muted">
+      <footer className="border-t kb-divider bg-white dark:bg-[#111111] py-4 px-6 text-center text-xs kb-muted">
         Krikbuzz Live · Real-time cricket scores, commentary &amp; scorecard
       </footer>
 

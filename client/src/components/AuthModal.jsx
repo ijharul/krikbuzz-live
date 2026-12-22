@@ -157,18 +157,18 @@ export default function AuthModal({
         aria-modal="true"
         aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl shadow-slate-900/15 animate-toast-in dark:border-[#233048] dark:bg-[#131C2E] dark:shadow-black/50"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl shadow-slate-900/15 animate-toast-in dark:border-[#2E2E2E] dark:bg-[#1A1A1A] dark:shadow-black/50"
       >
-        <div className="h-[3px] w-full bg-[#0052CC] dark:bg-[#5B9BFF]" aria-hidden="true" />
+        <div className="h-[3px] w-full bg-[#0052CC] dark:bg-[#F5F5F5]" aria-hidden="true" />
 
         <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0052CC] dark:text-[#5B9BFF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0052CC] dark:text-[#F5F5F5]">
               Krikbuzz Live
             </p>
             <h2
               id="auth-modal-title"
-              className="mt-1 text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#EEF2F6]"
+              className="mt-1 text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F5F5F5]"
             >
               {isSignup ? 'Create account' : 'Sign in'}
             </h2>
@@ -183,7 +183,7 @@ export default function AuthModal({
             type="button"
             onClick={() => onClose?.()}
             aria-label="Close authentication modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg kb-muted transition-colors hover:bg-[#F4F6FA] hover:text-[#0F172A] dark:hover:bg-[#1A253B] dark:hover:text-[#EEF2F6]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg kb-muted transition-colors hover:bg-[#F4F6FA] hover:text-[#0F172A] dark:hover:bg-[#262626] dark:hover:text-[#FFFFFF]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -206,8 +206,8 @@ export default function AuthModal({
             onClick={() => switchMode('login')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               !isSignup
-                ? 'border-[#0052CC] text-[#0052CC] dark:border-[#5B9BFF] dark:text-[#EEF2F6]'
-                : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                ? 'border-[#0052CC] text-[#0052CC] dark:border-[#F5F5F5] dark:text-[#F5F5F5]'
+                : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
             }`}
           >
             Sign in
@@ -223,8 +223,8 @@ export default function AuthModal({
             onClick={() => switchMode('signup')}
             className={`-mb-px border-b-2 py-2.5 text-[13px] font-semibold transition-colors ${
               isSignup
-                ? 'border-[#0052CC] text-[#0052CC] dark:border-[#5B9BFF] dark:text-[#EEF2F6]'
-                : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#EEF2F6]'
+                ? 'border-[#0052CC] text-[#0052CC] dark:border-[#F5F5F5] dark:text-[#F5F5F5]'
+                : 'border-transparent kb-muted hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
             }`}
           >
             Create account
@@ -241,7 +241,7 @@ export default function AuthModal({
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs leading-snug text-rose-900 dark:border-[#233048] dark:border-l-rose-400 dark:bg-[#1A253B] dark:text-rose-200"
+              className="flex items-start gap-2 rounded-lg border border-rose-200 border-l-[3px] border-l-rose-500 bg-rose-50/75 px-3 py-2.5 text-xs leading-snug text-rose-900 dark:border-[#2E2E2E] dark:border-l-rose-400 dark:bg-[#262626] dark:text-rose-200"
             >
               <AlertCircle
                 className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400"
@@ -256,7 +256,7 @@ export default function AuthModal({
               <div className="space-y-1.5">
                 <label
                   htmlFor="auth-name"
-                  className="block text-xs font-medium text-[#334155] dark:text-[#CBD5E1]"
+                  className="block text-xs font-medium text-[#334155] dark:text-[#D4D4D4]"
                 >
                   Display name
                 </label>
@@ -274,7 +274,7 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder="Your name"
-                  className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25"
+                  className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
                 />
               </div>
             )}
@@ -282,7 +282,7 @@ export default function AuthModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="auth-email"
-                className="block text-xs font-medium text-[#334155] dark:text-[#CBD5E1]"
+                className="block text-xs font-medium text-[#334155] dark:text-[#D4D4D4]"
               >
                 Email address
               </label>
@@ -299,14 +299,14 @@ export default function AuthModal({
                   if (error) setError('');
                 }}
                 placeholder="you@example.com"
-                className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25"
+                className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="auth-password"
-                className="block text-xs font-medium text-[#334155] dark:text-[#CBD5E1]"
+                className="block text-xs font-medium text-[#334155] dark:text-[#D4D4D4]"
               >
                 Password
               </label>
@@ -324,13 +324,13 @@ export default function AuthModal({
                     if (error) setError('');
                   }}
                   placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
-                  className="block w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-10 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#233048] dark:bg-[#0F1729] dark:text-[#EEF2F6] dark:placeholder:text-[#64748B] dark:focus:border-[#5B9BFF] dark:focus:ring-[#5B9BFF]/25"
+                  className="block w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-10 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md kb-muted transition-colors hover:bg-[#F4F6FA] hover:text-[#0F172A] dark:hover:bg-[#1A253B] dark:hover:text-[#EEF2F6]"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md kb-muted transition-colors hover:bg-[#F4F6FA] hover:text-[#0F172A] dark:hover:bg-[#262626] dark:hover:text-[#FFFFFF]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />

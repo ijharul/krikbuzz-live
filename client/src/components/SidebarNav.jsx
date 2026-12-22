@@ -41,14 +41,14 @@ function getStatusMeta(status) {
       return {
         label: 'DONE',
         dotClass: 'bg-[#94A3B8] dark:bg-[#64748B]',
-        textClass: 'text-[#64748B] dark:text-[#8E9FB8]',
+        textClass: 'text-[#64748B] dark:text-[#9E9E9E]',
         pulse: false
       };
     default:
       return {
         label: 'IDLE',
         dotClass: 'bg-[#94A3B8] dark:bg-[#64748B]',
-        textClass: 'text-[#64748B] dark:text-[#8E9FB8]',
+        textClass: 'text-[#64748B] dark:text-[#9E9E9E]',
         pulse: false
       };
   }
@@ -287,8 +287,8 @@ export default function SidebarNav({
                   onClick={() => onSelectMatch?.(id)}
                   className={`w-full text-left rounded-lg px-3 py-2.5 transition-colors border border-l-2 ${
                     isActive
-                      ? 'bg-white dark:bg-[#131C2E] border-[#E2E8F0] dark:border-[#233048] border-l-[#0052CC] dark:border-l-[#5B9BFF] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none'
-                      : 'bg-transparent border-transparent border-l-transparent hover:bg-white/75 dark:hover:bg-[#131C2E]/70 hover:border-[#E2E8F0]/70 dark:hover:border-[#233048]/70'
+                      ? 'bg-white dark:bg-[#1A1A1A] border-[#E2E8F0] dark:border-[#2E2E2E] border-l-[#0052CC] dark:border-l-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none'
+                      : 'bg-transparent border-transparent border-l-transparent hover:bg-white/75 dark:hover:bg-[#1F1F1F] hover:border-[#E2E8F0]/70 dark:hover:border-[#303030]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -315,7 +315,7 @@ export default function SidebarNav({
                         <span
                           className={`truncate ${
                             isActive || curInn === 1
-                              ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                              ? 'font-semibold text-[#0F172A] dark:text-[#F5F5F5]'
                               : 'font-medium kb-secondary'
                           }`}
                         >
@@ -326,7 +326,7 @@ export default function SidebarNav({
                         className={
                           showInn1
                             ? curInn === 1 && effectiveStatus === 'live'
-                              ? 'font-bold text-[#0F172A] dark:text-[#EEF2F6]'
+                              ? 'font-bold text-[#0F172A] dark:text-[#F5F5F5]'
                               : 'font-semibold kb-secondary'
                             : 'kb-muted'
                         }
@@ -343,7 +343,7 @@ export default function SidebarNav({
                         <span
                           className={`truncate ${
                             isActive && showInn2
-                              ? 'font-semibold text-[#0F172A] dark:text-[#EEF2F6]'
+                              ? 'font-semibold text-[#0F172A] dark:text-[#F5F5F5]'
                               : 'font-medium kb-secondary'
                           }`}
                         >
@@ -354,7 +354,7 @@ export default function SidebarNav({
                         className={
                           showInn2
                             ? curInn === 2 && effectiveStatus === 'live'
-                              ? 'font-bold text-[#0F172A] dark:text-[#EEF2F6]'
+                              ? 'font-bold text-[#0F172A] dark:text-[#F5F5F5]'
                               : 'font-semibold kb-secondary'
                             : 'kb-muted'
                         }
@@ -402,8 +402,8 @@ export default function SidebarNav({
                 onKeyDown={(e) => handleViewKeyDown(e, idx)}
                 className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors text-left ${
                   isActive
-                    ? 'bg-[#EFF4FC] text-[#0052CC] dark:bg-[#1A253B] dark:text-[#5B9BFF] font-semibold'
-                    : 'text-[#475569] dark:text-[#B4C0D3] hover:bg-white/80 dark:hover:bg-[#131C2E] hover:text-[#0F172A] dark:hover:text-[#EEF2F6] font-medium'
+                    ? 'bg-[#EFF4FC] text-[#0052CC] dark:bg-[#262626] dark:text-[#F5F5F5] font-semibold'
+                    : 'text-[#475569] dark:text-[#C2C2C2] hover:bg-white/80 dark:hover:bg-[#1F1F1F] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] font-medium'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -424,7 +424,7 @@ export default function SidebarNav({
             <div className="text-[11px] font-medium uppercase tracking-wider kb-muted leading-none mb-1.5">
               CRR
             </div>
-            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#EEF2F6] leading-tight">
+            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#F5F5F5] leading-tight">
               {formatRate(runRate)}
             </div>
           </div>
@@ -437,7 +437,7 @@ export default function SidebarNav({
               className={`text-[16px] font-bold tabular leading-tight ${
                 isChase && requiredRunRate >= 10
                   ? 'text-[#DC2626] dark:text-[#F87171]'
-                  : 'text-[#0F172A] dark:text-[#EEF2F6]'
+                  : 'text-[#0F172A] dark:text-[#F5F5F5]'
               }`}
             >
               {isChase
@@ -454,7 +454,7 @@ export default function SidebarNav({
             <div className="text-[11px] font-medium uppercase tracking-wider kb-muted leading-none mb-1.5">
               P&apos;ship
             </div>
-            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#EEF2F6] leading-tight">
+            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#F5F5F5] leading-tight">
               {partnership.runs}
               <span className="ml-0.5 text-xs font-medium kb-muted">
                 ({partnership.balls})
@@ -466,7 +466,7 @@ export default function SidebarNav({
             <div className="text-[11px] font-medium uppercase tracking-wider kb-muted leading-none mb-1.5">
               Extras
             </div>
-            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#EEF2F6] leading-tight">
+            <div className="text-[16px] font-bold tabular text-[#0F172A] dark:text-[#F5F5F5] leading-tight">
               {extrasTotal}
             </div>
           </div>
