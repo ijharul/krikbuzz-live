@@ -345,7 +345,7 @@ export async function generateBallCommentary(ball, snapshotSummary = {}) {
 
   const cleaned = res.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim().slice(0, 280);
   const check = verifyNumericGrounding(cleaned, allowedNumbers);
-  if (!cleaned || !check.valid) {
+  if (!cleaned || cleaned.length < 12 || /[,;:\-]$/.test(cleaned) || !check.valid) {
     return { commentary: fallbackText, provider: 'deterministic', status: 'fallback' };
   }
 
@@ -1033,7 +1033,7 @@ export async function askTheMatch(question, snapshot, cycleBalls = []) {
   }
 
   const grounding = verifyNumericGrounding(trimmed, allowedNumbers);
-  if (!grounding.valid) {
+  if (!grounding.valid || trimmed.length < 10 || /[,;:\-]$/.test(trimmed)) {
     return answerDeterministically(question, snapshot, cycleBalls);
   }
 

@@ -102,7 +102,7 @@ async function sendGeminiRequest({ model, systemPrompt, userPrompt, maxTokens, t
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const generationConfig = {
     temperature,
-    maxOutputTokens: maxTokens
+    maxOutputTokens: Math.max(maxTokens, 512)
   };
   if (/^gemini-2\.5-/i.test(model)) {
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
@@ -149,7 +149,12 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
 
     if (res.ok) {
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts
+      const candidateObj = data?.candidates?.[0];
+      if (candidateObj?.finishReason === 'MAX_TOKENS') {
+        console.warn(`[llm] gemini ${candidate} hit MAX_TOKENS; falling back`);
+        return null;
+      }
+      const text = candidateObj?.content?.parts
         ?.map((part) => part?.text || '')
         .join('')
         .trim();
