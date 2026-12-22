@@ -483,7 +483,7 @@ export default function CreateMatchModal({ isOpen, onClose, onCreate }) {
       role="presentation"
     >
       <div
-        className="absolute inset-0 bg-[#0B1B32]/50 dark:bg-[#050A14]/75 backdrop-blur-[3px]"
+        className="absolute inset-0 bg-[#0B1B32]/50 dark:bg-black/75 backdrop-blur-[3px]"
         onClick={handleClose}
         aria-hidden="true"
       />

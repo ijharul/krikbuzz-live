@@ -495,7 +495,7 @@ export default function Header({
                             : '0 pts starter'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 divide-x divide-[#E6EAF0] dark:divide-[#2E2E2E] rounded-lg border border-[#E6EAF0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#0F172A]/60 py-2">
+                    <div className="grid grid-cols-3 divide-x divide-[#E6EAF0] dark:divide-[#2E2E2E] rounded-lg border border-[#E6EAF0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#141414] py-2">
                       <div className="flex flex-col items-center px-2">
                         <span className="text-[15px] font-bold leading-tight text-[#0F172A] dark:text-[#F5F5F5] tabular">
                           {statPoints}
@@ -670,24 +670,24 @@ export default function Header({
                   )}
 
                   {/* Keyboard shortcuts strip */}
-                  <div className="px-3.5 py-2 bg-[#F8FAFC] dark:bg-[#0F172A]/60 border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
+                  <div className="px-3.5 py-2 bg-[#F8FAFC] dark:bg-[#141414] border-b border-[#E6EAF0] dark:border-[#2E2E2E]">
                     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium text-[#64748B] dark:text-[#9E9E9E]">
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           1–4
                         </kbd>
                         <span>Views</span>
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           T
                         </kbd>
                         <span>Theme</span>
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2C3C58] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                        <kbd className="rounded border border-[#CBD5E1] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[#334155] dark:text-[#D4D4D4] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
                           M
                         </kbd>
                         <span>Sound</span>
