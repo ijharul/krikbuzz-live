@@ -48,6 +48,7 @@ import {
 import { createMatchWsClient } from './lib/wsClient.js';
 import {
   getCurrentPushStatus,
+  sendLocalWicketNotification,
   subscribeToWicketPush,
   unsubscribeFromWicketPush
 } from './lib/pushClient.js';
@@ -242,6 +243,9 @@ export default function App() {
 
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const pushEnabledRef = useRef(false);
+  const pushModeRef = useRef(null);
+  pushEnabledRef.current = pushEnabled;
   const [soundEnabled, setSoundEnabled] = useState(() => getSoundPref());
   const soundEnabledRef = useRef(soundEnabled);
   soundEnabledRef.current = soundEnabled;
@@ -386,7 +390,9 @@ export default function App() {
   useEffect(() => {
     getCurrentPushStatus()
       .then((st) => {
-        setPushEnabled(Boolean(st.subscribed && st.permission === 'granted'));
+        const active = Boolean(st.subscribed && st.permission === 'granted');
+        setPushEnabled(active);
+        pushModeRef.current = active ? st.mode || 'webpush' : null;
       })
       .catch(() => {});
   }, []);
@@ -785,11 +791,20 @@ export default function App() {
           if (!payload.replay) {
             if (payload.isWicket) {
               if (soundEnabledRef.current) playCricketSound('wicket');
+              const wicketTitle = `WICKET! ${payload.battingTeam}`;
+              const wicketBody = `${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`;
               pushToast(
                 `Wicket! ${payload.dismissedPlayer || payload.striker} (${payload.wicketType || 'out'}) — ${payload.battingTeam} ${payload.teamRuns}/${payload.teamWickets}`,
                 'wicket',
                 4200
               );
+              if (pushEnabledRef.current && pushModeRef.current === 'local') {
+                sendLocalWicketNotification(
+                  wicketTitle,
+                  wicketBody,
+                  `wicket-${activeMatchId}-${payload.seq}`
+                );
+              }
             } else if (payload.eventTag === 'SIX') {
               if (soundEnabledRef.current) playCricketSound('six');
               pushToast(
@@ -914,14 +929,17 @@ export default function App() {
       if (pushEnabled) {
         const res = await unsubscribeFromWicketPush();
         setPushEnabled(false);
+        pushModeRef.current = null;
         pushToast(res.message, 'info', 3500);
       } else {
         const res = await subscribeToWicketPush(activeMatchId);
         if (res.ok) {
           setPushEnabled(true);
+          pushModeRef.current = res.mode || 'webpush';
           pushToast(res.message, 'info', 4000);
         } else {
           setPushEnabled(false);
+          pushModeRef.current = null;
           pushToast(res.message, 'warning', 4500);
         }
       }

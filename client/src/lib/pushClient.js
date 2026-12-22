@@ -1,5 +1,5 @@
 import { fetchPushPublicKey, subscribePush, unsubscribePush } from './api.js';
-import { savePushPref } from './storage.js';
+import { getPushPref, savePushPref } from './storage.js';
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -30,48 +30,86 @@ async function ensureServiceWorkerRegistration() {
   return reg;
 }
 
+function isNotificationSupported() {
+  return typeof window !== 'undefined' && 'Notification' in window;
+}
+
+export function sendLocalWicketNotification(title, body, tag) {
+  if (!isNotificationSupported() || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(title, {
+      body,
+      tag: tag || undefined,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png'
+    });
+    window.setTimeout(() => n.close(), 6000);
+  } catch {
+    // Ignore browsers that restrict Notification constructor outside SW.
+  }
+}
+
 export async function getCurrentPushStatus() {
-  if (!isPushSupported()) return { supported: false, subscribed: false, permission: 'unsupported' };
+  if (!isNotificationSupported()) {
+    return { supported: false, subscribed: false, mode: null, permission: 'unsupported' };
+  }
+  if (!isPushSupported()) {
+    const localActive = getPushPref() && Notification.permission === 'granted';
+    return {
+      supported: true,
+      subscribed: localActive,
+      mode: localActive ? 'local' : null,
+      permission: Notification.permission
+    };
+  }
   try {
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub && Notification.permission === 'granted') {
+      return {
+        supported: true,
+        subscribed: true,
+        mode: 'webpush',
+        permission: Notification.permission
+      };
+    }
+    const localActive = getPushPref() && Notification.permission === 'granted';
     return {
       supported: true,
-      subscribed: Boolean(sub),
+      subscribed: localActive,
+      mode: localActive ? 'local' : null,
       permission: Notification.permission
     };
   } catch {
-    return { supported: true, subscribed: false, permission: Notification.permission };
+    const localActive = getPushPref() && Notification.permission === 'granted';
+    return {
+      supported: true,
+      subscribed: localActive,
+      mode: localActive ? 'local' : null,
+      permission: Notification.permission
+    };
   }
 }
 
 export async function subscribeToWicketPush(matchId = 'demo') {
-  if (!isPushSupported()) {
+  if (!isNotificationSupported()) {
     return {
       ok: false,
       reason: 'unsupported',
-      message: 'Web Push notifications are not supported in this browser.'
+      message: 'Notifications are not supported in this browser.'
     };
   }
 
-  let keyResp;
-  try {
-    keyResp = await fetchPushPublicKey();
-  } catch (err) {
-    return {
-      ok: false,
-      reason: 'unavailable',
-      message: err?.message || 'Push service is currently unavailable.'
-    };
-  }
-
-  const publicKey = keyResp?.publicKey || keyResp?.vapidPublicKey;
-  if (!publicKey || keyResp?.enabled === false) {
-    return {
-      ok: false,
-      reason: 'unconfigured',
-      message: 'Wicket push alerts are not configured on this server (missing VAPID keys).'
-    };
+  let publicKey = '';
+  let serverEnabled = false;
+  if (isPushSupported()) {
+    try {
+      const keyResp = await fetchPushPublicKey();
+      publicKey = keyResp?.publicKey || keyResp?.vapidPublicKey || '';
+      serverEnabled = Boolean(keyResp?.enabled && publicKey);
+    } catch {
+      serverEnabled = false;
+    }
   }
 
   const permission = await Notification.requestPermission();
@@ -80,7 +118,17 @@ export async function subscribeToWicketPush(matchId = 'demo') {
     return {
       ok: false,
       reason: 'denied',
-      message: 'Notification permission was denied. Enable alerts in browser site settings.'
+      message: 'Notification permission was blocked. Allow alerts in browser site settings.'
+    };
+  }
+
+  // Graceful fallback: live browser wicket alerts when Web Push isn't available
+  if (!serverEnabled) {
+    savePushPref(true);
+    return {
+      ok: true,
+      mode: 'local',
+      message: 'Live wicket alerts enabled while this tab is open.'
     };
   }
 
@@ -98,13 +146,16 @@ export async function subscribeToWicketPush(matchId = 'demo') {
     savePushPref(true);
     return {
       ok: true,
+      mode: 'webpush',
       message: 'Wicket push alerts enabled! We will ping you whenever a wicket falls.'
     };
-  } catch (err) {
+  } catch {
+    // Fall back cleanly if browser push registration fails (e.g., offline / dev HTTP quirks)
+    savePushPref(true);
     return {
-      ok: false,
-      reason: 'error',
-      message: err?.message || 'Could not enable wicket push alerts.'
+      ok: true,
+      mode: 'local',
+      message: 'Live wicket alerts enabled while this tab is open.'
     };
   }
 }

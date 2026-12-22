@@ -3,17 +3,46 @@ import { env } from '../config/env.js';
 import { PushSubscription } from '../db/models.js';
 
 let pushEnabled = false;
+let activePublicKey = '';
+let usingEphemeralDevKeys = false;
 
 export function initPush() {
-  if (!env.vapidPublicKey || !env.vapidPrivateKey) {
-    pushEnabled = false;
-    return false;
+  let publicKey = env.vapidPublicKey;
+  let privateKey = env.vapidPrivateKey;
+  usingEphemeralDevKeys = false;
+
+  if (!publicKey || !privateKey) {
+    if (!env.isProd && !env.isTest) {
+      try {
+        const generated = webpush.generateVAPIDKeys();
+        publicKey = generated.publicKey;
+        privateKey = generated.privateKey;
+        usingEphemeralDevKeys = true;
+      } catch (err) {
+        pushEnabled = false;
+        activePublicKey = '';
+        console.warn('[push] Failed to generate dev VAPID keys:', err?.message || err);
+        return false;
+      }
+    } else {
+      pushEnabled = false;
+      activePublicKey = '';
+      return false;
+    }
   }
+
   try {
-    webpush.setVapidDetails(env.vapidSubject, env.vapidPublicKey, env.vapidPrivateKey);
+    webpush.setVapidDetails(env.vapidSubject, publicKey, privateKey);
+    activePublicKey = publicKey;
     pushEnabled = true;
+    if (usingEphemeralDevKeys) {
+      console.log(
+        '[push] Using auto-generated dev VAPID keys (set VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY in production).'
+      );
+    }
   } catch (err) {
     pushEnabled = false;
+    activePublicKey = '';
     console.warn('[push] Failed to configure VAPID details:', err?.message || err);
   }
   return pushEnabled;
@@ -24,7 +53,7 @@ export function isPushEnabled() {
 }
 
 export function getVapidPublicKey() {
-  return pushEnabled ? env.vapidPublicKey : '';
+  return pushEnabled ? activePublicKey : '';
 }
 
 export async function saveSubscription({ endpoint, keys, matchId = 'demo', userId = null }) {
