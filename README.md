@@ -1,10 +1,21 @@
 # Krikbuzz Live
 
-Live site: https://krikbuzz-live-m67k.onrender.com
+[![CI](https://github.com/ijharul/krikbuzz-live/actions/workflows/ci.yml/badge.svg)](https://github.com/ijharul/krikbuzz-live/actions/workflows/ci.yml)
+**Live site:** https://krikbuzz-live-m67k.onrender.com
 
 A real-time cricket match centre built for the Full Stack Developer Round 2 brief. It streams simulated ball-by-ball updates over WebSockets, catches up reconnecting clients without dropping or duplicating balls, runs over predictions with a live leaderboard, moderates fan chat, and answers questions strictly from the stored match data.
 
 This is an independent student demo project using simulated matches. It is not affiliated with Cricbuzz or ESPNcricinfo.
+
+## Screenshots
+
+| Live Scoreboard & Pitch Tracker (Dark) | Momentum & Shot Wheel (Light) |
+| :---: | :---: |
+| ![Krikbuzz Live dark mode scoreboard and live commentary](docs/screenshots/desktop-dark.png) | ![Krikbuzz Live win probability momentum and shot wheel](docs/screenshots/desktop-graphs.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-live.png" alt="Krikbuzz Live mobile 390px view" width="290" />
+</p>
 
 ## Tech Stack
 
@@ -12,7 +23,7 @@ This is an independent student demo project using simulated matches. It is not a
 - Backend: Node.js 20+ (ESM, tested on v22), Express 4, `ws`, Zod, Helmet, CORS, `bcryptjs`, `jsonwebtoken`, `web-push`
 - Database: MongoDB with Mongoose 8 (optional in-memory MongoDB for quick local runs)
 - Optional pub/sub: Redis (`ioredis`) for syncing WebSockets across multiple Node instances
-- AI adapter: plain `fetch` wrapper for Gemini (default), Groq, or OpenRouter, with deterministic fallbacks when no API key is set or a free-tier quota is hit
+- AI adapter: plain `fetch` wrapper with automatic `gemini → groq → openrouter` failover in `auto` mode and deterministic fallbacks when no API key is set or a free-tier quota is hit
 
 I kept the backend and frontend on one Node.js server (deployed on Render) so REST calls (`/api/*`), WebSocket upgrades (`/ws`), and the SPA share the same origin. That avoids CORS issues and keeps deployment simple without Docker or Nginx.
 
