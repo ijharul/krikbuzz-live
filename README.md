@@ -33,7 +33,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 | :--- | :--- | :--- | :--- |
 | M1 | Auth and roles (`fan` / `admin`) | Done | `signup` and 1-click `POST /api/auth/demo` always assign `role: "fan"`, bcrypt password hashing, JWT Bearer auth, server-side `requireAdmin` check. |
 | M2 | Live feed and accurate scorecard | Done | Every delivery has a monotonic `seq`. `cricketEngine.js` computes runs, wickets, legal-ball overs, run rate, extras, batting/bowling tables, and fall of wickets from stored balls. |
-| M3 | Realtime WS (<1s) and reconnect replay | Done | `/ws?matchId=<id>&since=<seq>` buffers live balls while querying MongoDB, replays missed balls in order, and deduplicates with `highestSentSeq`. Tested locally at ~20ms max (2.55ms spread) across 50 clients and 50/50 with exact replay on Render. |
+| M3 | Realtime WS (<1s) and reconnect replay | Done | `/ws?matchId=<id>&since=<seq>` buffers live balls while querying MongoDB, replays missed balls in paginated batches of 500 (up to 10,000 balls per reconnect, flagging `truncated` + `earliestAvailableSeq` if older cycles were pruned), and deduplicates with `highestSentSeq`. Tested locally at ~20–32ms max (2.5–5.4ms spread) across 50 clients and 50/50 with exact replay on Render. |
 | M4 | Over predictions and leaderboard | Done | Buckets `0-5`, `6-10`, and `11+`. Locked when the over starts (`409`), unique index blocks duplicate picks (`409`), scored 10/3/0 after each over, leaderboard pushed live over WS. |
 | M5 | Fan chat (realtime, 5/10s, AI mod) | Done | Per-match live chat, 5 messages per 10s limit (`429` with `Retry-After`), rule-based blocklist plus optional LLM moderation (`422`). |
 | M6 | Grounded AI commentary and Q&A | Done | Ball commentary runs async after the WS broadcast so it never slows down the feed, with an `EN \| Hinglish` deterministic grounded toggle in `BallFeed.jsx`. `/ask` refuses out-of-scope questions, checks every number against the match snapshot, and falls back to template answers if anything fails verification. |
@@ -55,7 +55,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 
 | Check | Result | Notes |
 | :--- | :--- | :--- |
-| Unit & contract tests | 36/36 passed | Run via `npm test` against `mongodb-memory-server` (includes 7 Hinglish grounding tests). |
+| Unit & contract tests | 37/37 passed | Run via `npm test` against `mongodb-memory-server` (includes 7 Hinglish grounding tests and >500-ball paginated WS replay). |
 | Redis 7 2-instance & Playwright E2E CI | All 3 jobs green | `build-and-test`, `redis-pubsub` (`redis:7-alpine`, `app-1` + `app-2`), and Chromium `e2e` (`1440×900` & `390×844`) all pass in GitHub Actions CI. |
 | Live WS scale & replay | 50/50 passed | `ws-50-clients.js --check-replay` on Render (`p50=50ms`, `spread=52.8ms` on `seq 11127`); zero gaps or duplicates on reconnect. |
 | Browser checks (`1440×900` & `390×844`) | 0 console / 0 HTTP errors | Verified desktop 3-column layout and mobile tab navigation. |
@@ -191,7 +191,7 @@ npm run test:e2e
 npm run test:load -- wss://<your-live-url>/ws?matchId=demo --clients=50 --balls=3 --check-replay
 ```
 
-All 36 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
+All 37 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
 - **`npm run test:redis`** (`redis-pubsub` job): runs a real 2-instance (`app-1` + `app-2`) Redis 7 Pub/Sub and distributed rate-limit integration test against a `redis:7-alpine` service container.
 - **`npm run test:e2e`** (`e2e` job): runs a Playwright Chromium E2E suite across desktop (`1440×900`) and mobile (`390×844`) viewports (installed via `--no-save` in CI to keep Render builds lightweight). To run locally, install `@playwright/test` without saving (`npm install --no-save @playwright/test && npx playwright install chromium`) and optionally point at a deployed instance with `E2E_URL=https://<your-url>`.
 

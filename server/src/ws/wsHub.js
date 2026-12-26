@@ -8,6 +8,8 @@ import { subscribeMatchEvents } from '../services/pubsub.js';
 
 const MAX_NON_BALL_BUFFER = 500;
 const MAX_LIVE_BALL_BUFFER = 1000;
+const REPLAY_BATCH_SIZE = 500;
+const MAX_REPLAY_BATCHES = 20;
 const SNAPSHOT_CACHE_TTL_MS = 1000;
 const MATCH_CACHE_TTL_MS = 5000;
 
@@ -134,31 +136,59 @@ function drainBuffersAndGoLive(client) {
 }
 
 async function replayMissedBalls(client, since) {
-  const missedBalls = await Ball.find({ matchId: client.matchId, seq: { $gt: since } })
-    .sort({ seq: 1 })
-    .limit(500)
-    .lean();
-
-  if (client.closed || client.ws.readyState !== WebSocket.OPEN) {
-    return;
-  }
-
+  let cursor = since;
   let replayedCount = 0;
-  for (const doc of missedBalls) {
-    if (client.closed || client.ws.readyState !== WebSocket.OPEN) break;
-    const clean = serializeBall(doc);
-    if (!clean || clean.seq <= client.highestSentSeq) continue;
+  let batches = 0;
+  let truncated = false;
+  let earliestAvailableSeq = null;
 
-    const payload = {
-      type: 'ball',
-      ...clean,
-      matchId: client.matchId,
-      seq: clean.seq,
-      replay: true
-    };
-    if (safeSend(client, JSON.stringify(payload))) {
-      client.highestSentSeq = clean.seq;
-      replayedCount += 1;
+  while (batches < MAX_REPLAY_BATCHES) {
+    if (client.closed || client.ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+
+    const batch = await Ball.find({ matchId: client.matchId, seq: { $gt: cursor } })
+      .sort({ seq: 1 })
+      .limit(REPLAY_BATCH_SIZE)
+      .lean();
+
+    if (client.closed || client.ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+
+    if (batches === 0 && since > 0 && batch.length > 0 && batch[0].seq > since + 1) {
+      truncated = true;
+      earliestAvailableSeq = batch[0].seq;
+    }
+
+    for (const doc of batch) {
+      if (client.closed || client.ws.readyState !== WebSocket.OPEN) break;
+      const clean = serializeBall(doc);
+      if (!clean || clean.seq <= client.highestSentSeq) continue;
+
+      const payload = {
+        type: 'ball',
+        ...clean,
+        matchId: client.matchId,
+        seq: clean.seq,
+        replay: true
+      };
+      if (safeSend(client, JSON.stringify(payload))) {
+        client.highestSentSeq = clean.seq;
+        replayedCount += 1;
+      }
+    }
+
+    if (batch.length > 0) {
+      cursor = batch[batch.length - 1].seq;
+    }
+    batches += 1;
+
+    if (batch.length < REPLAY_BATCH_SIZE) {
+      break;
+    }
+    if (batches >= MAX_REPLAY_BATCHES) {
+      truncated = true;
     }
   }
 
@@ -174,7 +204,9 @@ async function replayMissedBalls(client, since) {
       type: 'replay_complete',
       matchId: client.matchId,
       replayedCount,
-      lastSeq
+      lastSeq,
+      truncated,
+      ...(earliestAvailableSeq !== null ? { earliestAvailableSeq } : {})
     })
   );
 

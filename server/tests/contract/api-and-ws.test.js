@@ -675,4 +675,84 @@ describe('Krikbuzz Live API & WebSocket contract tests', () => {
       await replayWs.close();
     }
   });
+
+  it('paginates WS replay past 500 missed balls and flags pruned gaps with truncated=true', async () => {
+    const { Ball, Match } = await import('../../src/db/models.js');
+    await Match.create({
+      matchId: 'replay-big',
+      title: 'Replay Batch Test',
+      shortTitle: 'IND vs AUS',
+      format: 'T20',
+      oversLimit: 20,
+      status: 'live',
+      simulatorEnabled: false,
+      lastSeq: 520,
+      teamA: { code: 'IND', name: 'India', players: ['Rohit'], bowlers: ['Bumrah'] },
+      teamB: { code: 'AUS', name: 'Australia', players: ['Head'], bowlers: ['Starc'] }
+    });
+
+    const docs = Array.from({ length: 520 }, (_, idx) => {
+      const seq = idx + 1;
+      return {
+        matchId: 'replay-big',
+        seq,
+        cycle: 1,
+        innings: 1,
+        over: Math.floor(idx / 6) + 1,
+        ballInOver: (idx % 6) + 1,
+        battingTeam: 'IND',
+        bowlingTeam: 'AUS',
+        striker: 'Rohit',
+        nonStriker: 'Rohit',
+        bowler: 'Starc',
+        runsBat: 1,
+        extras: 0,
+        totalRuns: 1,
+        isLegal: true,
+        isWicket: false,
+        label: '1',
+        teamRuns: seq,
+        teamWickets: 0,
+        legalBalls: seq,
+        oversText: `${Math.floor(seq / 6)}.${seq % 6}`,
+        runRate: 6,
+        commentary: 'Single taken.',
+        commentaryStatus: 'fallback'
+      };
+    });
+    await Ball.insertMany(docs);
+
+    const bigWs = await openWsClient('/ws?matchId=replay-big&since=0');
+    try {
+      const done = (
+        await bigWs.waitFor((m) => m.type === 'replay_complete', 8000, 'replay_complete >500')
+      ).msg;
+      const seqs = bigWs.messages
+        .map((e) => e.msg)
+        .filter((m) => m.type === 'ball')
+        .map((b) => b.seq);
+      assert.equal(seqs.length, 520);
+      assert.equal(seqs[0], 1);
+      assert.equal(seqs[519], 520);
+      assert.equal(done.replayedCount, 520);
+      assert.equal(done.lastSeq, 520);
+      assert.equal(done.truncated, false);
+    } finally {
+      await bigWs.close();
+    }
+
+    // Simulate pruned older cycles: delete seq <= 10, reconnect with since=1
+    await Ball.deleteMany({ matchId: 'replay-big', seq: { $lte: 10 } });
+    const prunedWs = await openWsClient('/ws?matchId=replay-big&since=1');
+    try {
+      const done = (
+        await prunedWs.waitFor((m) => m.type === 'replay_complete', 5000, 'replay_complete pruned')
+      ).msg;
+      assert.equal(done.truncated, true);
+      assert.equal(done.earliestAvailableSeq, 11);
+      assert.equal(done.replayedCount, 510);
+    } finally {
+      await prunedWs.close();
+    }
+  });
 });
