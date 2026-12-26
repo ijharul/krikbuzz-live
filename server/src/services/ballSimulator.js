@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { Ball, InningsSummary, Match, Prediction } from '../db/models.js';
 import { isMongoReady } from '../db/mongo.js';
@@ -20,9 +21,67 @@ import { getWsStats } from '../ws/wsHub.js';
 
 const matchLocks = new Map();
 const lastTickAt = new Map();
+const DISTRIBUTED_LOCK_TTL_MS = 10_000;
 let loopTimer = null;
 let loopRunning = false;
 let tickInProgress = false;
+
+async function acquireDistributedMatchLock(matchId, { skipIfLocked = false, maxWaitMs = 2500 } = {}) {
+  const leaseToken = `${env.instanceId}:${crypto.randomUUID()}`;
+  const deadline = Date.now() + Math.max(100, maxWaitMs);
+
+  while (true) {
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + DISTRIBUTED_LOCK_TTL_MS);
+    const lockedMatch = await Match.findOneAndUpdate(
+      {
+        matchId,
+        $or: [
+          { simLockUntil: null },
+          { simLockUntil: { $exists: false } },
+          { simLockUntil: { $lte: now } },
+          { simLockOwner: leaseToken }
+        ]
+      },
+      {
+        $set: {
+          simLockOwner: leaseToken,
+          simLockUntil: expiresAt
+        }
+      },
+      { new: true }
+    );
+
+    if (lockedMatch) {
+      return { match: lockedMatch, leaseToken };
+    }
+
+    const exists = await Match.exists({ matchId });
+    if (!exists) {
+      const err = new Error(`Match not found: ${matchId}`);
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (skipIfLocked || Date.now() >= deadline) {
+      return { match: null, leaseToken: null };
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+}
+
+async function releaseDistributedMatchLock(matchId, leaseToken) {
+  if (!leaseToken) return;
+  try {
+    await Match.updateOne(
+      { matchId, simLockOwner: leaseToken },
+      { $set: { simLockOwner: null, simLockUntil: null } }
+    );
+  } catch {
+    // Lease expires automatically via simLockUntil TTL
+  }
+}
 
 const WEIGHTED_OUTCOMES = [
   { key: 'dot', weight: 240 },
@@ -364,370 +423,412 @@ async function loadSnapshotForMatch(matchDoc) {
 export async function generateAndBroadcastBall({
   matchId,
   forcedOutcome = null,
-  autoDeliverAfterTransition = false
+  autoDeliverAfterTransition = false,
+  skipIfLocked = false,
+  bypassLocalLock = false,
+  minIntervalMs = 0
 } = {}) {
   const normalizedMatchId = String(matchId || 'demo').toLowerCase();
 
-  return withMatchLock(normalizedMatchId, async () => {
-    let match = await Match.findOne({ matchId: normalizedMatchId });
-    if (!match) {
-      const err = new Error(`Match not found: ${normalizedMatchId}`);
-      err.statusCode = 404;
-      throw err;
+  const execute = async () => {
+    const acquired = await acquireDistributedMatchLock(normalizedMatchId, { skipIfLocked });
+    if (!acquired.match) {
+      return { skipped: true, reason: 'locked_by_peer' };
     }
 
-    let transition = null;
-    let preloadedCycleData = null;
+    let match = acquired.match;
+    const { leaseToken } = acquired;
 
-    // Handle innings break transition to innings 2
-    if (match.status === 'innings_break') {
-      match = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        { $set: { status: 'live', currentInnings: 2, nextTransitionAt: null } },
-        { new: true }
-      );
-      preloadedCycleData = await loadSnapshotForMatch(match);
-      const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
-      await publishMatchEvent(normalizedMatchId, {
-        type: 'match_state',
-        status: match.status,
-        currentCycle: match.currentCycle,
-        currentInnings: match.currentInnings,
-        simulatorPaused: match.simulatorPaused,
-        scorecard: transitionScorecard
-      });
-
-      transition = 'innings_start';
-      if (!forcedOutcome && !autoDeliverAfterTransition) {
-        return { transition, innings: 2, scorecard: transitionScorecard };
-      }
-    }
-
-    // Handle completed match reset for looping demo matches
-    if (match.status === 'completed') {
-      if (!match.isLooping) {
-        return { skipped: true, reason: 'completed', matchStatus: 'completed' };
+    try {
+      // Prevent back-to-back double deliveries when two instances overlap during a rolling deploy
+      if (minIntervalMs > 0 && match.status === 'live' && match.lastBallAt) {
+        const elapsed = Date.now() - new Date(match.lastBallAt).getTime();
+        if (elapsed < minIntervalMs) {
+          return { skipped: true, reason: 'interval_not_elapsed' };
+        }
       }
 
-      const newCycle = match.currentCycle + 1;
-      match = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        {
-          $set: {
-            currentCycle: newCycle,
-            currentInnings: 1,
-            status: 'live',
-            winner: null,
-            resultText: null,
-            nextTransitionAt: null
+      let transition = null;
+      let preloadedCycleData = null;
+
+      // Handle innings break transition to innings 2
+      if (match.status === 'innings_break') {
+        if (skipIfLocked && autoDeliverAfterTransition && match.nextTransitionAt) {
+          if (Date.now() < new Date(match.nextTransitionAt).getTime()) {
+            return { skipped: true, reason: 'transition_not_due' };
           }
+        }
+        match = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: leaseToken },
+          { $set: { status: 'live', currentInnings: 2, nextTransitionAt: null } },
+          { new: true }
+        );
+        if (!match) {
+          return { skipped: true, reason: 'stale_state_conflict' };
+        }
+        preloadedCycleData = await loadSnapshotForMatch(match);
+        const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
+        await publishMatchEvent(normalizedMatchId, {
+          type: 'match_state',
+          status: match.status,
+          currentCycle: match.currentCycle,
+          currentInnings: match.currentInnings,
+          simulatorPaused: match.simulatorPaused,
+          scorecard: transitionScorecard
+        });
+
+        transition = 'innings_start';
+        if (!forcedOutcome && !autoDeliverAfterTransition) {
+          return { transition, innings: 2, scorecard: transitionScorecard };
+        }
+      }
+
+      // Handle completed match reset for looping demo matches
+      if (match.status === 'completed') {
+        if (!match.isLooping) {
+          return { skipped: true, reason: 'completed', matchStatus: 'completed' };
+        }
+        if (skipIfLocked && autoDeliverAfterTransition && match.nextTransitionAt) {
+          if (Date.now() < new Date(match.nextTransitionAt).getTime()) {
+            return { skipped: true, reason: 'transition_not_due' };
+          }
+        }
+
+        const newCycle = match.currentCycle + 1;
+        match = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: leaseToken },
+          {
+            $set: {
+              currentCycle: newCycle,
+              currentInnings: 1,
+              status: 'live',
+              winner: null,
+              resultText: null,
+              nextTransitionAt: null
+            }
+          },
+          { new: true }
+        );
+        if (!match) {
+          return { skipped: true, reason: 'stale_state_conflict' };
+        }
+        await pruneOldCycles(normalizedMatchId, newCycle);
+
+        preloadedCycleData = await loadSnapshotForMatch(match);
+        const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
+        await publishMatchEvent(normalizedMatchId, {
+          type: 'cycle_reset',
+          currentCycle: newCycle,
+          lastSeq: match.lastSeq,
+          scorecard: transitionScorecard
+        });
+
+        transition = 'cycle_reset';
+        if (!forcedOutcome && !autoDeliverAfterTransition) {
+          return { transition, currentCycle: newCycle, scorecard: transitionScorecard };
+        }
+      }
+
+      const matchObj = match.toObject();
+      const [existingCycleBalls, existingSummaries] = preloadedCycleData
+        ? [preloadedCycleData.cycleBalls, preloadedCycleData.summaries]
+        : await Promise.all([
+            Ball.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
+              .sort({ seq: 1 })
+              .lean(),
+            InningsSummary.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
+              .sort({ innings: 1 })
+              .lean()
+          ]);
+
+      const innings = Number(matchObj.currentInnings) === 2 ? 2 : 1;
+      const { battingTeam, bowlingTeam } = getInningsTeams(matchObj, innings);
+      const preSnapshot = computeMatchSnapshot(matchObj, existingCycleBalls, existingSummaries);
+      const target = innings === 2 ? preSnapshot.innings1.runs + 1 : null;
+      const crease = getCreaseState(matchObj, existingCycleBalls, innings);
+
+      const over = Math.floor(crease.legalBalls / 6) + 1;
+      const bowler = crease.bowler || getBowlerForOver(bowlingTeam, over);
+      const striker = crease.striker || battingTeam.players[0] || 'Batter 1';
+      const nonStriker = crease.nonStriker || battingTeam.players[1] || 'Batter 2';
+
+      const delivery = buildDelivery(forcedOutcome, { striker, nonStriker, bowler, bowlingTeam });
+      const newTeamRuns = crease.runs + delivery.totalRuns;
+      const newTeamWickets = crease.wickets + (delivery.isWicket ? 1 : 0);
+      const newLegalBalls = crease.legalBalls + (delivery.isLegal ? 1 : 0);
+      const ballInOver = delivery.isLegal ? ((newLegalBalls - 1) % 6) + 1 : crease.legalBalls % 6;
+      const oversText = formatOvers(newLegalBalls);
+      const runRate = calculateRunRate(newTeamRuns, newLegalBalls);
+
+      const isOverEnd = delivery.isLegal && newLegalBalls % 6 === 0;
+      const isTargetChased = innings === 2 && target !== null && newTeamRuns >= target;
+      const isAllOut = newTeamWickets >= matchObj.maxWickets;
+      const isOversComplete = newLegalBalls >= matchObj.oversLimit * 6;
+      const isInningsEnd = isAllOut || isOversComplete || isTargetChased;
+      const isMatchEnd = innings === 2 && isInningsEnd;
+
+      let eventTag = delivery.baseTag;
+      if (!eventTag) {
+        if (isMatchEnd) eventTag = 'MATCH_END';
+        else if (isInningsEnd) eventTag = 'INNINGS_END';
+        else if (isOverEnd) eventTag = 'OVER_END';
+      }
+
+      // Reserve strictly increasing seq with optimistic CAS on lastSeq + distributed lease owner
+      const expectedLastSeq = Number(matchObj.lastSeq) || 0;
+      const ballTimestamp = new Date();
+      const seqDoc = await Match.findOneAndUpdate(
+        {
+          matchId: normalizedMatchId,
+          lastSeq: expectedLastSeq,
+          simLockOwner: leaseToken
+        },
+        {
+          $inc: { lastSeq: 1 },
+          $set: { lastBallAt: ballTimestamp }
         },
         { new: true }
       );
-      await pruneOldCycles(normalizedMatchId, newCycle);
-
-      preloadedCycleData = await loadSnapshotForMatch(match);
-      const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
-      await publishMatchEvent(normalizedMatchId, {
-        type: 'cycle_reset',
-        currentCycle: newCycle,
-        lastSeq: match.lastSeq,
-        scorecard: transitionScorecard
-      });
-
-      transition = 'cycle_reset';
-      if (!forcedOutcome && !autoDeliverAfterTransition) {
-        return { transition, currentCycle: newCycle, scorecard: transitionScorecard };
+      if (!seqDoc) {
+        return { skipped: true, reason: 'stale_state_conflict' };
       }
-    }
+      const seq = seqDoc.lastSeq;
+      lastTickAt.set(normalizedMatchId, ballTimestamp.getTime());
 
-    const matchObj = match.toObject();
-    const [existingCycleBalls, existingSummaries] = preloadedCycleData
-      ? [preloadedCycleData.cycleBalls, preloadedCycleData.summaries]
-      : await Promise.all([
-          Ball.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
-            .sort({ seq: 1 })
-            .lean(),
-          InningsSummary.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
-            .sort({ innings: 1 })
-            .lean()
-        ]);
-
-    const innings = Number(matchObj.currentInnings) === 2 ? 2 : 1;
-    const { battingTeam, bowlingTeam } = getInningsTeams(matchObj, innings);
-    const preSnapshot = computeMatchSnapshot(matchObj, existingCycleBalls, existingSummaries);
-    const target = innings === 2 ? preSnapshot.innings1.runs + 1 : null;
-    const crease = getCreaseState(matchObj, existingCycleBalls, innings);
-
-    const over = Math.floor(crease.legalBalls / 6) + 1;
-    const bowler = crease.bowler || getBowlerForOver(bowlingTeam, over);
-    const striker = crease.striker || battingTeam.players[0] || 'Batter 1';
-    const nonStriker = crease.nonStriker || battingTeam.players[1] || 'Batter 2';
-
-    const delivery = buildDelivery(forcedOutcome, { striker, nonStriker, bowler, bowlingTeam });
-    const newTeamRuns = crease.runs + delivery.totalRuns;
-    const newTeamWickets = crease.wickets + (delivery.isWicket ? 1 : 0);
-    const newLegalBalls = crease.legalBalls + (delivery.isLegal ? 1 : 0);
-    const ballInOver = delivery.isLegal ? ((newLegalBalls - 1) % 6) + 1 : crease.legalBalls % 6;
-    const oversText = formatOvers(newLegalBalls);
-    const runRate = calculateRunRate(newTeamRuns, newLegalBalls);
-
-    const isOverEnd = delivery.isLegal && newLegalBalls % 6 === 0;
-    const isTargetChased = innings === 2 && target !== null && newTeamRuns >= target;
-    const isAllOut = newTeamWickets >= matchObj.maxWickets;
-    const isOversComplete = newLegalBalls >= matchObj.oversLimit * 6;
-    const isInningsEnd = isAllOut || isOversComplete || isTargetChased;
-    const isMatchEnd = innings === 2 && isInningsEnd;
-
-    let eventTag = delivery.baseTag;
-    if (!eventTag) {
-      if (isMatchEnd) eventTag = 'MATCH_END';
-      else if (isInningsEnd) eventTag = 'INNINGS_END';
-      else if (isOverEnd) eventTag = 'OVER_END';
-    }
-
-    // Reserve a strictly increasing sequence number atomically (never reset across cycles)
-    const seqDoc = await Match.findOneAndUpdate(
-      { matchId: normalizedMatchId },
-      { $inc: { lastSeq: 1 } },
-      { new: true }
-    );
-    if (!seqDoc) {
-      const err = new Error(`Match not found: ${normalizedMatchId}`);
-      err.statusCode = 404;
-      throw err;
-    }
-    const seq = seqDoc.lastSeq;
-
-    const ballDoc = await Ball.create({
-      matchId: normalizedMatchId,
-      seq,
-      cycle: matchObj.currentCycle,
-      innings,
-      over,
-      ballInOver,
-      battingTeam: battingTeam.code,
-      bowlingTeam: bowlingTeam.code,
-      striker,
-      nonStriker,
-      bowler,
-      runsBat: delivery.runsBat,
-      extras: delivery.extras,
-      extraType: delivery.extraType,
-      totalRuns: delivery.totalRuns,
-      isLegal: delivery.isLegal,
-      isWicket: delivery.isWicket,
-      wicketType: delivery.wicketType,
-      dismissedPlayer: delivery.dismissedPlayer,
-      fielder: delivery.fielder,
-      label: delivery.label,
-      eventTag,
-      teamRuns: newTeamRuns,
-      teamWickets: newTeamWickets,
-      legalBalls: newLegalBalls,
-      oversText,
-      runRate,
-      commentary: null,
-      commentaryProvider: null,
-      commentaryStatus: 'pending',
-      timestamp: new Date()
-    });
-
-    const ballJson = ballDoc.toJSON();
-    const updatedBalls = [...existingCycleBalls, ballJson];
-    let updatedMatch = seqDoc;
-
-    if (isMatchEnd) {
-      const midSnapshot = computeMatchSnapshot(seqDoc.toObject(), updatedBalls, existingSummaries);
-      const t1 = midSnapshot.innings1.battingTeam.code;
-      const t2 = midSnapshot.innings2.battingTeam.code;
-      const r1 = midSnapshot.innings1.runs;
-      const r2 = midSnapshot.innings2.runs;
-      const w2 = midSnapshot.innings2.wickets;
-
-      let winner = 'TIE';
-      let resultText = 'Match Tied';
-      if (r2 > r1) {
-        winner = t2;
-        const wicketsLeft = Math.max(0, matchObj.maxWickets - w2);
-        resultText = `${t2} won by ${wicketsLeft} wicket${wicketsLeft === 1 ? '' : 's'}`;
-      } else if (r1 > r2) {
-        winner = t1;
-        const margin = r1 - r2;
-        resultText = `${t1} won by ${margin} run${margin === 1 ? '' : 's'}`;
-      }
-
-      updatedMatch = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        {
-          $set: {
-            status: 'completed',
-            winner,
-            resultText,
-            nextTransitionAt: matchObj.isLooping
-              ? new Date(Date.now() + env.demoCycleResetMs)
-              : null
-          }
-        },
-        { new: true }
-      );
-    } else if (isInningsEnd) {
-      updatedMatch = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        {
-          $set: {
-            status: 'innings_break',
-            nextTransitionAt: new Date(Date.now() + env.demoInningsBreakMs)
-          }
-        },
-        { new: true }
-      );
-    } else if (matchObj.status === 'scheduled') {
-      updatedMatch = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        { $set: { status: 'live' } },
-        { new: true }
-      );
-    }
-
-    if (!updatedMatch) {
-      const err = new Error(`Match not found: ${normalizedMatchId}`);
-      err.statusCode = 404;
-      throw err;
-    }
-
-    const postSnapshot = computeMatchSnapshot(
-      updatedMatch.toObject(),
-      updatedBalls,
-      existingSummaries
-    );
-    const scorecard = buildCompactScorecard(postSnapshot, { compactCompletedInnings1: true });
-
-    // Broadcast the ball immediately without awaiting any LLM call
-    await publishMatchEvent(normalizedMatchId, {
-      type: 'ball',
-      seq,
-      ...ballJson,
-      scorecard
-    });
-
-    let overScored = null;
-    if (isOverEnd || isInningsEnd) {
-      overScored = await scoreCompletedOver(
-        normalizedMatchId,
-        matchObj.currentCycle,
-        innings,
-        over,
-        updatedBalls
-      );
-      await publishMatchEvent(normalizedMatchId, {
-        type: 'over_scored',
+      const ballDoc = await Ball.create({
+        matchId: normalizedMatchId,
+        seq,
         cycle: matchObj.currentCycle,
         innings,
         over,
-        ...overScored
+        ballInOver,
+        battingTeam: battingTeam.code,
+        bowlingTeam: bowlingTeam.code,
+        striker,
+        nonStriker,
+        bowler,
+        runsBat: delivery.runsBat,
+        extras: delivery.extras,
+        extraType: delivery.extraType,
+        totalRuns: delivery.totalRuns,
+        isLegal: delivery.isLegal,
+        isWicket: delivery.isWicket,
+        wicketType: delivery.wicketType,
+        dismissedPlayer: delivery.dismissedPlayer,
+        fielder: delivery.fielder,
+        label: delivery.label,
+        eventTag,
+        teamRuns: newTeamRuns,
+        teamWickets: newTeamWickets,
+        legalBalls: newLegalBalls,
+        oversText,
+        runRate,
+        commentary: null,
+        commentaryProvider: null,
+        commentaryStatus: 'pending',
+        timestamp: ballTimestamp
       });
-      const leaderboard = await getLeaderboard(normalizedMatchId);
-      await publishMatchEvent(normalizedMatchId, {
-        type: 'leaderboard',
-        leaderboard
-      });
-    }
 
-    if (isInningsEnd) {
+      const ballJson = ballDoc.toJSON();
+      const updatedBalls = [...existingCycleBalls, ballJson];
+      let updatedMatch = seqDoc;
+
+      if (isMatchEnd) {
+        const midSnapshot = computeMatchSnapshot(seqDoc.toObject(), updatedBalls, existingSummaries);
+        const t1 = midSnapshot.innings1.battingTeam.code;
+        const t2 = midSnapshot.innings2.battingTeam.code;
+        const r1 = midSnapshot.innings1.runs;
+        const r2 = midSnapshot.innings2.runs;
+        const w2 = midSnapshot.innings2.wickets;
+
+        let winner = 'TIE';
+        let resultText = 'Match Tied';
+        if (r2 > r1) {
+          winner = t2;
+          const wicketsLeft = Math.max(0, matchObj.maxWickets - w2);
+          resultText = `${t2} won by ${wicketsLeft} wicket${wicketsLeft === 1 ? '' : 's'}`;
+        } else if (r1 > r2) {
+          winner = t1;
+          const margin = r1 - r2;
+          resultText = `${t1} won by ${margin} run${margin === 1 ? '' : 's'}`;
+        }
+
+        updatedMatch = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: leaseToken },
+          {
+            $set: {
+              status: 'completed',
+              winner,
+              resultText,
+              nextTransitionAt: matchObj.isLooping
+                ? new Date(Date.now() + env.demoCycleResetMs)
+                : null
+            }
+          },
+          { new: true }
+        );
+      } else if (isInningsEnd) {
+        updatedMatch = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: leaseToken },
+          {
+            $set: {
+              status: 'innings_break',
+              nextTransitionAt: new Date(Date.now() + env.demoInningsBreakMs)
+            }
+          },
+          { new: true }
+        );
+      } else if (matchObj.status === 'scheduled') {
+        updatedMatch = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: leaseToken },
+          { $set: { status: 'live' } },
+          { new: true }
+        );
+      }
+
+      if (!updatedMatch) {
+        const err = new Error(`Match not found: ${normalizedMatchId}`);
+        err.statusCode = 404;
+        throw err;
+      }
+
+      const postSnapshot = computeMatchSnapshot(
+        updatedMatch.toObject(),
+        updatedBalls,
+        existingSummaries
+      );
+      const scorecard = buildCompactScorecard(postSnapshot, { compactCompletedInnings1: true });
+
+      // Broadcast the ball immediately without awaiting any LLM call
       await publishMatchEvent(normalizedMatchId, {
-        type: 'match_state',
-        status: updatedMatch.status,
-        currentCycle: updatedMatch.currentCycle,
-        currentInnings: updatedMatch.currentInnings,
-        simulatorPaused: updatedMatch.simulatorPaused,
-        winner: updatedMatch.winner,
-        resultText: updatedMatch.resultText,
-        nextTransitionAt: updatedMatch.nextTransitionAt,
+        type: 'ball',
+        seq,
+        ...ballJson,
         scorecard
       });
 
-      // Async innings summary generation & broadcast (fire-and-forget)
-      const inningsSnapshotForSummary = postSnapshot;
-      const summaryCycle = matchObj.currentCycle;
-      const targetInningsData =
-        innings === 2 ? inningsSnapshotForSummary.innings2 : inningsSnapshotForSummary.innings1;
-      void (async () => {
-        try {
-          const generated = await generateInningsSummary(inningsSnapshotForSummary, innings);
-          const savedSummary = await InningsSummary.findOneAndUpdate(
-            { matchId: normalizedMatchId, cycle: summaryCycle, innings },
-            {
-              $set: {
-                battingTeam: targetInningsData.battingTeam.code,
-                runs: targetInningsData.runs,
-                wickets: targetInningsData.wickets,
-                overs: targetInningsData.overs,
-                runRate: targetInningsData.runRate,
-                headline: generated.headline,
-                highlights: generated.highlights,
-                provider: generated.provider
-              }
-            },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
-          );
-          await publishMatchEvent(normalizedMatchId, {
-            type: 'innings_summary',
-            summary: savedSummary.toJSON()
-          });
-        } catch (err) {
-          console.error('[simulator] Failed to generate innings summary:', err?.message || err);
-        }
-      })();
-    }
-
-    // Async wicket push alert (fire-and-forget)
-    if (ballJson.isWicket) {
-      void sendWicketPush(updatedMatch, ballJson).catch(() => {});
-    }
-
-    // Async ball commentary enrichment & broadcast (fire-and-forget)
-    const commentaryContext = {
-      requiredRuns: postSnapshot.current.requiredRuns,
-      remainingBalls: postSnapshot.current.remainingBalls
-    };
-    void (async () => {
-      try {
-        const activeViewers = getWsStats().rooms[normalizedMatchId] || 0;
-        // Skip LLM commentary calls for empty rooms to preserve free-tier quota for live viewers & /ask
-        const result = await generateBallCommentary(ballJson, commentaryContext, {
-          skipLlm: activeViewers === 0
-        });
-        await Ball.updateOne(
-          { matchId: normalizedMatchId, seq },
-          {
-            $set: {
-              commentary: result.commentary,
-              commentaryProvider: result.provider,
-              commentaryStatus: result.status
-            }
-          }
+      let overScored = null;
+      if (isOverEnd || isInningsEnd) {
+        overScored = await scoreCompletedOver(
+          normalizedMatchId,
+          matchObj.currentCycle,
+          innings,
+          over,
+          updatedBalls
         );
         await publishMatchEvent(normalizedMatchId, {
-          type: 'commentary',
-          seq,
-          commentary: result.commentary,
-          provider: result.provider,
-          status: result.status
+          type: 'over_scored',
+          cycle: matchObj.currentCycle,
+          innings,
+          over,
+          ...overScored
         });
-      } catch (err) {
-        console.error('[simulator] Failed to generate commentary:', err?.message || err);
+        const leaderboard = await getLeaderboard(normalizedMatchId);
+        await publishMatchEvent(normalizedMatchId, {
+          type: 'leaderboard',
+          leaderboard
+        });
       }
-    })();
 
-    return {
-      ...(transition ? { transition } : {}),
-      ball: ballJson,
-      scorecard,
-      overScored,
-      matchStatus: updatedMatch.status
-    };
-  });
+      if (isInningsEnd) {
+        await publishMatchEvent(normalizedMatchId, {
+          type: 'match_state',
+          status: updatedMatch.status,
+          currentCycle: updatedMatch.currentCycle,
+          currentInnings: updatedMatch.currentInnings,
+          simulatorPaused: updatedMatch.simulatorPaused,
+          winner: updatedMatch.winner,
+          resultText: updatedMatch.resultText,
+          nextTransitionAt: updatedMatch.nextTransitionAt,
+          scorecard
+        });
+
+        // Async innings summary generation & broadcast (fire-and-forget)
+        const inningsSnapshotForSummary = postSnapshot;
+        const summaryCycle = matchObj.currentCycle;
+        const targetInningsData =
+          innings === 2 ? inningsSnapshotForSummary.innings2 : inningsSnapshotForSummary.innings1;
+        void (async () => {
+          try {
+            const generated = await generateInningsSummary(inningsSnapshotForSummary, innings);
+            const savedSummary = await InningsSummary.findOneAndUpdate(
+              { matchId: normalizedMatchId, cycle: summaryCycle, innings },
+              {
+                $set: {
+                  battingTeam: targetInningsData.battingTeam.code,
+                  runs: targetInningsData.runs,
+                  wickets: targetInningsData.wickets,
+                  overs: targetInningsData.overs,
+                  runRate: targetInningsData.runRate,
+                  headline: generated.headline,
+                  highlights: generated.highlights,
+                  provider: generated.provider
+                }
+              },
+              { upsert: true, new: true, setDefaultsOnInsert: true }
+            );
+            await publishMatchEvent(normalizedMatchId, {
+              type: 'innings_summary',
+              summary: savedSummary.toJSON()
+            });
+          } catch (err) {
+            console.error('[simulator] Failed to generate innings summary:', err?.message || err);
+          }
+        })();
+      }
+
+      // Async wicket push alert (fire-and-forget)
+      if (ballJson.isWicket) {
+        void sendWicketPush(updatedMatch, ballJson).catch(() => {});
+      }
+
+      // Async ball commentary enrichment & broadcast (fire-and-forget)
+      const commentaryContext = {
+        requiredRuns: postSnapshot.current.requiredRuns,
+        remainingBalls: postSnapshot.current.remainingBalls
+      };
+      void (async () => {
+        try {
+          const activeViewers = getWsStats().rooms[normalizedMatchId] || 0;
+          // Skip LLM commentary calls for empty rooms to preserve free-tier quota for live viewers & /ask
+          const result = await generateBallCommentary(ballJson, commentaryContext, {
+            skipLlm: activeViewers === 0
+          });
+          await Ball.updateOne(
+            { matchId: normalizedMatchId, seq },
+            {
+              $set: {
+                commentary: result.commentary,
+                commentaryProvider: result.provider,
+                commentaryStatus: result.status
+              }
+            }
+          );
+          await publishMatchEvent(normalizedMatchId, {
+            type: 'commentary',
+            seq,
+            commentary: result.commentary,
+            provider: result.provider,
+            status: result.status
+          });
+        } catch (err) {
+          console.error('[simulator] Failed to generate commentary:', err?.message || err);
+        }
+      })();
+
+      return {
+        ...(transition ? { transition } : {}),
+        ball: ballJson,
+        scorecard,
+        overScored,
+        matchStatus: updatedMatch.status
+      };
+    } finally {
+      await releaseDistributedMatchLock(normalizedMatchId, leaseToken);
+    }
+  };
+
+  return bypassLocalLock ? execute() : withMatchLock(normalizedMatchId, execute);
 }
 
 export async function controlMatchSimulator(matchId, action) {
@@ -775,33 +876,44 @@ export async function controlMatchSimulator(matchId, action) {
     }
 
     if (act === 'reset') {
-      const newCycle = match.currentCycle + 1;
-      const updated = await Match.findOneAndUpdate(
-        { matchId: normalizedMatchId },
-        {
-          $set: {
-            currentCycle: newCycle,
-            currentInnings: 1,
-            status: 'live',
-            winner: null,
-            resultText: null,
-            nextTransitionAt: null,
-            simulatorPaused: false
-          }
-        },
-        { new: true }
-      );
-      lastTickAt.delete(normalizedMatchId);
-      await pruneOldCycles(normalizedMatchId, newCycle);
+      const acquired = await acquireDistributedMatchLock(normalizedMatchId, { skipIfLocked: false });
+      if (!acquired.match) {
+        const err = new Error('Match is currently busy; please retry reset');
+        err.statusCode = 409;
+        throw err;
+      }
+      try {
+        const newCycle = acquired.match.currentCycle + 1;
+        const updated = await Match.findOneAndUpdate(
+          { matchId: normalizedMatchId, simLockOwner: acquired.leaseToken },
+          {
+            $set: {
+              currentCycle: newCycle,
+              currentInnings: 1,
+              status: 'live',
+              winner: null,
+              resultText: null,
+              nextTransitionAt: null,
+              lastBallAt: null,
+              simulatorPaused: false
+            }
+          },
+          { new: true }
+        );
+        lastTickAt.delete(normalizedMatchId);
+        await pruneOldCycles(normalizedMatchId, newCycle);
 
-      const { snapshot } = await loadSnapshotForMatch(updated);
-      await publishMatchEvent(normalizedMatchId, {
-        type: 'cycle_reset',
-        currentCycle: newCycle,
-        lastSeq: updated.lastSeq,
-        scorecard: buildCompactScorecard(snapshot)
-      });
-      return updated.toJSON();
+        const { snapshot } = await loadSnapshotForMatch(updated);
+        await publishMatchEvent(normalizedMatchId, {
+          type: 'cycle_reset',
+          currentCycle: newCycle,
+          lastSeq: updated.lastSeq,
+          scorecard: buildCompactScorecard(snapshot)
+        });
+        return updated.toJSON();
+      } finally {
+        await releaseDistributedMatchLock(normalizedMatchId, acquired.leaseToken);
+      }
     }
 
     const err = new Error(`Invalid simulator action: ${action}`);
@@ -828,7 +940,8 @@ async function tickMatches() {
             lastTickAt.set(match.matchId, now);
             await generateAndBroadcastBall({
               matchId: match.matchId,
-              autoDeliverAfterTransition: true
+              autoDeliverAfterTransition: true,
+              skipIfLocked: true
             });
           }
           return;
@@ -841,7 +954,8 @@ async function tickMatches() {
             lastTickAt.set(match.matchId, now);
             await generateAndBroadcastBall({
               matchId: match.matchId,
-              autoDeliverAfterTransition: true
+              autoDeliverAfterTransition: true,
+              skipIfLocked: true
             });
           }
           return;
@@ -853,10 +967,16 @@ async function tickMatches() {
             500,
             match.matchId === 'demo' ? Math.min(rawInterval, env.demoBallIntervalMs) : rawInterval
           );
-          const prev = lastTickAt.get(match.matchId) || 0;
+          const localPrev = lastTickAt.get(match.matchId) || 0;
+          const dbPrev = match.lastBallAt ? new Date(match.lastBallAt).getTime() : 0;
+          const prev = Math.max(localPrev, dbPrev);
           if (now - prev >= intervalMs) {
             lastTickAt.set(match.matchId, now);
-            await generateAndBroadcastBall({ matchId: match.matchId });
+            await generateAndBroadcastBall({
+              matchId: match.matchId,
+              skipIfLocked: true,
+              minIntervalMs: Math.max(250, intervalMs - 100)
+            });
           }
         }
       })

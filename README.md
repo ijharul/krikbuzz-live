@@ -55,7 +55,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 
 | Check | Result | Notes |
 | :--- | :--- | :--- |
-| Unit & contract tests | 42/42 passed | Run via `npm test` against `mongodb-memory-server` (includes Hinglish grounding, >500-ball paginated WS replay, auto-transition cadence, Gemini/Gemma + Groq multi-model failover, and Web Push VAPID delivery/410-pruning/cooldown tests). |
+| Unit & contract tests | 43/43 passed | Run via `npm test` against `mongodb-memory-server` (includes Hinglish grounding, >500-ball paginated WS replay, auto-transition cadence, 2-worker distributed simulator concurrency/CAS, Gemini/Gemma + Groq multi-model failover, and Web Push VAPID delivery/410-pruning/cooldown tests). |
 | Redis 7 2-instance & Playwright E2E CI | All 3 jobs green | `build-and-test`, `redis-pubsub` (`redis:7-alpine`, `app-1` + `app-2`), and Chromium `e2e` (`1440×900` & `390×844`) all pass in GitHub Actions CI. |
 | Live WS scale & replay | 50/50 passed | `ws-50-clients.js --check-replay` on Render (`p50=50ms`, `spread=52.8ms` on `seq 11127`); zero gaps or duplicates on reconnect. |
 | Browser checks (`1440×900` & `390×844`) | 0 console / 0 HTTP errors | Verified desktop 3-column layout and mobile tab navigation. |
@@ -191,7 +191,7 @@ npm run test:e2e
 npm run test:load -- wss://<your-live-url>/ws?matchId=demo --clients=50 --balls=3 --check-replay
 ```
 
-All 42 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
+All 43 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
 - **`npm run test:redis`** (`redis-pubsub` job): runs a real 2-instance (`app-1` + `app-2`) Redis 7 Pub/Sub and distributed rate-limit integration test against a `redis:7-alpine` service container.
 - **`npm run test:e2e`** (`e2e` job): runs a Playwright Chromium E2E suite across desktop (`1440×900`) and mobile (`390×844`) viewports (installed via `--no-save` in CI to keep Render builds lightweight). To run locally, install `@playwright/test` without saving (`npm install --no-save @playwright/test && npx playwright install chromium`) and optionally point at a deployed instance with `E2E_URL=https://<your-url>`.
 

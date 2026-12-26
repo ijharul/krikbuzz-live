@@ -848,4 +848,78 @@ describe('Krikbuzz Live API & WebSocket contract tests', () => {
       await wsClient.close();
     }
   });
+
+  it('prevents duplicate ball-state writes when two simulator workers race concurrently (rolling deploy safety)', async () => {
+    const { Ball, Match } = await import('../../src/db/models.js');
+    const { calculateRunRate, formatOvers } = await import('../../src/services/cricketEngine.js');
+    const { generateAndBroadcastBall } = await import('../../src/services/ballSimulator.js');
+
+    await Match.create({
+      matchId: 'race-guard',
+      title: 'IND vs AUS · Concurrency Test',
+      shortTitle: 'IND vs AUS',
+      format: 'T6',
+      oversLimit: 6,
+      maxWickets: 10,
+      battingFirst: 'A',
+      status: 'live',
+      currentCycle: 1,
+      currentInnings: 1,
+      lastSeq: 0,
+      simulatorEnabled: false,
+      isLooping: true,
+      teamA: {
+        code: 'IND',
+        name: 'India',
+        players: ['Rohit', 'Jaiswal', 'Kohli', 'Surya', 'Pant', 'Hardik', 'Jadeja', 'Axar', 'Kuldeep', 'Bumrah', 'Siraj'],
+        bowlers: ['Bumrah', 'Siraj']
+      },
+      teamB: {
+        code: 'AUS',
+        name: 'Australia',
+        players: ['Head', 'Marsh', 'Smith', 'Maxwell', 'Stoinis', 'David', 'Inglis', 'Cummins', 'Starc', 'Zampa', 'Hazlewood'],
+        bowlers: ['Starc', 'Cummins', 'Hazlewood', 'Zampa']
+      }
+    });
+
+    // Simulate rolling deploy: 2 separate worker processes bypassing in-process matchLocks
+    // Part A: overlapping background ticks with minIntervalMs -> only ONE worker delivers per round
+    const [tickA, tickB] = await Promise.all([
+      generateAndBroadcastBall({ matchId: 'race-guard', forcedOutcome: 'four', bypassLocalLock: true, skipIfLocked: true, minIntervalMs: 1500 }),
+      generateAndBroadcastBall({ matchId: 'race-guard', forcedOutcome: 'single', bypassLocalLock: true, skipIfLocked: true, minIntervalMs: 1500 })
+    ]);
+    const deliveredRolling = [tickA, tickB].filter((r) => Boolean(r?.ball));
+    const skippedRolling = [tickA, tickB].filter((r) => r?.skipped === true);
+    assert.equal(deliveredRolling.length, 1, 'Only one overlapping worker should deliver during rolling deploy window');
+    assert.equal(skippedRolling.length, 1);
+
+    // Part B: 8 rounds of 2 simultaneous waiting workers bypassing local lock -> all 16 deliveries strictly serialized
+    for (let round = 0; round < 8; round += 1) {
+      const [r1, r2] = await Promise.all([
+        generateAndBroadcastBall({ matchId: 'race-guard', forcedOutcome: 'two', bypassLocalLock: true, skipIfLocked: false }),
+        generateAndBroadcastBall({ matchId: 'race-guard', forcedOutcome: 'single', bypassLocalLock: true, skipIfLocked: false })
+      ]);
+      assert.ok(r1?.ball && r2?.ball, `Both serialized workers should complete in round ${round}`);
+    }
+
+    // Independently recalculate every stored delivery from ball 1 -> 0 inconsistencies allowed
+    const stored = await Ball.find({ matchId: 'race-guard', cycle: 1 }).sort({ seq: 1 }).lean();
+    assert.equal(stored.length, 17);
+
+    let expectedRuns = 0;
+    let expectedWickets = 0;
+    let expectedLegal = 0;
+    for (let i = 0; i < stored.length; i += 1) {
+      const b = stored[i];
+      assert.equal(b.seq, i + 1, 'Sequence must be strictly contiguous');
+      expectedRuns += b.totalRuns;
+      if (b.isWicket) expectedWickets += 1;
+      if (b.isLegal) expectedLegal += 1;
+      assert.equal(b.teamRuns, expectedRuns, `Run mismatch at seq=${b.seq}`);
+      assert.equal(b.teamWickets, expectedWickets, `Wicket mismatch at seq=${b.seq}`);
+      assert.equal(b.legalBalls, expectedLegal, `Legal ball mismatch at seq=${b.seq}`);
+      assert.equal(b.oversText, formatOvers(expectedLegal), `Overs mismatch at seq=${b.seq}`);
+      assert.equal(b.runRate, calculateRunRate(expectedRuns, expectedLegal), `Run rate mismatch at seq=${b.seq}`);
+    }
+  });
 });

@@ -172,7 +172,7 @@ sequenceDiagram
 
 For fresh connections without `since`, `wsHub.js` also coalesces concurrent snapshot builds and caches the serialized JSON for 1s behind a per-match `cacheEpoch` counter. Whenever any ball/chat/summary event fires, the cache invalidates and `cacheEpoch` increments so an older in-flight query cannot overwrite fresh data.
 
-When `demo` loops after innings 2 ends, `currentCycle` increments (`1 -> 2 -> 3`) while `seq` keeps growing forever via atomic `$inc: { lastSeq: 1 }`. Scoreboards filter by `cycle`, so scores reset cleanly while `?since=<seq>` keeps working. Old cycles beyond `RETAIN_CYCLES` (default `3`) are pruned automatically.
+When `demo` loops after innings 2 ends, `currentCycle` increments (`1 -> 2 -> 3`) while `seq` keeps growing forever via atomic `$inc: { lastSeq: 1 }` guarded by a MongoDB distributed match lease (`simLockOwner` / `simLockUntil`) plus optimistic CAS on `{ lastSeq, simLockOwner }` and `lastBallAt` cadence checking so overlapping instances during a rolling deploy can never write stale or duplicate ball states. Scoreboards filter by `cycle`, so scores reset cleanly while `?since=<seq>` keeps working. Old cycles beyond `RETAIN_CYCLES` (default `3`) are pruned automatically.
 
 ## 4. Keeping AI Answers Grounded (`aiService.js`)
 

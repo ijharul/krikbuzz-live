@@ -57,6 +57,9 @@ const matchSchema = new mongoose.Schema(
     ballIntervalMs: { type: Number, default: 2500 },
     isLooping: { type: Boolean, default: false },
     nextTransitionAt: { type: Date, default: null },
+    lastBallAt: { type: Date, default: null },
+    simLockOwner: { type: String, default: null },
+    simLockUntil: { type: Date, default: null },
     winner: { type: String, default: null },
     resultText: { type: String, default: null }
   },
