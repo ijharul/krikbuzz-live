@@ -161,6 +161,10 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     return null;
   }
 
+  if (!discoveryCompleted && (!model || model === 'gemini-2.5-flash')) {
+    await discoverGeminiFlashModels(signal);
+  }
+
   const baseList = geminiCandidates.length > 0 ? geminiCandidates : [model];
   let tryOrder = baseList.filter((m) => (modelCooldowns.get(m) || 0) <= now);
 
@@ -252,8 +256,8 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     }
 
     if (res.status >= 500) {
-      modelCooldowns.set(candidate, Date.now() + 20_000);
-      console.warn(`[llm] gemini ${candidate} HTTP ${res.status}; cooling 20s`);
+      modelCooldowns.set(candidate, Date.now() + 60_000);
+      console.warn(`[llm] gemini ${candidate} HTTP ${res.status}; cooling 60s`);
       if (!discoveryCompleted) {
         const discovered = await discoverGeminiFlashModels(signal);
         for (const d of discovered) {
