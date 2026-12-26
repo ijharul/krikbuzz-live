@@ -65,8 +65,8 @@ test('live feed progression, theme, commentary language, scorecard, graphs, and 
 
   const scoreboard = page.getByRole('region', { name: 'Live match scoreboard' });
   await expect(scoreboard).toBeVisible();
-  await expect(scoreboard.getByText('India')).toBeVisible();
-  await expect(scoreboard.getByText('Australia')).toBeVisible();
+  await expect(scoreboard.getByText('India', { exact: true })).toBeVisible();
+  await expect(scoreboard.getByText('Australia', { exact: true })).toBeVisible();
 
   await expect.poll(() => getCommentaryCount(page), { timeout: 15_000 }).toBeGreaterThan(0);
   const initialCount = await getCommentaryCount(page);
@@ -216,14 +216,14 @@ test('mobile viewport has zero horizontal overflow and custom match switcher wor
 
   await listbox.getByRole('option', { name: 'MI vs CSK' }).click();
   await expect(switcher).toContainText('MI vs CSK');
-  await expect(scoreboard.getByText('Mumbai Indians')).toBeVisible();
+  await expect(scoreboard.getByText('Mumbai Indians', { exact: true })).toBeVisible();
   expect(await hasNoOverflow()).toBe(true);
 
   await switcher.click();
   await expect(listbox).toBeVisible();
   await listbox.getByRole('option', { name: 'IND vs AUS' }).click();
   await expect(switcher).toContainText('IND vs AUS');
-  await expect(scoreboard.getByText('India')).toBeVisible();
+  await expect(scoreboard.getByText('India', { exact: true })).toBeVisible();
   expect(await hasNoOverflow()).toBe(true);
 
   errors.assertClean();
