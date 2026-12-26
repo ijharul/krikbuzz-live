@@ -361,7 +361,11 @@ async function loadSnapshotForMatch(matchDoc) {
   return { snapshot: computeMatchSnapshot(matchObj, cycleBalls, summaries), cycleBalls, summaries };
 }
 
-export async function generateAndBroadcastBall({ matchId, forcedOutcome = null } = {}) {
+export async function generateAndBroadcastBall({
+  matchId,
+  forcedOutcome = null,
+  autoDeliverAfterTransition = false
+} = {}) {
   const normalizedMatchId = String(matchId || 'demo').toLowerCase();
 
   return withMatchLock(normalizedMatchId, async () => {
@@ -372,6 +376,9 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
       throw err;
     }
 
+    let transition = null;
+    let preloadedCycleData = null;
+
     // Handle innings break transition to innings 2
     if (match.status === 'innings_break') {
       match = await Match.findOneAndUpdate(
@@ -379,18 +386,20 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
         { $set: { status: 'live', currentInnings: 2, nextTransitionAt: null } },
         { new: true }
       );
-      const { snapshot } = await loadSnapshotForMatch(match);
+      preloadedCycleData = await loadSnapshotForMatch(match);
+      const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
       await publishMatchEvent(normalizedMatchId, {
         type: 'match_state',
         status: match.status,
         currentCycle: match.currentCycle,
         currentInnings: match.currentInnings,
         simulatorPaused: match.simulatorPaused,
-        scorecard: buildCompactScorecard(snapshot)
+        scorecard: transitionScorecard
       });
 
-      if (!forcedOutcome) {
-        return { transition: 'innings_start', innings: 2, scorecard: buildCompactScorecard(snapshot) };
+      transition = 'innings_start';
+      if (!forcedOutcome && !autoDeliverAfterTransition) {
+        return { transition, innings: 2, scorecard: transitionScorecard };
       }
     }
 
@@ -417,28 +426,32 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
       );
       await pruneOldCycles(normalizedMatchId, newCycle);
 
-      const { snapshot } = await loadSnapshotForMatch(match);
+      preloadedCycleData = await loadSnapshotForMatch(match);
+      const transitionScorecard = buildCompactScorecard(preloadedCycleData.snapshot);
       await publishMatchEvent(normalizedMatchId, {
         type: 'cycle_reset',
         currentCycle: newCycle,
         lastSeq: match.lastSeq,
-        scorecard: buildCompactScorecard(snapshot)
+        scorecard: transitionScorecard
       });
 
-      if (!forcedOutcome) {
-        return { transition: 'cycle_reset', currentCycle: newCycle, scorecard: buildCompactScorecard(snapshot) };
+      transition = 'cycle_reset';
+      if (!forcedOutcome && !autoDeliverAfterTransition) {
+        return { transition, currentCycle: newCycle, scorecard: transitionScorecard };
       }
     }
 
     const matchObj = match.toObject();
-    const [existingCycleBalls, existingSummaries] = await Promise.all([
-      Ball.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
-        .sort({ seq: 1 })
-        .lean(),
-      InningsSummary.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
-        .sort({ innings: 1 })
-        .lean()
-    ]);
+    const [existingCycleBalls, existingSummaries] = preloadedCycleData
+      ? [preloadedCycleData.cycleBalls, preloadedCycleData.summaries]
+      : await Promise.all([
+          Ball.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
+            .sort({ seq: 1 })
+            .lean(),
+          InningsSummary.find({ matchId: normalizedMatchId, cycle: matchObj.currentCycle })
+            .sort({ innings: 1 })
+            .lean()
+        ]);
 
     const innings = Number(matchObj.currentInnings) === 2 ? 2 : 1;
     const { battingTeam, bowlingTeam } = getInningsTeams(matchObj, innings);
@@ -708,6 +721,7 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
     })();
 
     return {
+      ...(transition ? { transition } : {}),
       ball: ballJson,
       scorecard,
       overScored,
@@ -812,7 +826,10 @@ async function tickMatches() {
           const transitionTs = match.nextTransitionAt ? new Date(match.nextTransitionAt).getTime() : 0;
           if (now >= transitionTs) {
             lastTickAt.set(match.matchId, now);
-            await generateAndBroadcastBall({ matchId: match.matchId });
+            await generateAndBroadcastBall({
+              matchId: match.matchId,
+              autoDeliverAfterTransition: true
+            });
           }
           return;
         }
@@ -822,13 +839,20 @@ async function tickMatches() {
           const transitionTs = match.nextTransitionAt ? new Date(match.nextTransitionAt).getTime() : 0;
           if (now >= transitionTs) {
             lastTickAt.set(match.matchId, now);
-            await generateAndBroadcastBall({ matchId: match.matchId });
+            await generateAndBroadcastBall({
+              matchId: match.matchId,
+              autoDeliverAfterTransition: true
+            });
           }
           return;
         }
 
         if (match.status === 'live') {
-          const intervalMs = Math.max(500, Number(match.ballIntervalMs) || env.demoBallIntervalMs);
+          const rawInterval = Number(match.ballIntervalMs) || env.demoBallIntervalMs;
+          const intervalMs = Math.max(
+            500,
+            match.matchId === 'demo' ? Math.min(rawInterval, env.demoBallIntervalMs) : rawInterval
+          );
           const prev = lastTickAt.get(match.matchId) || 0;
           if (now - prev >= intervalMs) {
             lastTickAt.set(match.matchId, now);
@@ -854,7 +878,7 @@ export function startSimulatorLoop() {
   loopRunning = true;
   loopTimer = setInterval(() => {
     void tickMatches();
-  }, 500);
+  }, 200);
   if (typeof loopTimer.unref === 'function') {
     loopTimer.unref();
   }

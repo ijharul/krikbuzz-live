@@ -42,10 +42,10 @@ export const env = {
   seedFanName: process.env.SEED_FAN_NAME || 'Arjun Fan',
 
   enableSimulator: parseBool(process.env.ENABLE_SIMULATOR, true),
-  demoBallIntervalMs: Math.max(500, parseIntEnv(process.env.DEMO_BALL_INTERVAL_MS, 2500)),
+  demoBallIntervalMs: Math.max(500, parseIntEnv(process.env.DEMO_BALL_INTERVAL_MS, 2000)),
   demoOversLimit: Math.min(20, Math.max(2, parseIntEnv(process.env.DEMO_OVERS_LIMIT, 6))),
-  demoInningsBreakMs: Math.max(1000, parseIntEnv(process.env.DEMO_INNINGS_BREAK_MS, 6000)),
-  demoCycleResetMs: Math.max(1000, parseIntEnv(process.env.DEMO_CYCLE_RESET_MS, 8000)),
+  demoInningsBreakMs: Math.max(500, parseIntEnv(process.env.DEMO_INNINGS_BREAK_MS, 1500)),
+  demoCycleResetMs: Math.max(500, parseIntEnv(process.env.DEMO_CYCLE_RESET_MS, 1500)),
 
   redisUrl: process.env.REDIS_URL || '',
 

@@ -755,4 +755,97 @@ describe('Krikbuzz Live API & WebSocket contract tests', () => {
       await prunedWs.close();
     }
   });
+
+  it('autoDeliverAfterTransition delivers Ball 1 in the same call across innings break and cycle reset', async () => {
+    const { generateAndBroadcastBall } = await import('../../src/services/ballSimulator.js');
+    const wsClient = await openWsClient('/ws?matchId=loop-1over');
+
+    try {
+      const initialSnap = (await wsClient.waitFor((m) => m.type === 'snapshot', 5000, 'snapshot')).msg;
+      let lastSeq = initialSnap.lastSeq;
+      assert.equal(initialSnap.scorecard.currentCycle, 2);
+      assert.equal(initialSnap.scorecard.currentInnings, 1);
+
+      // Finish remaining balls of cycle 2 innings 1 -> enters innings_break
+      let status = initialSnap.scorecard.status;
+      for (let i = 0; i < 6 && status !== 'innings_break'; i += 1) {
+        const res = await generateAndBroadcastBall({
+          matchId: 'loop-1over',
+          forcedOutcome: 'dot'
+        });
+        assert.equal(res.ball.seq, lastSeq + 1);
+        lastSeq = res.ball.seq;
+        status = res.matchStatus;
+      }
+      assert.equal(status, 'innings_break');
+
+      // Transition innings_break -> innings 2 AND deliver Ball 1 in the same call
+      const inn2Auto = await generateAndBroadcastBall({
+        matchId: 'loop-1over',
+        autoDeliverAfterTransition: true
+      });
+      assert.equal(inn2Auto.transition, 'innings_start');
+      assert.ok(inn2Auto.ball, 'Expected Ball 1 of innings 2 in the same call');
+      assert.equal(inn2Auto.ball.cycle, 2);
+      assert.equal(inn2Auto.ball.innings, 2);
+      assert.equal(inn2Auto.ball.over, 1);
+      assert.equal(inn2Auto.ball.seq, lastSeq + 1);
+      assert.equal(inn2Auto.scorecard.currentInnings, 2);
+      assert.equal(inn2Auto.scorecard.status, 'live');
+      lastSeq = inn2Auto.ball.seq;
+
+      await wsClient.waitFor(
+        (m) => m.type === 'match_state' && m.status === 'live' && m.currentInnings === 2,
+        5000,
+        'innings 2 match_state'
+      );
+      await wsClient.waitFor(
+        (m) => m.type === 'ball' && m.seq === lastSeq && m.innings === 2,
+        5000,
+        'innings 2 ball 1'
+      );
+
+      // Finish remaining balls of cycle 2 innings 2 -> enters completed
+      status = inn2Auto.matchStatus;
+      for (let i = 0; i < 6 && status !== 'completed'; i += 1) {
+        const res = await generateAndBroadcastBall({
+          matchId: 'loop-1over',
+          forcedOutcome: 'dot'
+        });
+        assert.equal(res.ball.seq, lastSeq + 1);
+        lastSeq = res.ball.seq;
+        status = res.matchStatus;
+      }
+      assert.equal(status, 'completed');
+
+      // Transition completed -> cycle 3 reset AND deliver Ball 1 in the same call
+      const resetAuto = await generateAndBroadcastBall({
+        matchId: 'loop-1over',
+        autoDeliverAfterTransition: true
+      });
+      assert.equal(resetAuto.transition, 'cycle_reset');
+      assert.ok(resetAuto.ball, 'Expected Ball 1 of cycle 3 in the same call');
+      assert.equal(resetAuto.ball.cycle, 3);
+      assert.equal(resetAuto.ball.innings, 1);
+      assert.equal(resetAuto.ball.over, 1);
+      assert.equal(resetAuto.ball.seq, lastSeq + 1);
+      assert.equal(resetAuto.scorecard.currentCycle, 3);
+      assert.equal(resetAuto.scorecard.currentInnings, 1);
+      assert.equal(resetAuto.scorecard.status, 'live');
+      lastSeq = resetAuto.ball.seq;
+
+      await wsClient.waitFor(
+        (m) => m.type === 'cycle_reset' && m.currentCycle === 3,
+        5000,
+        'cycle 3 reset event'
+      );
+      await wsClient.waitFor(
+        (m) => m.type === 'ball' && m.seq === lastSeq && m.cycle === 3 && m.innings === 1,
+        5000,
+        'cycle 3 ball 1'
+      );
+    } finally {
+      await wsClient.close();
+    }
+  });
 });

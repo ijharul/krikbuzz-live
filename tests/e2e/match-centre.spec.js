@@ -228,3 +228,65 @@ test('mobile viewport has zero horizontal overflow and custom match switcher wor
 
   errors.assertClean();
 });
+
+test('first-load offline PWA caches app shell and scorecard for offline reload', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop first-load offline PWA caching test');
+
+  const pageErrors = [];
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message);
+  });
+
+  await page.goto('/');
+
+  const scoreboard = page.getByRole('region', { name: 'Live match scoreboard' });
+  await expect(scoreboard).toBeVisible();
+  await expect(scoreboard.getByText('India', { exact: true })).toBeVisible();
+  await expect(scoreboard.getByText('Australia', { exact: true })).toBeVisible();
+
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(async () => {
+          if (!('serviceWorker' in navigator) || !('caches' in window)) {
+            return { ready: false, hasIndex: false, hasAssetJs: false, hasDemoApi: false };
+          }
+          const registration = await navigator.serviceWorker.ready;
+          const cacheNames = await caches.keys();
+          const cachedPaths = [];
+          for (const name of cacheNames) {
+            const cache = await caches.open(name);
+            const keys = await cache.keys();
+            for (const req of keys) {
+              cachedPaths.push(new URL(req.url).pathname);
+            }
+          }
+          return {
+            ready: Boolean(registration?.active),
+            hasIndex: cachedPaths.includes('/index.html'),
+            hasAssetJs: cachedPaths.some((p) => p.startsWith('/assets/') && p.endsWith('.js')),
+            hasDemoApi: cachedPaths.includes('/api/matches/demo')
+          };
+        }),
+      { timeout: 15_000 }
+    )
+    .toEqual({
+      ready: true,
+      hasIndex: true,
+      hasAssetJs: true,
+      hasDemoApi: true
+    });
+
+  await page.context().setOffline(true);
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+
+    const offlineScoreboard = page.getByRole('region', { name: 'Live match scoreboard' });
+    await expect(offlineScoreboard).toBeVisible();
+    await expect(offlineScoreboard.getByText('India', { exact: true })).toBeVisible();
+    await expect(offlineScoreboard.getByText('Australia', { exact: true })).toBeVisible();
+    expect(pageErrors, `Unexpected page errors while offline:\n${pageErrors.join('\n')}`).toEqual([]);
+  } finally {
+    await page.context().setOffline(false);
+  }
+});

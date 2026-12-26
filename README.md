@@ -41,7 +41,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 | G1 | Scale WS across 2 instances (Redis) | Done | `pubsub.js` switches to Redis pub/sub when `REDIS_URL` is set, and rate limiting uses Redis sorted sets. |
 | G2 | AI innings summary (3 highlights) | Done | Generated and stored when an innings ends, broadcast over WS, shown in `InningsSummaryCard`. |
 | Bonus | Wicket push notifications | Done | `web-push` with VAPID keys, calm copy, 45s cooldown per match, dev auto-generated keys locally, and in-tab browser notification fallback if VAPID env vars are missing. |
-| Bonus | Offline PWA scorecard | Done | Web manifest, icons, and `sw.js` (`krikbuzz-static-v4`) caching the app shell (including `/favicon.svg`) and latest scorecard response, with `502`/`503`/`504` fallback and a `localStorage` offline banner. |
+| Bonus | Offline PWA scorecard | Done | Web manifest, icons, and `sw.js` (`krikbuzz-static-v5`) precaching the app shell, Vite JS/CSS bundles, and latest scorecard response on first load, with `502`/`503`/`504` fallback and a `localStorage` offline banner. |
 | Bonus | Voice "Ask the match" | Done | Web Speech API mic input with auto-send toggle and browser read-aloud (`speechSynthesis`) for answers. |
 
 ## 30-Second Evaluator Quick Test
@@ -55,7 +55,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 
 | Check | Result | Notes |
 | :--- | :--- | :--- |
-| Unit & contract tests | 37/37 passed | Run via `npm test` against `mongodb-memory-server` (includes 7 Hinglish grounding tests and >500-ball paginated WS replay). |
+| Unit & contract tests | 41/41 passed | Run via `npm test` against `mongodb-memory-server` (includes Hinglish grounding, >500-ball paginated WS replay, auto-transition cadence, and Gemini/Gemma + Groq multi-model failover tests). |
 | Redis 7 2-instance & Playwright E2E CI | All 3 jobs green | `build-and-test`, `redis-pubsub` (`redis:7-alpine`, `app-1` + `app-2`), and Chromium `e2e` (`1440×900` & `390×844`) all pass in GitHub Actions CI. |
 | Live WS scale & replay | 50/50 passed | `ws-50-clients.js --check-replay` on Render (`p50=50ms`, `spread=52.8ms` on `seq 11127`); zero gaps or duplicates on reconnect. |
 | Browser checks (`1440×900` & `390×844`) | 0 console / 0 HTTP errors | Verified desktop 3-column layout and mobile tab navigation. |
@@ -128,10 +128,10 @@ See `.env.example` for the full template.
 | `SEED_ADMIN_EMAIL` / `PASSWORD` / `NAME` | `admin@krikbuzz.live` / *(dev default)* / `Match Referee` | Seeded admin account. Set a strong password in production. |
 | `SEED_FAN_EMAIL` / `PASSWORD` / `NAME` | `fan@krikbuzz.live` / *(dev default)* / `Arjun Fan` | Seeded fan account. |
 | `ENABLE_SIMULATOR` | `true` | Keep `true` on only one instance when scaling out. |
-| `DEMO_BALL_INTERVAL_MS` | `2500` | Milliseconds between balls (min `500`). |
+| `DEMO_BALL_INTERVAL_MS` | `2000` | Milliseconds between balls (min `500`, kept strictly under 3s). |
 | `DEMO_OVERS_LIMIT` | `6` | Overs per innings in `demo`. |
-| `DEMO_INNINGS_BREAK_MS` | `6000` | Break duration between innings. |
-| `DEMO_CYCLE_RESET_MS` | `8000` | Pause after match end before restarting a new cycle. |
+| `DEMO_INNINGS_BREAK_MS` | `1500` | Break duration between innings (delivers ball 1 immediately after transition). |
+| `DEMO_CYCLE_RESET_MS` | `1500` | Pause after match end before restarting a new cycle and bowling ball 1. |
 | `RETAIN_CYCLES` | `3` | Completed cycles retained before pruning (min `2`). |
 | `WS_HEARTBEAT_MS` | `25000` | WebSocket ping/pong heartbeat interval in milliseconds. |
 | `WS_MAX_BUFFERED_BYTES` | `1048576` | Max buffered bytes per socket before disconnecting slow clients (1 MB). |
@@ -191,7 +191,7 @@ npm run test:e2e
 npm run test:load -- wss://<your-live-url>/ws?matchId=demo --clients=50 --balls=3 --check-replay
 ```
 
-All 37 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
+All 41 unit and contract tests pass locally against `mongodb-memory-server`, and all 3 jobs pass in `.github/workflows/ci.yml`:
 - **`npm run test:redis`** (`redis-pubsub` job): runs a real 2-instance (`app-1` + `app-2`) Redis 7 Pub/Sub and distributed rate-limit integration test against a `redis:7-alpine` service container.
 - **`npm run test:e2e`** (`e2e` job): runs a Playwright Chromium E2E suite across desktop (`1440×900`) and mobile (`390×844`) viewports (installed via `--no-save` in CI to keep Render builds lightweight). To run locally, install `@playwright/test` without saving (`npm install --no-save @playwright/test && npx playwright install chromium`) and optionally point at a deployed instance with `E2E_URL=https://<your-url>`.
 
@@ -207,7 +207,7 @@ All 37 unit and contract tests pass locally against `mongodb-memory-server`, and
 
 Production hardening included in this repo:
 - **Proxy keep-alive timeouts:** `server/src/index.js` sets `server.keepAliveTimeout = 120000` and `server.headersTimeout = 121000` so idle sockets stay open longer than Render's reverse proxy timeout and avoid `502` race errors.
-- **Service worker resilience:** `client/public/sw.js` (`krikbuzz-static-v4`) falls back to cached API/app-shell responses on `502`/`503`/`504` as well as offline errors, tags cached API replies with `X-Krikbuzz-Cache: offline`, and ignores cache-write quota errors.
+- **Service worker resilience:** `client/public/sw.js` (`krikbuzz-static-v5`) precaches the app shell, hashed Vite JS/CSS bundles, and `/api/matches/demo` on first load, falls back to cached API/app-shell responses on `502`/`503`/`504` as well as offline errors, tags cached API replies with `X-Krikbuzz-Cache: offline`, and ignores cache-write quota errors.
 - **Keep-alive workflow:** `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes to reduce free-tier spin-down. Note that one service running 24/7 uses ~744 of Render's 750 free hours/month, GitHub may delay scheduled crons under load, and GitHub pauses schedules after 60 days without commits.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the data model, diagrams, replay logic, AI guardrails, and scaling trade-offs.

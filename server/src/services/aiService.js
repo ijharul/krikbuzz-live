@@ -309,6 +309,8 @@ export async function generateBallCommentary(ball, snapshotSummary = {}, options
   }
 
   const facts = {
+    innings: ball.innings,
+    over: ball.over,
     bowler: ball.bowler,
     striker: ball.striker,
     nonStriker: ball.nonStriker,
@@ -334,8 +336,8 @@ export async function generateBallCommentary(ball, snapshotSummary = {}, options
     systemPrompt:
       'You are a live cricket broadcast commentator. Write ONE punchy sentence (max 28 words) describing ONLY the ball provided. Use exact names and numbers from the JSON. Never invent stats or predictions.',
     userPrompt: JSON.stringify(facts),
-    timeoutMs: env.llmCommentaryTimeoutMs,
-    maxTokens: 90,
+    timeoutMs: Math.max(env.llmCommentaryTimeoutMs, 6000),
+    maxTokens: 110,
     temperature: 0.45
   });
 
@@ -346,6 +348,10 @@ export async function generateBallCommentary(ball, snapshotSummary = {}, options
   const cleaned = res.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim().slice(0, 280);
   const check = verifyNumericGrounding(cleaned, allowedNumbers);
   if (!cleaned || cleaned.length < 12 || /[,;:\-]$/.test(cleaned) || !check.valid) {
+    console.warn(
+      '[ai] commentary grounding/format rejected:',
+      `provider=${res.provider} model=${res.model || 'unknown'} valid=${check.valid} ungrounded=${JSON.stringify(check.ungrounded)} text=${JSON.stringify(cleaned.slice(0, 120))}`
+    );
     return { commentary: fallbackText, provider: 'deterministic', status: 'fallback' };
   }
 
@@ -1012,8 +1018,8 @@ export async function askTheMatch(question, snapshot, cycleBalls = []) {
     systemPrompt:
       'You are Ask-the-Match, a strict cricket facts assistant. Answer in 1-2 concise plain-English sentences (never return JSON, code blocks, or markdown) using ONLY the JSON match facts provided. Never invent, extrapolate, or guess any number. If the question cannot be answered strictly from the JSON (including predictions, weather, salaries, career stats, or players not in the JSON), reply starting with literally "REFUSE: " followed by a brief polite explanation.',
     userPrompt: `Match facts JSON:\n${JSON.stringify(facts)}\n\nQuestion: ${String(question).trim()}`,
-    timeoutMs: env.llmTimeoutMs,
-    maxTokens: 200,
+    timeoutMs: Math.max(env.llmTimeoutMs, 5000),
+    maxTokens: 240,
     temperature: 0.1
   });
 
@@ -1039,6 +1045,10 @@ export async function askTheMatch(question, snapshot, cycleBalls = []) {
     /^[\[{]/.test(trimmed) ||
     /[,;:\-]$/.test(trimmed)
   ) {
+    console.warn(
+      '[ai] ask grounding/format rejected:',
+      `provider=${res.provider} model=${res.model || 'unknown'} valid=${grounding.valid} ungrounded=${JSON.stringify(grounding.ungrounded)} text=${JSON.stringify(trimmed.slice(0, 120))}`
+    );
     return answerDeterministically(question, snapshot, cycleBalls);
   }
 
@@ -1129,17 +1139,26 @@ export async function generateInningsSummary(snapshot, inningsNumber) {
   const allowedNumbers = new Set();
   collectNumbersFromObject(facts, allowedNumbers);
   addNumberValue(allowedNumbers, inn.runs + 1);
+  addNumberValue(allowedNumbers, snapshot.oversLimit);
+  addNumberValue(allowedNumbers, inn.extrasBreakdown?.wide);
+  addNumberValue(allowedNumbers, inn.extrasBreakdown?.noball);
+  addNumberValue(allowedNumbers, inn.extrasBreakdown?.bye);
+  addNumberValue(allowedNumbers, inn.extrasBreakdown?.legbye);
 
   const res = await generateText({
     systemPrompt:
       'Summarize a completed cricket innings using ONLY the JSON facts. Return JSON only: {"headline": string, "highlights": [string, string, string]} with EXACTLY 3 concise grounded highlight sentences containing exact numbers from the JSON.',
     userPrompt: JSON.stringify(facts),
-    timeoutMs: env.llmTimeoutMs,
-    maxTokens: 240,
+    timeoutMs: Math.max(env.llmCommentaryTimeoutMs, 7000),
+    maxTokens: 360,
     temperature: 0.25
   });
 
-  const parsed = parseJsonSafe(res?.text);
+  if (!res?.text) {
+    return det;
+  }
+
+  const parsed = parseJsonSafe(res.text);
   if (
     parsed &&
     typeof parsed.headline === 'string' &&
@@ -1156,7 +1175,16 @@ export async function generateInningsSummary(snapshot, inningsNumber) {
         provider: res.provider
       };
     }
+    console.warn(
+      '[ai] summary parse/grounding rejected:',
+      `provider=${res.provider} model=${res.model || 'unknown'} reason=grounding ungrounded=${JSON.stringify(check.ungrounded)}`
+    );
+    return det;
   }
 
+  console.warn(
+    '[ai] summary parse/grounding rejected:',
+    `provider=${res.provider} model=${res.model || 'unknown'} reason=invalid_json text=${JSON.stringify(res.text.slice(0, 140))}`
+  );
   return det;
 }

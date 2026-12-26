@@ -257,6 +257,11 @@ export async function seedDatabase() {
     matchIds.push(matchData.matchId);
   }
 
+  await Match.updateOne(
+    { matchId: 'demo', ballIntervalMs: { $gt: env.demoBallIntervalMs } },
+    { $set: { ballIntervalMs: env.demoBallIntervalMs } }
+  );
+
   return { users: createdUsers, matches: matchIds };
 }
 
