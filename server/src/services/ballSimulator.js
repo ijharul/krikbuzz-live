@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { Ball, InningsSummary, Match, Prediction } from '../db/models.js';
+import { isMongoReady } from '../db/mongo.js';
 import {
   generateBallCommentary,
   generateInningsSummary
@@ -42,14 +43,15 @@ function withMatchLock(matchId, task) {
   const key = String(matchId).toLowerCase();
   const previous = matchLocks.get(key) || Promise.resolve();
   const current = previous.catch(() => {}).then(task);
-  matchLocks.set(
-    key,
-    current.finally(() => {
-      if (matchLocks.get(key) === current) {
+  // Swallow rejection on the internal queue tail so callers handle errors without crashing Node
+  const tail = current
+    .catch(() => {})
+    .finally(() => {
+      if (matchLocks.get(key) === tail) {
         matchLocks.delete(key);
       }
-    })
-  );
+    });
+  matchLocks.set(key, tail);
   return current;
 }
 
@@ -476,6 +478,11 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
       { $inc: { lastSeq: 1 } },
       { new: true }
     );
+    if (!seqDoc) {
+      const err = new Error(`Match not found: ${normalizedMatchId}`);
+      err.statusCode = 404;
+      throw err;
+    }
     const seq = seqDoc.lastSeq;
 
     const ballDoc = await Ball.create({
@@ -567,6 +574,12 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
         { $set: { status: 'live' } },
         { new: true }
       );
+    }
+
+    if (!updatedMatch) {
+      const err = new Error(`Match not found: ${normalizedMatchId}`);
+      err.statusCode = 404;
+      throw err;
     }
 
     const postSnapshot = computeMatchSnapshot(
@@ -779,7 +792,7 @@ export async function controlMatchSimulator(matchId, action) {
 }
 
 async function tickMatches() {
-  if (tickInProgress) return;
+  if (tickInProgress || !isMongoReady()) return;
   tickInProgress = true;
   try {
     const matches = await Match.find({

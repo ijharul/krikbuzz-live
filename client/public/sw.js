@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'krikbuzz-static-v2';
+const STATIC_CACHE = 'krikbuzz-static-v3';
 const API_CACHE = 'krikbuzz-api-v1';
 
 const APP_SHELL = [
@@ -37,7 +37,8 @@ function isMatchReadRequest(request, url) {
   return (
     request.method === 'GET' &&
     url.origin === self.location.origin &&
-    (url.pathname === '/api/matches' || url.pathname.startsWith('/api/matches/'))
+    (url.pathname === '/api/matches' ||
+      (url.pathname.startsWith('/api/matches/') && !url.pathname.endsWith('/predictions/me')))
   );
 }
 
@@ -53,14 +54,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for match & scorecard API reads with cached offline fallback
+  // Network-first for match & scorecard API reads with cached offline/5xx fallback
   if (isMatchReadRequest(request, url)) {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response && response.ok) {
             const clone = response.clone();
             caches.open(API_CACHE).then((cache) => cache.put(request, clone));
+            return response;
+          }
+          if (response && (response.status === 502 || response.status === 503 || response.status === 504)) {
+            const cached = await caches.match(request);
+            if (cached) {
+              const headers = new Headers(cached.headers);
+              headers.set('X-Krikbuzz-Cache', 'offline');
+              return new Response(cached.body, {
+                status: cached.status,
+                statusText: cached.statusText,
+                headers
+              });
+            }
           }
           return response;
         })
@@ -90,14 +104,19 @@ self.addEventListener('fetch', (event) => {
   // Skip other API paths
   if (url.pathname.startsWith('/api/')) return;
 
-  // Navigation requests: network-first, fallback to cached app shell
+  // Navigation requests: network-first, fallback to cached app shell on offline or 502/503/504
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response && response.ok) {
             const clone = response.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', clone));
+            return response;
+          }
+          if (response && (response.status === 502 || response.status === 503 || response.status === 504)) {
+            const cachedShell = await caches.match('/index.html');
+            if (cachedShell) return cachedShell;
           }
           return response;
         })
@@ -184,7 +203,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
-        if ('focus' in client && client.url.includes(self.location.origin)) {
+        if ('focus' in client && client.url.startsWith(self.location.origin)) {
           if ('navigate' in client && targetUrl !== '/') {
             client.navigate(targetUrl).catch(() => {});
           }

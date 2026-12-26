@@ -1,0 +1,23 @@
+name: Render Keep Alive
+
+on:
+  schedule:
+    # Pings /api/health every 10 minutes to reduce Render free-tier sleep.
+    # Note: 1 service kept awake 24/7 uses ~744 of Render's 750 free hours/month.
+    # GitHub may delay crons under load and pauses schedules after 60 days without commits.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render health endpoint
+        run: |
+          URL="https://krikbuzz-live-m67k.onrender.com/api/health"
+          echo "Pinging $URL"
+          curl -fsSL --retry 2 --retry-delay 15 --retry-all-errors --max-time 45 "$URL"
+          echo ""

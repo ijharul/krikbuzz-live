@@ -10,8 +10,9 @@ import { attachWsHub, closeWsHub } from './ws/wsHub.js';
 
 let server = null;
 let shuttingDown = false;
+let shutdownHooksInstalled = false;
 
-async function shutdown(signal) {
+async function shutdown(signal, exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`[server] Received ${signal}. Starting graceful shutdown...`);
@@ -37,8 +38,15 @@ async function shutdown(signal) {
   }
 
   if (server) {
+    if (typeof server.closeIdleConnections === 'function') {
+      server.closeIdleConnections();
+    }
     await new Promise((resolve) => {
       server.close(() => resolve());
+      if (typeof server.closeAllConnections === 'function') {
+        const drainTimer = setTimeout(() => server.closeAllConnections(), 2000);
+        if (typeof drainTimer.unref === 'function') drainTimer.unref();
+      }
     });
   }
 
@@ -56,10 +64,25 @@ async function shutdown(signal) {
 
   clearTimeout(forceTimer);
   console.log('[server] Shutdown complete.');
-  process.exit(0);
+  process.exit(exitCode);
+}
+
+function installProcessGuards() {
+  if (shutdownHooksInstalled) return;
+  shutdownHooksInstalled = true;
+
+  process.on('unhandledRejection', (reason) => {
+    console.error('[server] Unhandled promise rejection:', reason);
+  });
+
+  process.on('uncaughtException', (err) => {
+    console.error('[server] Uncaught exception:', err);
+    void shutdown('uncaughtException', 1);
+  });
 }
 
 async function start() {
+  installProcessGuards();
   validateProdEnv();
 
   await connectMongo();
@@ -69,6 +92,9 @@ async function start() {
 
   const app = createApp();
   server = http.createServer(app);
+  // Keep sockets open longer than Render's reverse proxy idle timeout to avoid 502 race errors
+  server.keepAliveTimeout = 120000;
+  server.headersTimeout = 121000;
   attachWsHub(server);
 
   await new Promise((resolve, reject) => {

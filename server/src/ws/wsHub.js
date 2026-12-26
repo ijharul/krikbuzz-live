@@ -130,6 +130,7 @@ function drainBuffersAndGoLive(client) {
 async function replayMissedBalls(client, since) {
   const missedBalls = await Ball.find({ matchId: client.matchId, seq: { $gt: since } })
     .sort({ seq: 1 })
+    .limit(500)
     .lean();
 
   if (client.closed || client.ws.readyState !== WebSocket.OPEN) {
@@ -501,6 +502,10 @@ export function attachWsHub(httpServer) {
   });
 
   upgradeListener = (req, socket, head) => {
+    socket.on('error', () => {
+      // Ignore abruptly aborted client sockets during HTTP->WS upgrade
+    });
+
     let url;
     try {
       url = new URL(req.url || '/', 'http://localhost');
@@ -510,6 +515,7 @@ export function attachWsHub(httpServer) {
     }
 
     if (url.pathname !== '/ws') {
+      socket.destroy();
       return;
     }
 

@@ -73,6 +73,8 @@ const matchSchema = new mongoose.Schema(
   }
 );
 
+matchSchema.index({ simulatorEnabled: 1, simulatorPaused: 1 });
+
 const ballSchema = new mongoose.Schema(
   {
     matchId: { type: String, required: true, lowercase: true, trim: true },
@@ -240,6 +242,8 @@ const pushSubscriptionSchema = new mongoose.Schema(
   },
   { versionKey: false }
 );
+
+pushSubscriptionSchema.index({ matchId: 1 });
 
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export const Match = mongoose.models.Match || mongoose.model('Match', matchSchema);
