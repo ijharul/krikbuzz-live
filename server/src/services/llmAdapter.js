@@ -5,6 +5,23 @@ let geminiCandidates = [];
 let lastActiveModel = null;
 let discoveryCompleted = false;
 let discoveryFailedAt = 0;
+let geminiGlobalCooldownUntil = 0;
+let geminiRateLimitStreak = 0;
+
+function parseRetryAfterMs(res, fallbackMs) {
+  const raw = res?.headers?.get?.('retry-after');
+  if (!raw) return fallbackMs;
+  const secs = Number(raw);
+  if (Number.isFinite(secs) && secs > 0) {
+    return Math.min(300_000, Math.max(45_000, Math.ceil(secs * 1000)));
+  }
+  const parsedDate = Date.parse(raw);
+  if (!Number.isNaN(parsedDate)) {
+    const delta = parsedDate - Date.now();
+    if (delta > 0) return Math.min(300_000, Math.max(45_000, delta));
+  }
+  return fallbackMs;
+}
 
 export function getActiveProvider() {
   const choice = env.llmProvider;
@@ -140,6 +157,10 @@ async function sendGeminiRequest({ model, systemPrompt, userPrompt, maxTokens, t
 
 async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
   const now = Date.now();
+  if (now < geminiGlobalCooldownUntil) {
+    return null;
+  }
+
   const baseList = geminiCandidates.length > 0 ? geminiCandidates : [model];
   let tryOrder = baseList.filter((m) => (modelCooldowns.get(m) || 0) <= now);
 
@@ -152,6 +173,8 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
   if (tryOrder.length === 0) return null;
 
   let attempts = 0;
+  let rateLimitedCount = 0;
+  let longestRetryMs = 60_000;
   for (const candidate of tryOrder) {
     if (attempts >= 3 || signal?.aborted) break;
     attempts += 1;
@@ -178,6 +201,8 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
         .trim();
       if (text) {
         lastActiveModel = candidate;
+        geminiGlobalCooldownUntil = 0;
+        geminiRateLimitStreak = 0;
         return { text, model: candidate };
       }
       return null;
@@ -197,8 +222,10 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
     }
 
     if (res.status === 429) {
-      modelCooldowns.set(candidate, Date.now() + 45_000);
-      console.warn(`[llm] gemini ${candidate} rate limited (429); cooling 45s`);
+      rateLimitedCount += 1;
+      const retryMs = parseRetryAfterMs(res, 60_000);
+      longestRetryMs = Math.max(longestRetryMs, retryMs);
+      modelCooldowns.set(candidate, Date.now() + retryMs);
       if (!discoveryCompleted) {
         const discovered = await discoverGeminiFlashModels(signal);
         for (const d of discovered) {
@@ -207,6 +234,20 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
           }
         }
       }
+      // Two 429s in one call usually means the shared free-tier key quota is exhausted — back off globally
+      if (rateLimitedCount >= 2) {
+        geminiRateLimitStreak = Math.min(geminiRateLimitStreak + 1, 3);
+        const backoffMs = Math.min(
+          300_000,
+          Math.max(longestRetryMs, 60_000 * 2 ** (geminiRateLimitStreak - 1))
+        );
+        geminiGlobalCooldownUntil = Date.now() + backoffMs;
+        console.warn(
+          `[llm] gemini rate limited (429 across ${rateLimitedCount} models); backing off ${Math.round(backoffMs / 1000)}s`
+        );
+        return null;
+      }
+      console.warn(`[llm] gemini ${candidate} rate limited (429); cooling ${Math.round(retryMs / 1000)}s`);
       continue;
     }
 

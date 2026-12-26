@@ -302,9 +302,9 @@ function buildDeterministicCommentary(ball, snapshotSummary = {}) {
   return lines[seed];
 }
 
-export async function generateBallCommentary(ball, snapshotSummary = {}) {
+export async function generateBallCommentary(ball, snapshotSummary = {}, options = {}) {
   const fallbackText = buildDeterministicCommentary(ball, snapshotSummary);
-  if (!getActiveProvider().configured) {
+  if (options?.skipLlm || !getActiveProvider().configured) {
     return { commentary: fallbackText, provider: 'deterministic', status: 'fallback' };
   }
 

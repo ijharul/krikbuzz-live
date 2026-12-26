@@ -245,7 +245,13 @@ export default function Header({
                 aria-label="Select match"
                 value={activeMatchId || ''}
                 onChange={(e) => onSelectMatch?.(e.target.value)}
-                className="w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#1A1A1A] pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#444444] transition-colors"
+                style={{
+                  WebkitAppearance: 'none',
+                  MozAppearance: 'none',
+                  appearance: 'none',
+                  backgroundImage: 'none'
+                }}
+                className="kb-native-select w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#1A1A1A] bg-none pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#444444] transition-colors"
               >
                 {matches.map((m) => {
                   const id = m.id || m.matchId;

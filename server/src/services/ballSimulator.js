@@ -16,6 +16,7 @@ import {
 import { getLeaderboard, scoreCompletedOver } from './predictionService.js';
 import { publishMatchEvent } from './pubsub.js';
 import { sendWicketPush } from './pushService.js';
+import { getWsStats } from '../ws/wsHub.js';
 
 const matchLocks = new Map();
 const lastTickAt = new Map();
@@ -679,7 +680,11 @@ export async function generateAndBroadcastBall({ matchId, forcedOutcome = null }
     };
     void (async () => {
       try {
-        const result = await generateBallCommentary(ballJson, commentaryContext);
+        const activeViewers = getWsStats().rooms[normalizedMatchId] || 0;
+        // Skip LLM commentary calls for empty rooms to preserve free-tier quota for live viewers & /ask
+        const result = await generateBallCommentary(ballJson, commentaryContext, {
+          skipLlm: activeViewers === 0
+        });
         await Ball.updateOne(
           { matchId: normalizedMatchId, seq },
           {
