@@ -316,6 +316,33 @@ async function callOpenAICompatible({
   return text || null;
 }
 
+function getProviderOrder() {
+  const choice = env.llmProvider;
+  if (choice === 'fallback') return [];
+  if (choice === 'gemini') {
+    return env.geminiApiKey ? [{ provider: 'gemini', model: lastActiveModel || geminiCandidates[0] || env.geminiModel }] : [];
+  }
+  if (choice === 'groq') {
+    return env.groqApiKey ? [{ provider: 'groq', model: env.groqModel }] : [];
+  }
+  if (choice === 'openrouter') {
+    return env.openrouterApiKey ? [{ provider: 'openrouter', model: env.openrouterModel }] : [];
+  }
+
+  // In auto mode, try every configured provider in order so a 429 on Gemini fails over to Groq/OpenRouter
+  const order = [];
+  if (env.geminiApiKey) {
+    order.push({ provider: 'gemini', model: lastActiveModel || geminiCandidates[0] || env.geminiModel });
+  }
+  if (env.groqApiKey) {
+    order.push({ provider: 'groq', model: env.groqModel });
+  }
+  if (env.openrouterApiKey) {
+    order.push({ provider: 'openrouter', model: env.openrouterModel });
+  }
+  return order;
+}
+
 export async function generateText({
   systemPrompt = '',
   userPrompt = '',
@@ -323,58 +350,65 @@ export async function generateText({
   maxTokens = 240,
   temperature = 0.2
 } = {}) {
-  const active = getActiveProvider();
-  if (!active.configured || !userPrompt) return null;
+  const providers = getProviderOrder();
+  if (providers.length === 0 || !userPrompt) return null;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.max(200, timeoutMs));
 
   try {
-    let text = null;
-    let usedModel = active.model;
-    if (active.provider === 'gemini') {
-      const gem = await callGemini({
-        model: active.model,
-        systemPrompt,
-        userPrompt,
-        maxTokens,
-        temperature,
-        signal: controller.signal
-      });
-      if (gem) {
-        text = gem.text;
-        usedModel = gem.model;
+    for (const candidate of providers) {
+      if (controller.signal.aborted) break;
+      let text = null;
+      let usedModel = candidate.model;
+
+      if (candidate.provider === 'gemini') {
+        const gem = await callGemini({
+          model: candidate.model,
+          systemPrompt,
+          userPrompt,
+          maxTokens,
+          temperature,
+          signal: controller.signal
+        });
+        if (gem) {
+          text = gem.text;
+          usedModel = gem.model;
+        }
+      } else if (candidate.provider === 'groq') {
+        text = await callOpenAICompatible({
+          url: 'https://api.groq.com/openai/v1/chat/completions',
+          apiKey: env.groqApiKey,
+          model: candidate.model,
+          systemPrompt,
+          userPrompt,
+          maxTokens,
+          temperature,
+          signal: controller.signal
+        });
+      } else if (candidate.provider === 'openrouter') {
+        text = await callOpenAICompatible({
+          url: 'https://openrouter.ai/api/v1/chat/completions',
+          apiKey: env.openrouterApiKey,
+          model: candidate.model,
+          systemPrompt,
+          userPrompt,
+          maxTokens,
+          temperature,
+          extraHeaders: {
+            'HTTP-Referer': 'https://krikbuzz.live',
+            'X-Title': 'Krikbuzz Live'
+          },
+          signal: controller.signal
+        });
       }
-    } else if (active.provider === 'groq') {
-      text = await callOpenAICompatible({
-        url: 'https://api.groq.com/openai/v1/chat/completions',
-        apiKey: env.groqApiKey,
-        model: active.model,
-        systemPrompt,
-        userPrompt,
-        maxTokens,
-        temperature,
-        signal: controller.signal
-      });
-    } else if (active.provider === 'openrouter') {
-      text = await callOpenAICompatible({
-        url: 'https://openrouter.ai/api/v1/chat/completions',
-        apiKey: env.openrouterApiKey,
-        model: active.model,
-        systemPrompt,
-        userPrompt,
-        maxTokens,
-        temperature,
-        extraHeaders: {
-          'HTTP-Referer': 'https://krikbuzz.live',
-          'X-Title': 'Krikbuzz Live'
-        },
-        signal: controller.signal
-      });
+
+      if (text) {
+        return { text, provider: candidate.provider, model: usedModel };
+      }
     }
 
-    if (!text) return null;
-    return { text, provider: active.provider, model: usedModel };
+    return null;
   } catch {
     return null;
   } finally {

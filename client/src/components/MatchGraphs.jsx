@@ -1784,7 +1784,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
                 >
                   Start
                 </text>
-                {momInn2X !== null && momInn2X > momPad.left + 58 && momInn2X < momW - momPad.right - 58 && (
+                {momInn2X !== null && momInn2X > momPad.left + 64 && momInn2X < momW - momPad.right - 112 && (
                   <text
                     x={momInn2X}
                     y={momH - 8}
