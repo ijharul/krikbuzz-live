@@ -9,7 +9,7 @@ This is an independent student demo project using simulated matches. It is not a
 ## Tech Stack
 
 - Frontend: React 18, Vite 6, Tailwind CSS 3, Lucide icons, PWA manifest and service worker (`sw.js`)
-- Backend: Node.js 22 (ESM), Express 4, `ws`, Zod, Helmet, CORS, `bcryptjs`, `jsonwebtoken`, `web-push`
+- Backend: Node.js 20+ (ESM, tested on v22), Express 4, `ws`, Zod, Helmet, CORS, `bcryptjs`, `jsonwebtoken`, `web-push`
 - Database: MongoDB with Mongoose 8 (optional in-memory MongoDB for quick local runs)
 - Optional pub/sub: Redis (`ioredis`) for syncing WebSockets across multiple Node instances
 - AI adapter: plain `fetch` wrapper for Gemini (default), Groq, or OpenRouter, with deterministic fallbacks when no API key is set or a free-tier quota is hit
@@ -30,7 +30,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 | G1 | Scale WS across 2 instances (Redis) | Done | `pubsub.js` switches to Redis pub/sub when `REDIS_URL` is set, and rate limiting uses Redis sorted sets. |
 | G2 | AI innings summary (3 highlights) | Done | Generated and stored when an innings ends, broadcast over WS, shown in `InningsSummaryCard`. |
 | Bonus | Wicket push notifications | Done | `web-push` with VAPID keys, calm copy, 45s cooldown per match, dev auto-generated keys locally, and in-tab browser notification fallback if VAPID env vars are missing. |
-| Bonus | Offline PWA scorecard | Done | Web manifest, icons, and `sw.js` caching the app shell and latest scorecard response with a `localStorage` fallback banner. |
+| Bonus | Offline PWA scorecard | Done | Web manifest, icons, and `sw.js` (`krikbuzz-static-v4`) caching the app shell (including `/favicon.svg`) and latest scorecard response, with `502`/`503`/`504` fallback and a `localStorage` offline banner. |
 | Bonus | Voice "Ask the match" | Done | Web Speech API mic input with auto-send toggle and browser read-aloud (`speechSynthesis`) for answers. |
 
 ## Local Setup
@@ -89,7 +89,8 @@ See `.env.example` for the full template.
 | `NODE_ENV` | `development` | Set to `production` when deployed. |
 | `PORT` | `4000` | HTTP and WebSocket port. |
 | `INSTANCE_ID` | `node-<pid>` | Shown in `/api/health`. |
-| `CORS_ORIGIN` | `http://localhost:5173` | Allowed origin (`*` or your deployed URL). |
+| `CORS_ORIGIN` | `*` | Allowed origin (`*` or comma-separated list, e.g. `http://localhost:5173`). |
+| `CLIENT_DIST_DIR` | *(client/dist)* | Optional path to the built frontend directory served by Express. |
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/krikbuzz_live` | MongoDB Atlas or local MongoDB URI. |
 | `USE_IN_MEMORY_MONGO` | `false` | Starts an in-memory DB for local testing only. |
 | `JWT_SECRET` | *(dev fallback)* | Required in production (use 32+ random characters). |
@@ -97,15 +98,19 @@ See `.env.example` for the full template.
 | `SEED_ADMIN_EMAIL` / `PASSWORD` / `NAME` | `admin@krikbuzz.live` / *(dev default)* / `Match Referee` | Seeded admin account. Set a strong password in production. |
 | `SEED_FAN_EMAIL` / `PASSWORD` / `NAME` | `fan@krikbuzz.live` / *(dev default)* / `Arjun Fan` | Seeded fan account. |
 | `ENABLE_SIMULATOR` | `true` | Keep `true` on only one instance when scaling out. |
-| `DEMO_BALL_INTERVAL_MS` | `2500` | Milliseconds between balls (must be <= 3000ms). |
+| `DEMO_BALL_INTERVAL_MS` | `2500` | Milliseconds between balls (min `500`). |
 | `DEMO_OVERS_LIMIT` | `6` | Overs per innings in `demo`. |
 | `DEMO_INNINGS_BREAK_MS` | `6000` | Break duration between innings. |
 | `DEMO_CYCLE_RESET_MS` | `8000` | Pause after match end before restarting a new cycle. |
+| `RETAIN_CYCLES` | `3` | Completed cycles retained before pruning (min `2`). |
+| `WS_HEARTBEAT_MS` | `25000` | WebSocket ping/pong heartbeat interval in milliseconds. |
+| `WS_MAX_BUFFERED_BYTES` | `1048576` | Max buffered bytes per socket before disconnecting slow clients (1 MB). |
 | `REDIS_URL` | *(empty)* | Optional Redis URL for pub/sub and rate limits. |
 | `LLM_PROVIDER` | `auto` | `auto`, `gemini`, `groq`, `openrouter`, or `fallback`. |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | *(empty)* / `gemini-2.5-flash` | Gemini config. Automatically discovers and rotates active Flash models if one returns `404`, `429`, or `5xx`. |
 | `GROQ_API_KEY` / `GROQ_MODEL` | *(empty)* / `llama-3.3-70b-versatile` | Optional Groq config. |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | *(empty)* / `google/gemini-2.0-flash-001` | Optional OpenRouter config. |
+| `LLM_TIMEOUT_MS` / `MODERATION_TIMEOUT_MS` / `COMMENTARY_TIMEOUT_MS` | `4000` / `2500` / `6000` | Per-task LLM request timeouts in milliseconds (`LLM_MODERATION_TIMEOUT_MS`, `LLM_COMMENTARY_TIMEOUT_MS`). |
 | `VAPID_PUBLIC_KEY` / `PRIVATE_KEY` / `SUBJECT` | *(empty)* | Web Push keys (`npx web-push generate-vapid-keys`). |
 | `CHAT_RATE_LIMIT_MAX` / `WINDOW_MS` | `5` / `10000` | Fan chat rate limit. |
 | `ASK_RATE_LIMIT_MAX` / `WINDOW_MS` | `20` / `60000` | Rate limit for `/ask`. |
@@ -123,7 +128,7 @@ Those defaults only apply when `NODE_ENV !== "production"`. On Render, passwords
 
 | Endpoint | Auth | Payload / Query | Response |
 | :--- | :--- | :--- | :--- |
-| `GET /api/health` | Public | - | `200 { status: "ok", instanceId, uptime, db, redis, pubsubMode, wsClients, llmProvider, pushEnabled, simulator }` |
+| `GET /api/health` | Public | - | `200` (`status: "ok"`) or `503` (`status: "degraded"` when DB disconnected) `{ status, instanceId, uptime, db, redis, pubsubMode, wsClients, llmProvider: { provider, model, configured }, pushEnabled, simulator: { enabled, running, activeLocks } }` |
 | `POST /api/auth/signup` | Public | `{ email, password, name }` | `201 { token, user }` (always `fan`) |
 | `POST /api/auth/login` | Public | `{ email, password }` | `200 { token, user }` / `401` |
 | `GET /api/auth/me` | Bearer | - | `200 { user }` / `401` |
@@ -132,17 +137,17 @@ Those defaults only apply when `NODE_ENV !== "production"`. On Render, passwords
 | `POST /api/matches` | Admin | Match definition | `201 { match }` / `401` / `403` |
 | `GET /api/matches/:id/balls` | Public | `?since=<seq>` | `200 { balls }` (strictly after `seq`, ascending) |
 | `GET /api/matches/:id/summaries` | Public | - | `200 { summaries }` |
-| `POST /api/matches/:id/simulate` | Admin | `{}` or `{ action, forcedOutcome, count }` | `200 { ok, ball, scorecard }` / `401` / `403` |
+| `POST /api/matches/:id/simulate` | Admin | `{}` or `{ action, forcedOutcome, count }` | `200 { ok, ball, scorecard }` (`balls` included when `count` is set; `{ ok, action, ... }` for `pause` / `resume` / `reset`) / `401` / `403` |
 | `POST /api/matches/:id/predictions` | Bearer | `{ innings, over, bucket }` | `201 { prediction }` / `409` if locked or duplicate |
 | `GET /api/matches/:id/predictions/me` | Bearer | - | `200 { predictions }` |
 | `GET /api/matches/:id/leaderboard` | Public | - | `200 { leaderboard }` |
 | `GET /api/matches/:id/chat` | Public | `?limit=50` | `200 { messages }` |
 | `POST /api/matches/:id/chat` | Bearer | `{ text }` | `201 { message }`, `422` abusive, `429` rate limited (`Retry-After`) |
-| `POST /api/matches/:id/ask` | Optional | `{ question }` | `200 { answer, refused, grounded, factsUsed, provider }` |
+| `POST /api/matches/:id/ask` | Optional | `{ question }` | `200 { answer, refused, grounded, factsUsed, provider }` / `429` rate limited (`Retry-After`) |
 | `GET /api/push/public-key` | Public | - | `200 { enabled, publicKey }` |
 | `POST /api/push/subscribe` | Optional | `{ endpoint, keys: { p256dh, auth }, matchId? }` | `201 { ok: true }` |
 | `POST /api/push/unsubscribe` | Public | `{ endpoint }` | `200 { ok: true }` |
-| `WS /ws?matchId=<id>&since=<seq>` | Public | Optional `since` | Live ball messages include `type: "ball"` and increasing `seq`. Missed balls replay in order before live ones. |
+| `WS /ws?matchId=<id>&since=<seq>` | Public | Optional `since` | Events: `snapshot`, `ball`, `replay_complete`, `commentary`, `chat`, `leaderboard`, `over_scored`, `innings_summary`, `match_state`, `cycle_reset`. Missed balls replay in ascending `seq` order before live updates. |
 
 ## Tests
 
@@ -164,6 +169,11 @@ All 29 unit and contract tests pass locally against `mongodb-memory-server`.
    - Start command: `npm start`
    - Health check path: `/api/health`
 4. Set `NODE_ENV`, `MONGODB_URI`, `JWT_SECRET`, `ENABLE_SIMULATOR=true`, `SEED_ADMIN_PASSWORD`, `SEED_FAN_PASSWORD`, and optionally `GEMINI_API_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `REDIS_URL`.
+
+Production hardening included in this repo:
+- **Proxy keep-alive timeouts:** `server/src/index.js` sets `server.keepAliveTimeout = 120000` and `server.headersTimeout = 121000` so idle sockets stay open longer than Render's reverse proxy timeout and avoid `502` race errors.
+- **Service worker resilience:** `client/public/sw.js` (`krikbuzz-static-v4`) falls back to cached API/app-shell responses on `502`/`503`/`504` as well as offline errors, tags cached API replies with `X-Krikbuzz-Cache: offline`, and ignores cache-write quota errors.
+- **Keep-alive workflow:** `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes to reduce free-tier spin-down. Note that one service running 24/7 uses ~744 of Render's 750 free hours/month, GitHub may delay scheduled crons under load, and GitHub pauses schedules after 60 days without commits.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the data model, diagrams, replay logic, AI guardrails, and scaling trade-offs.
 

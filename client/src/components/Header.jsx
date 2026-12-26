@@ -221,12 +221,12 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white dark:bg-[#111111] border-b border-[#E2E8F0] dark:border-[#2A2A2A]">
-      <div className="w-full px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3 min-w-0">
+      <div className="w-full px-2.5 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
         {/* Left: Brand Mark + Desktop Breadcrumb + Mobile Match Selector + Non-live Sync Status */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-2 shrink-0 select-none">
             <BrandMark />
-            <span className="text-[17px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none">
+            <span className="hidden sm:inline text-[17px] font-bold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] leading-none">
               Krikbuzz
             </span>
           </div>
@@ -240,7 +240,7 @@ export default function Header({
 
           {/* Mobile compact match switcher (replaces extra ticker bar) */}
           {Array.isArray(matches) && matches.length > 0 && (
-            <div className="relative lg:hidden min-w-0 max-w-[148px] sm:max-w-[190px]">
+            <div className="relative lg:hidden shrink-0 min-w-[104px] max-w-[152px] sm:max-w-[190px]">
               <select
                 aria-label="Select match"
                 value={activeMatchId || ''}

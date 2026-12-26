@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Ball, InningsSummary, Match } from '../db/models.js';
 import { requireAuth } from '../middleware/auth.js';
+import { withMatchLock } from '../services/ballSimulator.js';
 import { computeMatchSnapshot } from '../services/cricketEngine.js';
 import {
   getLeaderboard,
@@ -50,32 +51,40 @@ router.post('/:id/predictions', requireAuth, async (req, res, next) => {
       });
     }
 
-    const match = await Match.findOne({ matchId }).lean();
-    if (!match) {
+    const result = await withMatchLock(matchId, async () => {
+      const match = await Match.findOne({ matchId }).lean();
+      if (!match) {
+        return { notFound: true };
+      }
+
+      const [cycleBalls, inningsSummaries] = await Promise.all([
+        Ball.find({ matchId, cycle: match.currentCycle }).sort({ seq: 1 }).lean(),
+        InningsSummary.find({ matchId, cycle: match.currentCycle }).sort({ innings: 1 }).lean()
+      ]);
+
+      const snapshot = computeMatchSnapshot(match, cycleBalls, inningsSummaries);
+      const { innings, over, bucket } = parsed.data;
+
+      const prediction = await submitPrediction({
+        match,
+        snapshot,
+        user: req.user,
+        innings,
+        over,
+        bucket
+      });
+
+      const payload =
+        prediction && typeof prediction.toJSON === 'function' ? prediction.toJSON() : prediction;
+
+      return { payload };
+    });
+
+    if (result.notFound) {
       return res.status(404).json({ error: 'Match not found' });
     }
 
-    const [cycleBalls, inningsSummaries] = await Promise.all([
-      Ball.find({ matchId, cycle: match.currentCycle }).sort({ seq: 1 }).lean(),
-      InningsSummary.find({ matchId, cycle: match.currentCycle }).sort({ innings: 1 }).lean()
-    ]);
-
-    const snapshot = computeMatchSnapshot(match, cycleBalls, inningsSummaries);
-    const { innings, over, bucket } = parsed.data;
-
-    const prediction = await submitPrediction({
-      match,
-      snapshot,
-      user: req.user,
-      innings,
-      over,
-      bucket
-    });
-
-    const payload =
-      prediction && typeof prediction.toJSON === 'function' ? prediction.toJSON() : prediction;
-
-    return res.status(201).json({ prediction: payload });
+    return res.status(201).json({ prediction: result.payload });
   } catch (err) {
     if (err?.code === 11000) {
       return res.status(409).json({ error: 'You already submitted a prediction for this over' });

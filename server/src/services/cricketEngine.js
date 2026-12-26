@@ -279,7 +279,6 @@ function computeInningsState(match, sortedCycleBalls, innings, target = null, su
     overEntry.isComplete = overEntry.legalBalls >= 6;
     overEntry.bowler = bowler;
     overEntry.cumulativeRuns = runs;
-    overEntry.cumulativeWickets = wickets;
     overEntry.balls.push(compactBall(ball));
 
     // Rotate strike for runs completed on this delivery
@@ -321,6 +320,7 @@ function computeInningsState(match, sortedCycleBalls, innings, target = null, su
       }
       if (nextBatter) ensureBatter(nextBatter);
     }
+    overEntry.cumulativeWickets = wickets;
 
     // Rotate strike and select next bowler at the end of a completed over
     const isOverEnd = isLegal && legalBalls % 6 === 0;

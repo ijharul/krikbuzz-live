@@ -12,6 +12,8 @@ Everything runs in one Node.js + Express process that serves the built React app
 
 Keeping all of them on the same URL keeps deployment simple on Render or Railway with zero CORS setup and native same-origin `wss://` upgrades. Adding `REDIS_URL` turns on Redis pub/sub in `pubsub.js` so multiple Node instances can share live balls and chat rate limits.
 
+For Render stability, `server/src/index.js` sets `keepAliveTimeout = 120000` and `headersTimeout = 121000` (above the proxy's idle timeout to prevent `502` disconnects), `client/public/sw.js` falls back to cached shell/scorecard responses on `502`/`503`/`504` (tagging cached API reads with `X-Krikbuzz-Cache: offline`), and `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes (within ~744 of Render's 750 free hours/month; note GitHub pauses schedules after 60 days without commits).
+
 ```mermaid
 flowchart TD
     Fans["Web & Mobile Fans (React PWA)"]

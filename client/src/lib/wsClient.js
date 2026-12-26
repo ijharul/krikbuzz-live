@@ -122,7 +122,7 @@ export function createMatchWsClient({
       }
       const replayedCount = Number(payload.replayedCount ?? 0);
       setStatus('live');
-      onReplayComplete?.(replayedCount, lastSeq);
+      onReplayComplete?.({ replayedCount, lastSeq });
       onMessage?.(payload, { lastSeq });
       return;
     }

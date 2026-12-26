@@ -327,20 +327,29 @@ router.post('/:id/simulate', requireAuth, requireAdmin, async (req, res, next) =
 
     const lastBall = balls.length ? balls[balls.length - 1] : null;
     const scorecard = lastResult?.scorecard ?? null;
+    const skippedMeta =
+      !lastBall && (lastResult?.skipped || lastResult?.reason)
+        ? {
+            skipped: Boolean(lastResult?.skipped),
+            ...(lastResult?.reason ? { reason: lastResult.reason } : {})
+          }
+        : {};
 
     if (count !== undefined) {
       return res.status(200).json({
         ok: true,
         ball: lastBall,
         balls,
-        scorecard
+        scorecard,
+        ...skippedMeta
       });
     }
 
     return res.status(200).json({
       ok: true,
       ball: lastBall,
-      scorecard
+      scorecard,
+      ...skippedMeta
     });
   } catch (err) {
     return next(err);

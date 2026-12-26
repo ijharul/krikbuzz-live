@@ -91,6 +91,18 @@ export async function apiRequest(path, { method = 'GET', body, auth = false, sig
     });
   }
 
+  if (
+    response.headers.get('X-Krikbuzz-Cache') === 'offline' &&
+    data &&
+    typeof data === 'object'
+  ) {
+    Object.defineProperty(data, '__offlineCache', {
+      value: true,
+      enumerable: false,
+      configurable: true
+    });
+  }
+
   return data;
 }
 

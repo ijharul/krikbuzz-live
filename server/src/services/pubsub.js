@@ -8,8 +8,38 @@ let pubClient = null;
 let subClient = null;
 let pubReady = false;
 let subReady = false;
+let psubscribed = false;
+let subscribePromise = null;
 let initialized = false;
 const handlers = new Set();
+
+function ensureSubscribed(client) {
+  if (!client || client !== subClient || psubscribed) {
+    return Promise.resolve();
+  }
+  if (subscribePromise) {
+    return subscribePromise;
+  }
+  subscribePromise = client
+    .psubscribe(CHANNEL_PATTERN)
+    .then(() => {
+      if (client === subClient && client.status === 'ready') {
+        psubscribed = true;
+      }
+    })
+    .catch((err) => {
+      if (client === subClient) {
+        psubscribed = false;
+      }
+      console.warn('[pubsub] Redis psubscribe failed (will retry on reconnect):', err?.message || err);
+    })
+    .finally(() => {
+      if (client === subClient) {
+        subscribePromise = null;
+      }
+    });
+  return subscribePromise;
+}
 
 function syncHandlers(matchId, eventObj) {
   for (const handler of handlers) {
@@ -72,12 +102,15 @@ export async function initPubSub() {
   subClient.on('ready', () => {
     subReady = true;
     console.log('[pubsub] Redis subscriber connected');
+    void ensureSubscribed(subClient);
   });
   subClient.on('close', () => {
     subReady = false;
+    psubscribed = false;
   });
   subClient.on('end', () => {
     subReady = false;
+    psubscribed = false;
   });
   subClient.on('error', (err) => {
     subReady = false;
@@ -98,7 +131,7 @@ export async function initPubSub() {
 
   try {
     await Promise.all([pubClient.connect(), subClient.connect()]);
-    await subClient.psubscribe(CHANNEL_PATTERN);
+    await ensureSubscribed(subClient);
     pubReady = pubClient.status === 'ready';
     subReady = subClient.status === 'ready';
   } catch (err) {
@@ -113,6 +146,8 @@ export async function initPubSub() {
 export async function closePubSub() {
   pubReady = false;
   subReady = false;
+  psubscribed = false;
+  subscribePromise = null;
   initialized = false;
 
   const toClose = [pubClient, subClient].filter(Boolean);

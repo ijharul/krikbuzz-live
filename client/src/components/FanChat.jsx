@@ -27,6 +27,9 @@ function getConnectionDot(status) {
   if (status === 'live' || status === 'connected' || status === 'open') {
     return { color: 'bg-emerald-500 dark:bg-emerald-400', label: 'Live' };
   }
+  if (status === 'replaying') {
+    return { color: 'bg-amber-500 dark:bg-amber-400', label: 'Syncing' };
+  }
   if (status === 'reconnecting' || status === 'connecting') {
     return { color: 'bg-amber-500 dark:bg-amber-400', label: 'Connecting' };
   }

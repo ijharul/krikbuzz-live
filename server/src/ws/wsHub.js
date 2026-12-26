@@ -66,6 +66,12 @@ function safeSend(client, payloadStr) {
     return false;
   }
   if (client.ws.bufferedAmount > env.wsMaxBufferedBytes) {
+    cleanupClient(client);
+    try {
+      client.ws.close(1013, 'Slow consumer');
+    } catch {
+      // ignore
+    }
     return false;
   }
   try {

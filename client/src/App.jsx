@@ -111,6 +111,9 @@ function upsertSummary(existing, summary) {
 
 function computeNextPredictableOver(match, snapshot, lastBall) {
   if (!match || match.status === 'completed') return null;
+  if (match.status === 'scheduled') {
+    return { innings: 1, over: 1, locked: false };
+  }
   const oversLimit = Number(match.oversLimit || 6);
   const currentInnings = Number(lastBall?.innings || snapshot?.innings || match.currentInnings || 1);
   const legalBalls = Number(lastBall?.legalBalls ?? snapshot?.legalBalls ?? 0);
@@ -464,22 +467,32 @@ export default function App() {
           setNextPredictableOver(matchRes.nextPredictableOver);
         }
         const apiSeq = Number(matchRes?.lastSeq ?? matchRes?.snapshot?.lastSeq ?? 0);
+        const targetCycle = incomingMatch?.currentCycle;
         const fetchedBalls = Array.isArray(ballsRes?.balls) ? ballsRes.balls : [];
         if (fetchedBalls.length > 0) {
-          setBalls(mergeBallsBySeq([], fetchedBalls));
+          setBalls((prev) => {
+            const sameCyclePrev =
+              targetCycle != null
+                ? prev.filter((b) => b?.cycle == null || b.cycle === targetCycle)
+                : prev;
+            return mergeBallsBySeq(sameCyclePrev, fetchedBalls);
+          });
           const maxBallSeq = Math.max(...fetchedBalls.map((b) => Number(b.seq || 0)));
-          const effectiveSeq = Math.max(apiSeq, maxBallSeq);
+          const effectiveSeq = Math.max(apiSeq, maxBallSeq, lastSeqRef.current || 0);
           setLastSeq(effectiveSeq);
           wsClientRef.current?.setLastSeq(effectiveSeq);
         } else {
-          setLastSeq(apiSeq);
-          wsClientRef.current?.setLastSeq(apiSeq);
+          const effectiveSeq = Math.max(apiSeq, lastSeqRef.current || 0);
+          setLastSeq(effectiveSeq);
+          wsClientRef.current?.setLastSeq(effectiveSeq);
         }
 
         if (Array.isArray(lbRes?.leaderboard)) setLeaderboard(lbRes.leaderboard);
-        if (Array.isArray(chatRes?.messages)) setChatMessages(mergeChatById([], chatRes.messages));
+        if (Array.isArray(chatRes?.messages)) setChatMessages((prev) => mergeChatById(prev, chatRes.messages));
 
-        setIsOffline(false);
+        const isOfflineCache =
+          matchRes?.__offlineCache === true || ballsRes?.__offlineCache === true;
+        setIsOffline(isOfflineCache);
         setMatchError(null);
         setLastSyncedAt(new Date().toISOString());
         saveLastMatchId(targetId);
@@ -1014,6 +1027,12 @@ export default function App() {
         } else if (payload?.action === 'resume') {
           setMatch((prev) => (prev ? { ...prev, simulatorPaused: false } : prev));
           pushToast('Auto-simulator resumed.', 'info', 2500);
+        } else if (
+          (payload?.action === 'ball' || payload?.action === 'step') &&
+          !res?.ball &&
+          res?.skipped
+        ) {
+          pushToast('Match is completed — reset match to continue.', 'info', 3000);
         } else if (res?.match) {
           setMatch(res.match);
         }
@@ -1046,10 +1065,12 @@ export default function App() {
 
   const handleShareScore = useCallback(
     async (text) => {
+      if (!navigator?.clipboard?.writeText) {
+        pushToast('Could not copy automatically — select the score text to share.', 'warning', 3200);
+        return;
+      }
       try {
-        if (navigator?.clipboard?.writeText) {
-          await navigator.clipboard.writeText(text);
-        }
+        await navigator.clipboard.writeText(text);
         pushToast('Live score copied to clipboard!', 'info', 2500);
       } catch {
         pushToast('Could not copy automatically — select the score text to share.', 'warning', 3200);

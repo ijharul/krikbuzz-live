@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { User } from '../db/models.js';
 import { formatUser, requireAuth, signToken } from '../middleware/auth.js';
+import { checkRateLimit } from '../services/rateLimiter.js';
 
 const router = Router();
 
@@ -35,6 +36,18 @@ const loginSchema = z.object({
 
 router.post('/signup', async (req, res, next) => {
   try {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const rl = await checkRateLimit(`auth:signup:ip:${ip}`, 10, 60_000);
+    if (!rl.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil((rl.retryAfterMs || 1000) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        error: 'Too many signup attempts. Please wait before trying again.',
+        retryAfterMs: rl.retryAfterMs,
+        limit: rl.limit
+      });
+    }
+
     const parsed = signupSchema.safeParse(req.body || {});
     if (!parsed.success) {
       return res.status(400).json({
@@ -74,6 +87,18 @@ router.post('/signup', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const rl = await checkRateLimit(`auth:login:ip:${ip}`, 20, 60_000);
+    if (!rl.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil((rl.retryAfterMs || 1000) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        error: 'Too many login attempts. Please wait before trying again.',
+        retryAfterMs: rl.retryAfterMs,
+        limit: rl.limit
+      });
+    }
+
     const parsed = loginSchema.safeParse(req.body || {});
     if (!parsed.success) {
       return res.status(400).json({

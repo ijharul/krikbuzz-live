@@ -775,7 +775,7 @@ export default function MatchGraphs({ balls = [], match = null, scorecard = null
             </span>
           </div>
 
-          <div className="p-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Biggest Over */}
             <div
               className="rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#262626] px-3.5 py-3 min-w-0"

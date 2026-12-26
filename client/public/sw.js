@@ -1,9 +1,10 @@
-const STATIC_CACHE = 'krikbuzz-static-v3';
+const STATIC_CACHE = 'krikbuzz-static-v4';
 const API_CACHE = 'krikbuzz-api-v1';
 
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/favicon.svg',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png'
@@ -61,7 +62,7 @@ self.addEventListener('fetch', (event) => {
         .then(async (response) => {
           if (response && response.ok) {
             const clone = response.clone();
-            caches.open(API_CACHE).then((cache) => cache.put(request, clone));
+            caches.open(API_CACHE).then((cache) => cache.put(request, clone).catch(() => {})).catch(() => {});
             return response;
           }
           if (response && (response.status === 502 || response.status === 503 || response.status === 504)) {
@@ -111,7 +112,7 @@ self.addEventListener('fetch', (event) => {
         .then(async (response) => {
           if (response && response.ok) {
             const clone = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', clone));
+            caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', clone).catch(() => {})).catch(() => {});
             return response;
           }
           if (response && (response.status === 502 || response.status === 503 || response.status === 504)) {
@@ -133,7 +134,7 @@ self.addEventListener('fetch', (event) => {
           .then((response) => {
             if (response && response.ok && response.type === 'basic') {
               const clone = response.clone();
-              caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone).catch(() => {})).catch(() => {});
             }
             return response;
           })

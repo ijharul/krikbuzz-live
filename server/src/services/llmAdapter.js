@@ -1,5 +1,11 @@
 import { env } from '../config/env.js';
 
+const modelCooldowns = new Map();
+let geminiCandidates = [];
+let lastActiveModel = null;
+let discoveryCompleted = false;
+let discoveryFailedAt = 0;
+
 export function getActiveProvider() {
   const choice = env.llmProvider;
 
@@ -10,7 +16,7 @@ export function getActiveProvider() {
   if (choice === 'gemini') {
     return {
       provider: 'gemini',
-      model: env.geminiModel,
+      model: lastActiveModel || geminiCandidates[0] || env.geminiModel,
       configured: Boolean(env.geminiApiKey)
     };
   }
@@ -33,7 +39,11 @@ export function getActiveProvider() {
 
   // Default: auto-select first provider with a configured key
   if (env.geminiApiKey) {
-    return { provider: 'gemini', model: env.geminiModel, configured: true };
+    return {
+      provider: 'gemini',
+      model: lastActiveModel || geminiCandidates[0] || env.geminiModel,
+      configured: true
+    };
   }
   if (env.groqApiKey) {
     return { provider: 'groq', model: env.groqModel, configured: true };
@@ -43,11 +53,6 @@ export function getActiveProvider() {
   }
   return { provider: 'fallback', model: 'deterministic', configured: false };
 }
-
-const modelCooldowns = new Map();
-let geminiCandidates = [];
-let discoveryCompleted = false;
-let discoveryFailedAt = 0;
 
 function rankGeminiFlashModel(name) {
   if (/^gemini-3\.\d+-flash$/i.test(name)) return 500 + parseFloat(name.match(/\d+\.\d+/)?.[0] || '0');
@@ -78,7 +83,14 @@ async function discoverGeminiFlashModels(signal) {
     const candidates = (data?.models || [])
       .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
       .map((m) => String(m.name || '').replace(/^models\//, ''))
-      .filter((name) => name.includes('gemini') && name.includes('flash') && !/(tts|image|audio|embedding|thinking|lite-preview|preview-tts|exp-image)/i.test(name));
+      .filter(
+        (name) =>
+          name.includes('gemini') &&
+          name.includes('flash') &&
+          !/(tts|image|audio|embedding|thinking|lite-preview|preview-tts|exp-image|live|native-audio|computer-use|robotics)/i.test(
+            name
+          )
+      );
 
     const unique = Array.from(new Set(candidates)).sort(
       (a, b) => rankGeminiFlashModel(b) - rankGeminiFlashModel(a)
@@ -102,7 +114,7 @@ async function sendGeminiRequest({ model, systemPrompt, userPrompt, maxTokens, t
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const generationConfig = {
     temperature,
-    maxOutputTokens: Math.max(maxTokens, 512)
+    maxOutputTokens: /^gemini-3/i.test(model) ? Math.max(maxTokens, 1024) : Math.max(maxTokens, 512)
   };
   if (/^gemini-2\.5-/i.test(model)) {
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
@@ -129,7 +141,13 @@ async function sendGeminiRequest({ model, systemPrompt, userPrompt, maxTokens, t
 async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperature, signal }) {
   const now = Date.now();
   const baseList = geminiCandidates.length > 0 ? geminiCandidates : [model];
-  const tryOrder = baseList.filter((m) => (modelCooldowns.get(m) || 0) <= now);
+  let tryOrder = baseList.filter((m) => (modelCooldowns.get(m) || 0) <= now);
+
+  if (tryOrder.length === 0 && !discoveryCompleted) {
+    const discovered = await discoverGeminiFlashModels(signal);
+    const retryNow = Date.now();
+    tryOrder = discovered.filter((m) => (modelCooldowns.get(m) || 0) <= retryNow);
+  }
 
   if (tryOrder.length === 0) return null;
 
@@ -158,12 +176,16 @@ async function callGemini({ model, systemPrompt, userPrompt, maxTokens, temperat
         ?.map((part) => part?.text || '')
         .join('')
         .trim();
-      if (text) return { text, model: candidate };
+      if (text) {
+        lastActiveModel = candidate;
+        return { text, model: candidate };
+      }
       return null;
     }
 
     if (res.status === 404) {
       modelCooldowns.set(candidate, Number.POSITIVE_INFINITY);
+      if (lastActiveModel === candidate) lastActiveModel = null;
       console.warn(`[llm] gemini HTTP 404 for ${candidate}; discovering active models`);
       const discovered = await discoverGeminiFlashModels(signal);
       for (const d of discovered) {
@@ -240,7 +262,10 @@ async function callOpenAICompatible({
     signal
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.warn(`[llm] HTTP ${res.status} for ${model}`);
+    return null;
+  }
   const data = await res.json();
   const text = data?.choices?.[0]?.message?.content?.trim();
   return text || null;

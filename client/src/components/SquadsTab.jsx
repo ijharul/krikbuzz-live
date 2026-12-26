@@ -133,7 +133,7 @@ export default function SquadsTab({ match }) {
       {/* Match Details Strip */}
       <section
         aria-label="Match information"
-        className="kb-panel px-5 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3"
+        className="kb-panel px-5 py-3.5 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3"
       >
         <div className="min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
@@ -141,16 +141,6 @@ export default function SquadsTab({ match }) {
           </div>
           <div className="mt-0.5 text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F5F5F5] uppercase">
             {match.format || 'T6'}
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
-            Venue
-          </div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[13.5px] font-medium text-[#0F172A] dark:text-[#F5F5F5] min-w-0">
-            <MapPin className="h-3.5 w-3.5 text-[#0052CC] dark:text-[#F5F5F5] shrink-0" aria-hidden="true" />
-            <span className="truncate">{match.venue || 'TBD'}</span>
           </div>
         </div>
 
@@ -164,12 +154,22 @@ export default function SquadsTab({ match }) {
           </div>
         </div>
 
-        <div className="min-w-0">
+        <div className="col-span-2 sm:col-span-1 min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
             Status
           </div>
           <div className={`mt-0.5 text-[13.5px] font-semibold ${statusMeta.cls}`}>
             {statusMeta.text}
+          </div>
+        </div>
+
+        <div className="col-span-2 sm:col-span-3 min-w-0">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
+            Venue
+          </div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[13.5px] font-medium text-[#0F172A] dark:text-[#F5F5F5] min-w-0">
+            <MapPin className="h-3.5 w-3.5 text-[#0052CC] dark:text-[#F5F5F5] shrink-0" aria-hidden="true" />
+            <span className="truncate">{match.venue || 'TBD'}</span>
           </div>
         </div>
       </section>

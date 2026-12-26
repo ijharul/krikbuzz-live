@@ -593,7 +593,7 @@ export default function AskMatch({ matchId, onAsk, matchStatus }) {
               onChange={(e) => setQuestion(e.target.value)}
               disabled={loading}
               placeholder={
-                listening ? 'Speak your question…' : 'Ask about runs, wickets, players…'
+                listening ? 'Speak your question…' : 'Ask about score, players…'
               }
               className="block w-full rounded-lg border border-[#CBD5E1] bg-white pl-3 pr-10 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0052CC] focus:outline-none focus:ring-1 focus:ring-[#0052CC]/25 disabled:opacity-60 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:placeholder:text-[#64748B] dark:focus:border-[#F5F5F5] dark:focus:ring-white/20"
             />

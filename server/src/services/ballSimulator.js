@@ -39,7 +39,7 @@ const WEIGHTED_OUTCOMES = [
 
 const WICKET_TYPES = ['caught', 'caught', 'bowled', 'bowled', 'lbw', 'runout', 'stumped'];
 
-function withMatchLock(matchId, task) {
+export function withMatchLock(matchId, task) {
   const key = String(matchId).toLowerCase();
   const previous = matchLocks.get(key) || Promise.resolve();
   const current = previous.catch(() => {}).then(task);
