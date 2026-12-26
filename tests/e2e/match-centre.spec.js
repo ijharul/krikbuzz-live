@@ -290,3 +290,62 @@ test('first-load offline PWA caches app shell and scorecard for offline reload',
     await page.context().setOffline(false);
   }
 });
+
+test('voice Ask the Match transcribes microphone input and reads grounded answer aloud', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop voice input and speech synthesis verification');
+  const errors = trackErrors(page);
+
+  await page.addInitScript(() => {
+    window.__spokenTexts = [];
+    class MockSpeechRecognition {
+      start() {
+        this.onstart?.();
+        setTimeout(() => {
+          this.onresult?.({
+            resultIndex: 0,
+            results: [{ isFinal: true, 0: { transcript: 'Who is the top scorer?' } }]
+          });
+          this.onend?.();
+        }, 60);
+      }
+      stop() {}
+    }
+    window.SpeechRecognition = MockSpeechRecognition;
+    window.webkitSpeechRecognition = MockSpeechRecognition;
+    window.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = 'en-US';
+        this.rate = 1;
+      }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel() {},
+        speak(utterance) {
+          window.__spokenTexts.push(utterance?.text || '');
+          setTimeout(() => utterance?.onend?.(), 20);
+        }
+      }
+    });
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Live match scoreboard' })).toBeVisible();
+  await expect.poll(() => getCommentaryCount(page), { timeout: 15_000 }).toBeGreaterThan(0);
+
+  await openAskTab(page, false);
+  await page.getByRole('button', { name: 'Ask with voice microphone' }).click();
+
+  const askLog = page.getByRole('log', { name: 'Match Q&A conversation' });
+  await expect(askLog.getByText('Who is the top scorer?')).toBeVisible({ timeout: 10_000 });
+  await expect(askLog.getByText('Verified from scorecard')).toBeVisible({ timeout: 15_000 });
+
+  await askLog.getByRole('button', { name: 'Read answer aloud' }).first().click();
+  const spoken = await page.evaluate(() => window.__spokenTexts);
+  expect(spoken.length).toBe(1);
+  expect(spoken[0].trim().length).toBeGreaterThan(5);
+
+  errors.assertClean();
+});

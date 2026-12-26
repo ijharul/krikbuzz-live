@@ -141,8 +141,12 @@ export function createMatchWsClient({
         lastSeq = repSeq;
       }
       const replayedCount = Number(payload.replayedCount ?? 0);
+      const truncated = Boolean(payload.truncated);
+      const earliestAvailableSeq = Number.isFinite(Number(payload.earliestAvailableSeq))
+        ? Number(payload.earliestAvailableSeq)
+        : null;
       setStatus('live');
-      onReplayComplete?.({ replayedCount, lastSeq });
+      onReplayComplete?.({ replayedCount, lastSeq, truncated, earliestAvailableSeq });
       onMessage?.(payload, { lastSeq });
       return;
     }

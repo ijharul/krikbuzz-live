@@ -87,6 +87,18 @@ export async function removeSubscription(endpoint) {
 
 const PUSH_COOLDOWN_MS = 45_000;
 const lastPushAt = new Map();
+let sendNotificationImpl = (sub, payload, opts) => webpush.sendNotification(sub, payload, opts);
+
+export function __setPushTestHooks({ sendNotification, clearCooldowns } = {}) {
+  if (typeof sendNotification === 'function') {
+    sendNotificationImpl = sendNotification;
+  } else if (sendNotification === null) {
+    sendNotificationImpl = (sub, payload, opts) => webpush.sendNotification(sub, payload, opts);
+  }
+  if (clearCooldowns) {
+    lastPushAt.clear();
+  }
+}
 
 export async function sendWicketPush(match, ball) {
   if (!pushEnabled || !match?.matchId || !ball?.isWicket) {
@@ -123,7 +135,7 @@ export async function sendWicketPush(match, ball) {
   await Promise.allSettled(
     subscriptions.map(async (sub) => {
       try {
-        await webpush.sendNotification(
+        await sendNotificationImpl(
           { endpoint: sub.endpoint, keys: sub.keys },
           payload,
           { TTL: 60 }

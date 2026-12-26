@@ -578,7 +578,7 @@ export default function App() {
           setIsOffline(true);
         }
       },
-      onReplayComplete: ({ replayedCount, lastSeq: syncedSeq }) => {
+      onReplayComplete: ({ replayedCount, lastSeq: syncedSeq, truncated }) => {
         if (typeof syncedSeq === 'number' && syncedSeq >= lastSeqRef.current) {
           setLastSeq(syncedSeq);
         }
@@ -586,6 +586,15 @@ export default function App() {
           setReplayCount(replayedCount);
           if (replayBadgeTimerRef.current) clearTimeout(replayBadgeTimerRef.current);
           replayBadgeTimerRef.current = setTimeout(() => setReplayCount(0), 6000);
+        }
+        if (truncated) {
+          void loadMatchData(activeMatchId, { silent: true });
+          pushToast(
+            'Reconnected after a long gap — refreshed full match scorecard.',
+            'info',
+            4000
+          );
+        } else if (replayedCount > 0) {
           pushToast(
             `Caught up: ${replayedCount} missed ${replayedCount === 1 ? 'ball' : 'balls'} replayed.`,
             'info',
