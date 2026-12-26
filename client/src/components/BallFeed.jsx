@@ -1,6 +1,22 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Inbox } from 'lucide-react';
 import { computeOverSummaries, getBallBadgeStyle } from '../lib/cricketStats.js';
+import { formatBallCommentary } from '../lib/hinglishCommentary.js';
+
+const COMMENTARY_LANG_KEY = 'krikbuzz_commentary_lang';
+
+const LANG_OPTIONS = [
+  { id: 'en', label: 'EN' },
+  { id: 'hinglish', label: 'Hinglish' }
+];
+
+function readInitialLang() {
+  try {
+    return localStorage.getItem(COMMENTARY_LANG_KEY) === 'hinglish' ? 'hinglish' : 'en';
+  } catch {
+    return 'en';
+  }
+}
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -196,6 +212,17 @@ export default function BallFeed({
   loading = false
 }) {
   const tabRefs = useRef([]);
+  const [lang, setLang] = useState(readInitialLang);
+
+  const handleLangChange = (next) => {
+    const normalized = next === 'hinglish' ? 'hinglish' : 'en';
+    setLang(normalized);
+    try {
+      localStorage.setItem(COMMENTARY_LANG_KEY, normalized);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  };
 
   const orderedBalls = useMemo(() => {
     const safe = Array.isArray(balls) ? balls : [];
@@ -270,15 +297,42 @@ export default function BallFeed({
       {/* Polite screen-reader live announcement for newest delivery */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {latestBall
-          ? `${formatOverLabel(latestBall)} ${latestBall.bowler} to ${latestBall.striker}, ${latestBall.label || ''}. ${latestBall.commentary || ''}`
+          ? `${formatOverLabel(latestBall)} ${latestBall.bowler} to ${latestBall.striker}, ${latestBall.label || ''}. ${formatBallCommentary(latestBall, lang)}`
           : ''}
       </div>
 
       {/* Top Header & Segmented Filter Tabs */}
       <div className="kb-header-row px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5]">
-          Commentary
-        </h2>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="text-[14px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F5F5F5] whitespace-nowrap">
+            Commentary
+          </h2>
+
+          <div
+            role="group"
+            aria-label="Commentary language"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#EEF2F6]/80 dark:bg-[#141414] p-0.5"
+          >
+            {LANG_OPTIONS.map((option) => {
+              const active = lang === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleLangChange(option.id)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-semibold leading-none whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-white dark:bg-[#2A2A2A] text-[#0052CC] dark:text-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none'
+                      : 'text-[#475569] dark:text-[#9E9E9E] hover:text-[#0F172A] dark:hover:text-[#FFFFFF]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div
           role="tablist"
@@ -371,7 +425,7 @@ export default function BallFeed({
               const isWideText = badge.text.length > 2;
               const isLatest = index === 0 && ball.seq === orderedBalls[0]?.seq;
               const isWicket = isWicketBall(ball);
-              const commentaryText = typeof ball.commentary === 'string' ? ball.commentary.trim() : '';
+              const commentaryText = formatBallCommentary(ball, lang);
               const completedSummary =
                 filter === 'all'
                   ? overEndSummaryByBall.get(ball) ||

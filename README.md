@@ -36,7 +36,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 | M3 | Realtime WS (<1s) and reconnect replay | Done | `/ws?matchId=<id>&since=<seq>` buffers live balls while querying MongoDB, replays missed balls in order, and deduplicates with `highestSentSeq`. Tested locally at ~20ms max (2.55ms spread) across 50 clients and 50/50 with exact replay on Render. |
 | M4 | Over predictions and leaderboard | Done | Buckets `0-5`, `6-10`, and `11+`. Locked when the over starts (`409`), unique index blocks duplicate picks (`409`), scored 10/3/0 after each over, leaderboard pushed live over WS. |
 | M5 | Fan chat (realtime, 5/10s, AI mod) | Done | Per-match live chat, 5 messages per 10s limit (`429` with `Retry-After`), rule-based blocklist plus optional LLM moderation (`422`). |
-| M6 | Grounded AI commentary and Q&A | Done | Ball commentary runs async after the WS broadcast so it never slows down the feed. `/ask` refuses out-of-scope questions, checks every number against the match snapshot, and falls back to template answers if anything fails verification. |
+| M6 | Grounded AI commentary and Q&A | Done | Ball commentary runs async after the WS broadcast so it never slows down the feed, with an `EN \| Hinglish` deterministic grounded toggle in `BallFeed.jsx`. `/ask` refuses out-of-scope questions, checks every number against the match snapshot, and falls back to template answers if anything fails verification. |
 | M7 | Product quality and accessibility | Done | 3-column desktop layout and mobile tab nav, light and dark modes, minimal bat-and-ball pitch animation (direct SVG refs, zero React re-renders per frame), SVG flags, scorecard, Manhattan/worm graphs, key moments, squads, centered auth modal, keyboard shortcuts (`1-4`, `T`, `M`), loading/empty/error states, and `aria-live` updates. |
 | G1 | Scale WS across 2 instances (Redis) | Done | `pubsub.js` switches to Redis pub/sub when `REDIS_URL` is set, and rate limiting uses Redis sorted sets. |
 | G2 | AI innings summary (3 highlights) | Done | Generated and stored when an innings ends, broadcast over WS, shown in `InningsSummaryCard`. |
@@ -185,10 +185,14 @@ Those defaults only apply when `NODE_ENV !== "production"`. On Render, passwords
 npm run test:unit
 npm run test:contract
 npm test
+npm run test:redis
+npm run test:e2e
 npm run test:load -- wss://<your-live-url>/ws?matchId=demo --clients=50 --balls=3 --check-replay
 ```
 
-All 29 unit and contract tests pass locally against `mongodb-memory-server`.
+All 29 unit and contract tests pass locally against `mongodb-memory-server`. Two additional CI checks are wired into `.github/workflows/ci.yml`:
+- **`npm run test:redis`** (`redis-pubsub` job): runs a real 2-instance (`app-1` + `app-2`) Redis 7 Pub/Sub and distributed rate-limit integration test against a `redis:7-alpine` service container.
+- **`npm run test:e2e`** (`e2e` job): runs a Playwright Chromium E2E suite across desktop (`1440×900`) and mobile (`390×844`) viewports (installed via `--no-save` in CI to keep Render builds lightweight). To run locally, install `@playwright/test` without saving (`npm install --no-save @playwright/test && npx playwright install chromium`) and optionally point at a deployed instance with `E2E_URL=https://<your-url>`.
 
 ## Deploying on Render (Plain Node.js)
 

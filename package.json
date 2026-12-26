@@ -16,7 +16,9 @@
     "test": "npm test --workspace=server",
     "test:unit": "npm run test:unit --workspace=server",
     "test:contract": "npm run test:contract --workspace=server",
-    "test:load": "node server/tests/load/ws-50-clients.js"
+    "test:load": "node server/tests/load/ws-50-clients.js",
+    "test:redis": "node server/tests/integration/redis-two-instances.js",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=20"
