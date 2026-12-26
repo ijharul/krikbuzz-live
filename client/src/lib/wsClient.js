@@ -7,14 +7,18 @@ export function createMatchWsClient({
   initialSeq = 0,
   onStatus,
   onMessage,
-  onReplayComplete
+  onReplayComplete,
+  onTelemetry
 }) {
   let ws = null;
   let lastSeq = Number(initialSeq) || 0;
+  let lastLatencyMs = null;
   let hasConnectedOnce = false;
   let stopped = false;
+  let simulatingDisconnect = false;
   let attempt = 0;
   let reconnectTimer = null;
+  let simulatedReconnectTimer = null;
   let status = 'connecting';
   let seenSeqs = new Set();
 
@@ -31,6 +35,13 @@ export function createMatchWsClient({
     }
   }
 
+  function clearSimulatedReconnectTimer() {
+    if (simulatedReconnectTimer) {
+      clearTimeout(simulatedReconnectTimer);
+      simulatedReconnectTimer = null;
+    }
+  }
+
   function buildUrl() {
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
@@ -43,7 +54,7 @@ export function createMatchWsClient({
   }
 
   function scheduleReconnect() {
-    if (stopped) return;
+    if (stopped || simulatingDisconnect) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('offline');
       return;
@@ -108,8 +119,17 @@ export function createMatchWsClient({
       }
       if (payload.replay) {
         setStatus('replaying');
-      } else if (status !== 'live') {
-        setStatus('live');
+      } else {
+        if (payload.timestamp) {
+          const parsedTs = Date.parse(payload.timestamp);
+          if (Number.isFinite(parsedTs)) {
+            lastLatencyMs = Math.max(0, Math.min(30000, Date.now() - parsedTs));
+            onTelemetry?.({ lastLatencyMs, lastSeq });
+          }
+        }
+        if (status !== 'live') {
+          setStatus('live');
+        }
       }
       onMessage?.(payload, { lastSeq });
       return;
@@ -163,13 +183,13 @@ export function createMatchWsClient({
 
     ws.onclose = () => {
       ws = null;
-      if (stopped) return;
+      if (stopped || simulatingDisconnect) return;
       scheduleReconnect();
     };
   }
 
   function handleOnline() {
-    if (stopped) return;
+    if (stopped || simulatingDisconnect) return;
     attempt = 0;
     if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
       openSocket();
@@ -179,6 +199,8 @@ export function createMatchWsClient({
   function handleOffline() {
     if (stopped) return;
     clearReconnectTimer();
+    clearSimulatedReconnectTimer();
+    simulatingDisconnect = false;
     setStatus('offline');
     if (ws) {
       try {
@@ -198,7 +220,9 @@ export function createMatchWsClient({
     },
     disconnect() {
       stopped = true;
+      simulatingDisconnect = false;
       clearReconnectTimer();
+      clearSimulatedReconnectTimer();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       if (ws) {
@@ -214,10 +238,40 @@ export function createMatchWsClient({
         ws = null;
       }
     },
+    simulateDisconnect(durationMs = 5000) {
+      if (stopped) return;
+      clearReconnectTimer();
+      clearSimulatedReconnectTimer();
+      const ms = Math.max(1000, Math.min(10000, Number(durationMs) || 5000));
+      simulatingDisconnect = true;
+      setStatus('reconnecting');
+      if (ws) {
+        const activeWs = ws;
+        ws = null;
+        activeWs.onopen = null;
+        activeWs.onmessage = null;
+        activeWs.onerror = null;
+        activeWs.onclose = null;
+        try {
+          activeWs.close();
+        } catch {
+          // Ignore close error
+        }
+      }
+      simulatedReconnectTimer = setTimeout(() => {
+        simulatedReconnectTimer = null;
+        simulatingDisconnect = false;
+        if (stopped) return;
+        attempt = 0;
+        openSocket();
+      }, ms);
+    },
     reconnectNow() {
       if (stopped) return;
+      simulatingDisconnect = false;
       attempt = 0;
       clearReconnectTimer();
+      clearSimulatedReconnectTimer();
       if (ws) {
         try {
           ws.close();
@@ -236,6 +290,7 @@ export function createMatchWsClient({
     },
     resetState() {
       lastSeq = 0;
+      lastLatencyMs = null;
       seenSeqs = new Set();
     },
     getLastSeq() {
@@ -243,6 +298,9 @@ export function createMatchWsClient({
     },
     getStatus() {
       return status;
+    },
+    getTelemetry() {
+      return { lastLatencyMs, lastSeq, status };
     }
   };
 }

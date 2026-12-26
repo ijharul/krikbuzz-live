@@ -3,7 +3,9 @@ import {
   BarChart3,
   ClipboardList,
   MessageSquareText,
-  Users
+  RefreshCw,
+  Users,
+  WifiOff
 } from 'lucide-react';
 import { computeCurrentPartnership, getTeamColor } from '../lib/cricketStats.js';
 import TeamFlag from './TeamFlag.jsx';
@@ -83,6 +85,47 @@ function formatRate(value) {
   return Number.isFinite(num) ? num.toFixed(2) : '0.00';
 }
 
+function getStreamStatusMeta(wsStatus) {
+  switch (String(wsStatus || '').toLowerCase()) {
+    case 'live':
+      return {
+        label: 'Live',
+        dotClass: 'bg-emerald-500 dark:bg-emerald-400',
+        textClass: 'text-emerald-700 dark:text-emerald-400',
+        pulse: false
+      };
+    case 'replaying':
+      return {
+        label: 'Syncing…',
+        dotClass: 'bg-amber-500 dark:bg-amber-400',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        pulse: true
+      };
+    case 'connecting':
+      return {
+        label: 'Syncing…',
+        dotClass: 'bg-amber-500 dark:bg-amber-400',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        pulse: true
+      };
+    case 'reconnecting':
+      return {
+        label: 'Reconnecting…',
+        dotClass: 'bg-amber-500 dark:bg-amber-400',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        pulse: true
+      };
+    case 'offline':
+    default:
+      return {
+        label: 'Offline',
+        dotClass: 'bg-slate-400 dark:bg-slate-500',
+        textClass: 'text-[#64748B] dark:text-[#9E9E9E]',
+        pulse: false
+      };
+  }
+}
+
 export default function SidebarNav({
   matches = [],
   activeMatchId,
@@ -92,7 +135,13 @@ export default function SidebarNav({
   snapshot,
   scorecard,
   match,
-  balls = []
+  balls = [],
+  wsStatus = 'live',
+  lastSeq = 0,
+  lastLatencyMs = null,
+  replayCount = 0,
+  disconnectCountdown = 0,
+  onSimulateDisconnect
 }) {
   const viewRefs = useRef([]);
 
@@ -211,6 +260,14 @@ export default function SidebarNav({
       )
       .reduce((acc, b) => acc + Number(b?.extras || 0), 0);
   }, [activeInningsObj, balls, currentInningsNum, inn1, inn2, match?.currentCycle, scorecard?.current]);
+
+  const streamMeta = getStreamStatusMeta(wsStatus);
+  const isOffline = String(wsStatus || '').toLowerCase() === 'offline';
+  const isSimulating = Number(disconnectCountdown || 0) > 0;
+  const formattedLatency =
+    lastLatencyMs != null && Number.isFinite(Number(lastLatencyMs))
+      ? `${Math.round(Number(lastLatencyMs))}ms`
+      : '—';
 
   const handleViewKeyDown = (event, index) => {
     const total = VIEW_ITEMS.length;
@@ -470,6 +527,68 @@ export default function SidebarNav({
               {extrasTotal}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Section 4: STREAM & REPLAY */}
+      <section aria-label="Stream and replay status">
+        <h2 className="px-2 mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] kb-muted">
+          Stream &amp; Replay
+        </h2>
+        <div className="kb-panel p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold leading-none ${streamMeta.textClass}`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full shrink-0 ${streamMeta.dotClass} ${
+                  streamMeta.pulse ? 'animate-pulse' : ''
+                }`}
+                aria-hidden="true"
+              />
+              {streamMeta.label}
+            </span>
+            <span className="inline-flex items-center rounded border border-[#E2E8F0] dark:border-[#303030] bg-[#F1F5F9] dark:bg-[#242424] px-1.5 py-0.5 text-[10px] font-semibold tabular kb-secondary leading-none">
+              {`seq #${Number(lastSeq || 0)}`}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-[11px] leading-none">
+            <span className="kb-muted tabular">
+              Latency:{' '}
+              <span className="font-semibold text-[#334155] dark:text-[#E5E5E5]">
+                {formattedLatency}
+              </span>
+            </span>
+            {Number(replayCount || 0) > 0 && (
+              <span className="inline-flex items-center rounded border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 text-[10px] font-semibold tabular text-emerald-700 dark:text-emerald-300 leading-none">
+                {`Synced +${Number(replayCount)}`}
+              </span>
+            )}
+          </div>
+
+          {onSimulateDisconnect && (
+            <div className="pt-2.5 border-t kb-divider">
+              <button
+                type="button"
+                onClick={() => onSimulateDisconnect()}
+                disabled={isSimulating || isOffline}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#303030] bg-[#F8FAFC] dark:bg-[#1F1F1F] hover:bg-[#F1F5F9] dark:hover:bg-[#262626] px-2.5 py-1.5 text-[11px] font-medium text-[#334155] dark:text-[#D4D4D4] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSimulating ? (
+                  <>
+                    <RefreshCw className="h-3 w-3 shrink-0 animate-spin" aria-hidden="true" />
+                    <span className="tabular">{`Reconnecting in ${Number(disconnectCountdown)}s…`}</span>
+                  </>
+                ) : (
+                  <>
+                    <WifiOff className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>Test 5s disconnect</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </aside>

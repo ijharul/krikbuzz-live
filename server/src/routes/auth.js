@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { User } from '../db/models.js';
 import { formatUser, requireAuth, signToken } from '../middleware/auth.js';
 import { checkRateLimit } from '../services/rateLimiter.js';
@@ -116,6 +118,58 @@ router.post('/login', async (req, res, next) => {
     const match = await bcrypt.compare(password, userDoc.passwordHash);
     if (!match) {
       return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const user = formatUser(userDoc);
+    const token = signToken(user);
+
+    return res.status(200).json({ token, user });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/demo', async (req, res, next) => {
+  try {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const rl = await checkRateLimit(`auth:demo:ip:${ip}`, 10, 60_000);
+    if (!rl.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil((rl.retryAfterMs || 1000) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        error: 'Too many demo login attempts. Please wait before trying again.',
+        retryAfterMs: rl.retryAfterMs,
+        limit: rl.limit
+      });
+    }
+
+    const demoEmail = env.seedFanEmail;
+    let userDoc = await User.findOne({ email: demoEmail }).lean();
+
+    if (userDoc && userDoc.role !== 'fan') {
+      return res.status(403).json({ error: 'Demo fan account is unavailable' });
+    }
+
+    if (!userDoc) {
+      const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+      try {
+        userDoc = await User.create({
+          email: demoEmail,
+          name: env.seedFanName || 'Arjun Fan',
+          role: 'fan',
+          passwordHash
+        });
+      } catch (createErr) {
+        if (createErr?.code === 11000) {
+          userDoc = await User.findOne({ email: demoEmail }).lean();
+        } else {
+          throw createErr;
+        }
+      }
+    }
+
+    if (!userDoc || userDoc.role !== 'fan') {
+      return res.status(403).json({ error: 'Demo fan account is unavailable' });
     }
 
     const user = formatUser(userDoc);

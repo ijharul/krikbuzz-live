@@ -23,6 +23,7 @@ import CreateMatchModal from './components/CreateMatchModal.jsx';
 import {
   askMatch,
   createMatch,
+  demoLogin as apiDemoLogin,
   fetchBallsSince,
   fetchChat,
   fetchLeaderboard,
@@ -228,6 +229,8 @@ export default function App() {
     typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'connecting'
   );
   const [replayCount, setReplayCount] = useState(0);
+  const [lastLatencyMs, setLastLatencyMs] = useState(null);
+  const [disconnectCountdown, setDisconnectCountdown] = useState(0);
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
@@ -260,6 +263,7 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const wsClientRef = useRef(null);
   const replayBadgeTimerRef = useRef(null);
+  const disconnectIntervalRef = useRef(null);
   const lastSeqRef = useRef(0);
   const latestStateRef = useRef({});
 
@@ -549,12 +553,23 @@ export default function App() {
     setChatMessages([]);
     setReplayCount(0);
     setLastSeq(0);
+    setLastLatencyMs(null);
+    setDisconnectCountdown(0);
+    if (disconnectIntervalRef.current) {
+      clearInterval(disconnectIntervalRef.current);
+      disconnectIntervalRef.current = null;
+    }
 
     loadMatchData(activeMatchId);
 
     const client = createMatchWsClient({
       matchId: activeMatchId,
       initialSeq: 0,
+      onTelemetry: ({ lastLatencyMs: ms } = {}) => {
+        if (typeof ms === 'number' && Number.isFinite(ms)) {
+          setLastLatencyMs(ms);
+        }
+      },
       onStatus: (nextStatus) => {
         setWsStatus(nextStatus);
         if (nextStatus === 'live') {
@@ -895,6 +910,10 @@ export default function App() {
 
     return () => {
       if (replayBadgeTimerRef.current) clearTimeout(replayBadgeTimerRef.current);
+      if (disconnectIntervalRef.current) {
+        clearInterval(disconnectIntervalRef.current);
+        disconnectIntervalRef.current = null;
+      }
       client.disconnect();
       wsClientRef.current = null;
     };
@@ -936,6 +955,39 @@ export default function App() {
     },
     [activeMatchId, loadMyPredictions, pushToast]
   );
+
+  const handleDemoLogin = useCallback(async () => {
+    const res = await apiDemoLogin();
+    if (res?.token) setToken(res.token);
+    setUser(res?.user || null);
+    setAuthModalOpen(false);
+    pushToast(`Signed in as ${res?.user?.name || 'Demo Fan'} (Demo Fan)`, 'info', 3000);
+    loadMyPredictions(activeMatchId);
+    return res;
+  }, [activeMatchId, loadMyPredictions, pushToast]);
+
+  const handleSimulateDisconnect = useCallback(() => {
+    if (!wsClientRef.current) return;
+    if (disconnectIntervalRef.current) {
+      clearInterval(disconnectIntervalRef.current);
+      disconnectIntervalRef.current = null;
+    }
+    wsClientRef.current.simulateDisconnect?.(5000);
+    setDisconnectCountdown(5);
+    pushToast('Simulating 5s disconnect — catching up via ?since=…', 'info', 3500);
+    disconnectIntervalRef.current = setInterval(() => {
+      setDisconnectCountdown((prev) => {
+        if (prev <= 1) {
+          if (disconnectIntervalRef.current) {
+            clearInterval(disconnectIntervalRef.current);
+            disconnectIntervalRef.current = null;
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, [pushToast]);
 
   const handleLogout = useCallback(() => {
     clearToken();
@@ -1269,6 +1321,12 @@ export default function App() {
               scorecard={scorecard}
               match={match}
               balls={balls}
+              wsStatus={wsStatus}
+              lastSeq={lastSeq}
+              lastLatencyMs={lastLatencyMs}
+              replayCount={replayCount}
+              disconnectCountdown={disconnectCountdown}
+              onSimulateDisconnect={handleSimulateDisconnect}
             />
           </div>
 
@@ -1421,6 +1479,7 @@ export default function App() {
                 leaderboard={leaderboard}
                 user={user}
                 onOpenAuth={handleOpenAuth}
+                onDemoLogin={handleDemoLogin}
                 onSubmitPrediction={handleSubmitPrediction}
                 leaderboardLoading={loadingLeaderboard}
               />
@@ -1436,6 +1495,7 @@ export default function App() {
                 messages={chatMessages}
                 user={user}
                 onOpenAuth={handleOpenAuth}
+                onDemoLogin={handleDemoLogin}
                 onSendMessage={handleSendChat}
                 loading={loadingChat}
                 connectionStatus={wsStatus}
@@ -1469,6 +1529,7 @@ export default function App() {
         onClose={() => setAuthModalOpen(false)}
         onLogin={handleLogin}
         onSignup={handleSignup}
+        onDemoLogin={handleDemoLogin}
       />
 
       <CreateMatchModal

@@ -169,6 +169,10 @@ export function login({ email, password }) {
   });
 }
 
+export async function demoLogin() {
+  return apiRequest('/api/auth/demo', { method: 'POST' });
+}
+
 export function fetchMe() {
   return apiRequest('/api/auth/me', { auth: true });
 }

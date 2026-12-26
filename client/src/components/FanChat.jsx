@@ -5,11 +5,13 @@ import {
   Clock,
   ChevronDown,
   LogIn,
-  Loader2
+  Loader2,
+  Zap
 } from 'lucide-react';
 
 const MAX_LENGTH = 400;
 const NEAR_BOTTOM_PX = 96;
+const QUICK_CHEERS = ['SIX!', 'What a ball!', 'WICKET!', 'Great spell!'];
 
 function getInitial(name) {
   const cleaned = String(name || 'F').trim();
@@ -40,6 +42,7 @@ export default function FanChat({
   messages = [],
   user,
   onOpenAuth,
+  onDemoLogin,
   onSendMessage,
   loading = false,
   connectionStatus = 'live'
@@ -47,6 +50,7 @@ export default function FanChat({
   const safeMessages = Array.isArray(messages) ? messages : [];
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [alert, setAlert] = useState(null);
   const [showJumpButton, setShowJumpButton] = useState(false);
@@ -100,15 +104,14 @@ export default function FanChat({
     setShowJumpButton(false);
   };
 
-  const handleSend = async (e) => {
-    e?.preventDefault?.();
+  const sendText = async (rawText, { clearInput = false } = {}) => {
     if (!user) {
       onOpenAuth?.('login');
       return;
     }
     if (sending || cooldown > 0) return;
 
-    const trimmed = text.trim();
+    const trimmed = String(rawText ?? '').trim();
     if (!trimmed) return;
 
     setSending(true);
@@ -116,7 +119,7 @@ export default function FanChat({
 
     try {
       await onSendMessage?.(trimmed);
-      setText('');
+      if (clearInput) setText('');
       isNearBottomRef.current = true;
       setShowJumpButton(false);
       textareaRef.current?.focus();
@@ -153,6 +156,27 @@ export default function FanChat({
       }
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleSend = async (e) => {
+    e?.preventDefault?.();
+    await sendText(text, { clearInput: true });
+  };
+
+  const handleDemoLogin = async () => {
+    if (demoBusy || !onDemoLogin) return;
+    setDemoBusy(true);
+    setAlert(null);
+    try {
+      await onDemoLogin();
+    } catch (err) {
+      setAlert({
+        type: 'error',
+        message: err?.message || 'Could not start demo session right now. Please try again.'
+      });
+    } finally {
+      setDemoBusy(false);
     }
   };
 
@@ -337,21 +361,57 @@ export default function FanChat({
         )}
 
         {!user ? (
-          <div className="flex items-center justify-between gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 dark:border-[#2E2E2E] dark:bg-[#1A1A1A]">
-            <span className="text-xs kb-secondary truncate">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 dark:border-[#2E2E2E] dark:bg-[#1A1A1A]">
+            <span className="text-xs kb-secondary">
               Sign in to join the conversation.
             </span>
-            <button
-              type="button"
-              onClick={() => onOpenAuth?.('login')}
-              className="kb-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
-            >
-              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign in
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenAuth?.('login')}
+                className="kb-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                Sign in
+              </button>
+              {onDemoLogin && (
+                <button
+                  type="button"
+                  onClick={handleDemoLogin}
+                  disabled={demoBusy}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F4F6FA] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:hover:border-[#454545] dark:hover:bg-[#262626]"
+                >
+                  {demoBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Zap className="h-3 w-3 text-[#0052CC] dark:text-[#F5F5F5]" aria-hidden="true" />
+                  )}
+                  Try Demo Fan
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSend} className="space-y-2">
+            {cooldown <= 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Quick cheer messages"
+              >
+                {QUICK_CHEERS.map((cheer) => (
+                  <button
+                    key={cheer}
+                    type="button"
+                    disabled={sending}
+                    onClick={() => sendText(cheer, { clearInput: false })}
+                    className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-medium text-[#334155] transition-colors hover:border-[#0052CC] hover:bg-[#EFF4FC] hover:text-[#0052CC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#D4D4D4] dark:hover:border-[#525252] dark:hover:bg-[#262626] dark:hover:text-[#F5F5F5]"
+                  >
+                    {cheer}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-end gap-2">
               <div className="flex-1 min-w-0">
                 <label htmlFor="fan-chat-input" className="sr-only">

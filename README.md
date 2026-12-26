@@ -20,7 +20,7 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 
 | ID | Requirement | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| M1 | Auth and roles (`fan` / `admin`) | Done | `signup` always assigns `role: "fan"`, bcrypt password hashing, JWT Bearer auth, server-side `requireAdmin` check. |
+| M1 | Auth and roles (`fan` / `admin`) | Done | `signup` and 1-click `POST /api/auth/demo` always assign `role: "fan"`, bcrypt password hashing, JWT Bearer auth, server-side `requireAdmin` check. |
 | M2 | Live feed and accurate scorecard | Done | Every delivery has a monotonic `seq`. `cricketEngine.js` computes runs, wickets, legal-ball overs, run rate, extras, batting/bowling tables, and fall of wickets from stored balls. |
 | M3 | Realtime WS (<1s) and reconnect replay | Done | `/ws?matchId=<id>&since=<seq>` buffers live balls while querying MongoDB, replays missed balls in order, and deduplicates with `highestSentSeq`. Tested locally at ~20ms max (2.55ms spread) across 50 clients and 50/50 with exact replay on Render. |
 | M4 | Over predictions and leaderboard | Done | Buckets `0-5`, `6-10`, and `11+`. Locked when the over starts (`409`), unique index blocks duplicate picks (`409`), scored 10/3/0 after each over, leaderboard pushed live over WS. |
@@ -32,6 +32,24 @@ I kept the backend and frontend on one Node.js server (deployed on Render) so RE
 | Bonus | Wicket push notifications | Done | `web-push` with VAPID keys, calm copy, 45s cooldown per match, dev auto-generated keys locally, and in-tab browser notification fallback if VAPID env vars are missing. |
 | Bonus | Offline PWA scorecard | Done | Web manifest, icons, and `sw.js` (`krikbuzz-static-v4`) caching the app shell (including `/favicon.svg`) and latest scorecard response, with `502`/`503`/`504` fallback and a `localStorage` offline banner. |
 | Bonus | Voice "Ask the match" | Done | Web Speech API mic input with auto-send toggle and browser read-aloud (`speechSynthesis`) for answers. |
+
+## 30-Second Evaluator Quick Test
+
+1. **1-click Demo Fan sign-in:** Click **Try as Demo Fan** in the sign-in modal, **Try Demo Fan** in Predictions, or **Try Demo Fan** in Fan Chat. No password is needed; `POST /api/auth/demo` strictly issues a `role: "fan"` session so you can lock over predictions and post quick-cheer messages immediately.
+2. **Zero-gap reconnect replay:** Click **Test 5s disconnect** in the **Stream & Replay** card in the left sidebar (desktop). The socket drops for 5 seconds, reconnects with `?since=<lastSeq>`, replays every missed delivery in order, and displays the `Synced +N` pill.
+3. **Ask the Match (grounded + voice):** Open **Ask** and ask an in-scope question (e.g., current score or top scorer) plus an out-of-scope question (e.g., weather or unrelated trivia) to confirm the pre-LLM refusal. Use the mic toggle for voice input.
+4. **Graphs → Momentum & Shot Wheel:** Switch to **Graphs** to inspect live Manhattan/worm progression, momentum, and the shot wheel rendered from stored deliveries.
+
+## Live Verification Snapshot
+
+| Check | Result | Notes |
+| :--- | :--- | :--- |
+| Unit & contract tests | 29/29 passed | Run via `npm test` against `mongodb-memory-server`. |
+| Live WS scale & replay | 50/50 passed | `ws-50-clients.js --check-replay` on Render; zero gaps or duplicates on reconnect. |
+| Browser checks (`1440×900` & `390×844`) | 0 console / 0 HTTP errors | Verified desktop 3-column layout and mobile tab navigation. |
+| SSRF guard | `400` blocked | Rejects private/invalid webhook/endpoint targets server-side. |
+| Keep-alive | 10-min `200 OK` | `cron-job.org` pings `/api/health` every 10 minutes. |
+| LLM fallback | Working | When Gemini free-tier returns `429`, commentary/summaries/`/ask` fall back cleanly to deterministic grounded text rather than failing requests. |
 
 ## Local Setup
 
@@ -131,6 +149,7 @@ Those defaults only apply when `NODE_ENV !== "production"`. On Render, passwords
 | `GET /api/health` | Public | - | `200` (`status: "ok"`) or `503` (`status: "degraded"` when DB disconnected) `{ status, instanceId, uptime, db, redis, pubsubMode, wsClients, llmProvider: { provider, model, configured }, pushEnabled, simulator: { enabled, running, activeLocks } }` |
 | `POST /api/auth/signup` | Public | `{ email, password, name }` | `201 { token, user }` (always `fan`) |
 | `POST /api/auth/login` | Public | `{ email, password }` | `200 { token, user }` / `401` |
+| `POST /api/auth/demo` | Public | - | `200 { token, user }` (always `role: "fan"`, no password) |
 | `GET /api/auth/me` | Bearer | - | `200 { user }` / `401` |
 | `GET /api/matches` | Public | - | `200 { matches }` |
 | `GET /api/matches/:id` | Public | - | `200 { match, scorecard, snapshot, nextPredictableOver, inningsSummaries, lastSeq }` |

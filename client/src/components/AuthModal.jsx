@@ -9,7 +9,8 @@ import {
   Lock,
   Mail,
   User,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -90,7 +91,8 @@ export default function AuthModal({
   initialMode = 'login',
   onClose,
   onLogin,
-  onSignup
+  onSignup,
+  onDemoLogin
 }) {
   const [mode, setMode] = useState(initialMode === 'signup' ? 'signup' : 'login');
   const [name, setName] = useState('');
@@ -98,6 +100,7 @@ export default function AuthModal({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -114,6 +117,7 @@ export default function AuthModal({
     setFieldErrors({});
     setShowPassword(false);
     setSubmitting(false);
+    setDemoSubmitting(false);
   }, [isOpen, initialMode]);
 
   useEffect(() => {
@@ -187,7 +191,7 @@ export default function AuthModal({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || demoSubmitting) return;
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
@@ -237,6 +241,26 @@ export default function AuthModal({
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    if (submitting || demoSubmitting || !onDemoLogin) return;
+    setDemoSubmitting(true);
+    setError('');
+    setFieldErrors({});
+    try {
+      await onDemoLogin();
+      setName('');
+      setEmail('');
+      setPassword('');
+      onClose?.();
+    } catch (err) {
+      setError(
+        err?.message || 'Could not start demo session right now. Please try again.'
+      );
+    } finally {
+      setDemoSubmitting(false);
     }
   };
 
@@ -529,7 +553,7 @@ export default function AuthModal({
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || demoSubmitting}
               className="kb-btn-primary mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
@@ -545,6 +569,39 @@ export default function AuthModal({
               )}
             </button>
           </form>
+
+          {onDemoLogin && (
+            <div className="mt-4">
+              <div className="relative flex items-center py-1" aria-hidden="true">
+                <div className="flex-1 border-t kb-divider" />
+                <span className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] kb-muted">
+                  or
+                </span>
+                <div className="flex-1 border-t kb-divider" />
+              </div>
+              <button
+                type="button"
+                onClick={handleDemoLogin}
+                disabled={submitting || demoSubmitting}
+                className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2E2E] dark:bg-[#141414] dark:text-[#F5F5F5] dark:hover:border-[#454545] dark:hover:bg-[#222222]"
+              >
+                {demoSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Signing in as Demo Fan…</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-4 w-4 text-[#0052CC] dark:text-[#F5F5F5]" aria-hidden="true" />
+                    <span>Try as Demo Fan</span>
+                  </>
+                )}
+              </button>
+              <p className="mt-1.5 text-center text-[11px] kb-muted">
+                Instant fan access · no password needed
+              </p>
+            </div>
+          )}
 
           <p className="mt-5 text-center text-[12.5px] kb-secondary">
             {isSignup ? 'Already have an account?' : 'New to Krikbuzz Live?'}{' '}

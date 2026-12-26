@@ -4,7 +4,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   Loader2,
-  LogIn
+  LogIn,
+  Zap
 } from 'lucide-react';
 import Leaderboard from './Leaderboard';
 
@@ -90,11 +91,13 @@ export default function PredictionsPanel({
   leaderboard = [],
   user,
   onOpenAuth,
+  onDemoLogin,
   onSubmitPrediction,
   leaderboardLoading = false
 }) {
   const [selectedBucket, setSelectedBucket] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [optimisticPick, setOptimisticPick] = useState(null);
   const radioRefs = useRef([]);
@@ -154,6 +157,23 @@ export default function PredictionsPanel({
       setSelectedBucket(BUCKETS[nextIndex].value);
       setFeedback(null);
       radioRefs.current[nextIndex]?.focus();
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    if (demoBusy || !onDemoLogin) return;
+    setDemoBusy(true);
+    setFeedback(null);
+    try {
+      await onDemoLogin();
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        title: 'Demo sign-in failed',
+        message: err?.message || 'Could not start demo session right now. Please try again.'
+      });
+    } finally {
+      setDemoBusy(false);
     }
   };
 
@@ -388,14 +408,33 @@ export default function PredictionsPanel({
 
               {!user ? (
                 <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth?.('login')}
-                    className="kb-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[13px] font-semibold"
-                  >
-                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                    Sign in to play
-                  </button>
+                  <div className={onDemoLogin ? 'flex flex-wrap items-center gap-2' : ''}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth?.('login')}
+                      className={`kb-btn-primary inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[12.5px] font-semibold whitespace-nowrap ${
+                        onDemoLogin ? 'flex-1 min-w-[132px]' : 'w-full'
+                      }`}
+                    >
+                      <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Sign in to play
+                    </button>
+                    {onDemoLogin && (
+                      <button
+                        type="button"
+                        onClick={handleDemoLogin}
+                        disabled={demoBusy}
+                        className="inline-flex flex-1 min-w-[132px] items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 text-[12.5px] font-semibold text-[#0F172A] whitespace-nowrap transition-colors hover:border-[#94A3B8] hover:bg-[#F4F6FA] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2E2E] dark:bg-[#1A1A1A] dark:text-[#F5F5F5] dark:hover:border-[#454545] dark:hover:bg-[#262626]"
+                      >
+                        {demoBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Zap className="h-3.5 w-3.5 shrink-0 text-[#0052CC] dark:text-[#F5F5F5]" aria-hidden="true" />
+                        )}
+                        Try Demo Fan
+                      </button>
+                    )}
+                  </div>
                   <p className="text-center text-[11px] kb-muted">
                     Track your picks and climb the match standings.
                   </p>
