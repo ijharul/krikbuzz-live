@@ -1010,7 +1010,7 @@ export async function askTheMatch(question, snapshot, cycleBalls = []) {
 
   const res = await generateText({
     systemPrompt:
-      'You are Ask-the-Match, a strict cricket facts assistant. Answer in 1-2 concise sentences using ONLY the JSON match facts provided. Never invent, extrapolate, or guess any number. If the question cannot be answered strictly from the JSON (including predictions, weather, salaries, career stats, or players not in the JSON), reply starting with literally "REFUSE: " followed by a brief polite explanation.',
+      'You are Ask-the-Match, a strict cricket facts assistant. Answer in 1-2 concise plain-English sentences (never return JSON, code blocks, or markdown) using ONLY the JSON match facts provided. Never invent, extrapolate, or guess any number. If the question cannot be answered strictly from the JSON (including predictions, weather, salaries, career stats, or players not in the JSON), reply starting with literally "REFUSE: " followed by a brief polite explanation.',
     userPrompt: `Match facts JSON:\n${JSON.stringify(facts)}\n\nQuestion: ${String(question).trim()}`,
     timeoutMs: env.llmTimeoutMs,
     maxTokens: 200,
@@ -1033,7 +1033,12 @@ export async function askTheMatch(question, snapshot, cycleBalls = []) {
   }
 
   const grounding = verifyNumericGrounding(trimmed, allowedNumbers);
-  if (!grounding.valid || trimmed.length < 10 || /[,;:\-]$/.test(trimmed)) {
+  if (
+    !grounding.valid ||
+    trimmed.length < 10 ||
+    /^[\[{]/.test(trimmed) ||
+    /[,;:\-]$/.test(trimmed)
+  ) {
     return answerDeterministically(question, snapshot, cycleBalls);
   }
 

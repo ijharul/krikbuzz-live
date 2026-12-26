@@ -291,6 +291,17 @@ async function callOpenAICompatible({
   if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
   messages.push({ role: 'user', content: userPrompt });
 
+  const isGptOss = /gpt-oss/i.test(model);
+  const payload = {
+    model,
+    messages,
+    temperature,
+    max_tokens: isGptOss ? Math.max(maxTokens, 512) : maxTokens
+  };
+  if (isGptOss) {
+    payload.reasoning_effort = 'low';
+  }
+
   const res = await fetch(url, {
     method: 'POST',
     headers: {
@@ -298,12 +309,7 @@ async function callOpenAICompatible({
       Authorization: `Bearer ${apiKey}`,
       ...extraHeaders
     },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature,
-      max_tokens: maxTokens
-    }),
+    body: JSON.stringify(payload),
     signal
   });
 
