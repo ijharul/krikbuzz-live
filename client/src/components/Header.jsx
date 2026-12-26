@@ -135,7 +135,10 @@ export default function Header({
   onToggleTheme
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
+  const [matchMenuOpen, setMatchMenuOpen] = useState(false);
   const profileRef = useRef(null);
+  const matchMenuRef = useRef(null);
+  const matchTriggerRef = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -161,6 +164,31 @@ export default function Header({
       setProfileOpen(false);
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!matchMenuOpen) return undefined;
+
+    function handlePointerDown(event) {
+      if (matchMenuRef.current && !matchMenuRef.current.contains(event.target)) {
+        setMatchMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMatchMenuOpen(false);
+        matchTriggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [matchMenuOpen]);
 
   useEffect(() => {
     if (!profileOpen) return undefined;
@@ -238,40 +266,70 @@ export default function Header({
             </span>
           </div>
 
-          {/* Mobile compact match switcher (replaces extra ticker bar) */}
-          {Array.isArray(matches) && matches.length > 0 && (
-            <div className="relative lg:hidden shrink-0 min-w-[104px] max-w-[152px] sm:max-w-[190px]">
-              <select
-                aria-label="Select match"
-                value={activeMatchId || ''}
-                onChange={(e) => onSelectMatch?.(e.target.value)}
-                style={{
-                  WebkitAppearance: 'none',
-                  MozAppearance: 'none',
-                  appearance: 'none',
-                  backgroundImage: 'none'
-                }}
-                className="kb-native-select w-full appearance-none rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#1A1A1A] bg-none pl-2.5 pr-7 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] truncate cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#444444] transition-colors"
-              >
-                {matches.map((m) => {
-                  const id = m.id || m.matchId;
-                  return (
-                    <option
-                      key={id}
-                      value={id}
-                      className="bg-white dark:bg-[#1A1A1A] text-[#0F172A] dark:text-[#F5F5F5]"
-                    >
-                      {getMatchShortLabel(m)}
-                    </option>
-                  );
-                })}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#9E9E9E]"
-                aria-hidden="true"
-              />
-            </div>
-          )}
+          {/* Mobile compact match switcher (custom dropdown guarantees a single chevron everywhere) */}
+          {Array.isArray(matches) && matches.length > 0 && (() => {
+            const activeMatch =
+              matches.find((m) => (m.id || m.matchId) === activeMatchId) || matches[0];
+            return (
+              <div ref={matchMenuRef} className="relative lg:hidden shrink-0">
+                <button
+                  ref={matchTriggerRef}
+                  type="button"
+                  aria-label="Select match"
+                  aria-haspopup="listbox"
+                  aria-expanded={matchMenuOpen}
+                  onClick={() => setMatchMenuOpen((open) => !open)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#2E2E2E] bg-[#F8FAFC] dark:bg-[#1A1A1A] pl-2.5 pr-2 py-1 text-xs font-semibold text-[#0F172A] dark:text-[#F5F5F5] whitespace-nowrap cursor-pointer hover:border-[#CBD5E1] dark:hover:border-[#444444] transition-colors max-w-[156px] sm:max-w-[200px]"
+                >
+                  <span className="truncate">{getMatchShortLabel(activeMatch)}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#9E9E9E] transition-transform ${
+                      matchMenuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {matchMenuOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Matches"
+                    className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-[180px] overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#2E2E2E] bg-white dark:bg-[#1A1A1A] p-1 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.48)] animate-toast-in"
+                  >
+                    {matches.map((m) => {
+                      const id = m.id || m.matchId;
+                      const isActive = id === activeMatchId;
+                      const isLive = m.status === 'live';
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onClick={() => {
+                            setMatchMenuOpen(false);
+                            onSelectMatch?.(id);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-colors ${
+                            isActive
+                              ? 'bg-[#EFF4FC] text-[#0052CC] dark:bg-[#262626] dark:text-[#F5F5F5]'
+                              : 'text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#E2E8F0] dark:hover:bg-[#262626]'
+                          }`}
+                        >
+                          <span className="truncate">{getMatchShortLabel(m)}</span>
+                          {isLive && (
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626] dark:bg-[#F87171]"
+                              aria-label="Live"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Connection status badge ONLY when not normal 'live', or brief post-reconnect replay chip */}
           {(showConnectionBadge || showReplayPill) && (

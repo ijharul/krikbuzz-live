@@ -65,17 +65,6 @@
   .kb-secondary {
     @apply text-[#475569] dark:text-[#C2C2C2];
   }
-
-  .kb-native-select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: none;
-  }
-
-  .kb-native-select::-ms-expand {
-    display: none;
-  }
 }
 
 @layer utilities {
